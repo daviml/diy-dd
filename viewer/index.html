@@ -176,6 +176,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
     // =====================================================================
     // PARÂMETROS (mm, N, N·m). Origem de cada medida no comentário:
@@ -425,6 +426,7 @@
     keyLight.shadow.mapSize.set(2048, 2048);
     Object.assign(keyLight.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 10, far: 3000 });
     keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.normalBias = 0.6;   // tira o "acne" de sombra nas superfícies curvas
     scene.add(keyLight);
     const fillLight = new THREE.DirectionalLight(0xaecbff, 0.9);
     fillLight.position.set(-600, 250, 450); scene.add(fillLight);
@@ -441,9 +443,10 @@
         color: cor, metalness: o.metal ?? 0.1, roughness: o.rough ?? 0.7,
         transparent: !!o.opacity && o.opacity < 1, opacity: o.opacity ?? 1,
         depthWrite: o.opacity ? o.opacity >= 1 : true, side: o.side ?? THREE.FrontSide,
+        map: o.map ?? null, roughnessMap: o.rmap ?? null, bumpMap: o.bump ?? null, bumpScale: o.bumpScale ?? 1,
       });
     }
-    const matLinha = () => new THREE.LineBasicMaterial({ color: 0x2a1c0c, transparent: true, opacity: 0.55 });
+    const matLinha = () => new THREE.LineBasicMaterial({ color: 0x2a1c0c, transparent: true, opacity: 0.3 });
 
     // caixa por limites {x0,x1,y0,y1,z0,z1}
     function caixa(grp, b, m, arestas = false) {
@@ -493,6 +496,227 @@
       const r = af / 2 / Math.cos(Math.PI / 6);
       return cilY(grp, r, y0, y0 + h, x, z, m, 6);
     }
+    // arruela (anel) com eixo em Y, de y0 a y1
+    function anelY(grp, ri, re, y0, y1, x, z, m) {
+      const h = y1 - y0;
+      const pts = [[ri, 0], [re, 0], [re, h], [ri, h], [ri, 0]].map(([a, b]) => new THREE.Vector2(a, b));
+      const mesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), m);
+      mesh.position.set(x, y0, z);
+      grp.add(mesh); return mesh;
+    }
+    // sólido de revolução em Y a partir de pontos [r, y] (de baixo para cima, por fora, para as normais saírem para fora)
+    function revolucao(pts, seg = 32) {
+      return new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg);
+    }
+    // cabeça de parafuso abaulada (botão) com sextavado interno; eixo +Y, base em y = 0
+    function cabecaAbaulada(d, h, mCab, mFuro) {
+      const grp = new THREE.Group(), r = d / 2;
+      grp.add(new THREE.Mesh(revolucao([[r, 0], [r, h * 0.3], [r * 0.85, h * 0.72], [r * 0.5, h * 0.96], [0, h]], 20), mCab));
+      const sx = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.32, r * 0.32, 0.4, 6), mFuro);
+      sx.position.y = h - 0.12; grp.add(sx);
+      return grp;
+    }
+    // cabeça cilíndrica (Allen) com chanfro e sextavado interno; eixo +Y, base em y = 0
+    function cabecaCilindrica(d, h, mCab, mFuro) {
+      const grp = new THREE.Group(), r = d / 2;
+      grp.add(new THREE.Mesh(revolucao([[r, 0], [r, h - 0.5], [r - 0.5, h], [0, h]], 20), mCab));
+      const sx = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.48, r * 0.48, 0.3, 6), mFuro);
+      sx.position.y = h - 0.1; grp.add(sx);
+      return grp;
+    }
+    // polígono com cantos arredondados (pontos [x, y]) -> Shape (ou Path, se passado)
+    function formaArred(pts, raio, forma = new THREE.Shape()) {
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+        const d1 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]), d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+        const k1 = Math.min(raio, d1 / 2) / d1, k2 = Math.min(raio, d2 / 2) / d2;
+        const a = [p1[0] + (p0[0] - p1[0]) * k1, p1[1] + (p0[1] - p1[1]) * k1];
+        const b = [p1[0] + (p2[0] - p1[0]) * k2, p1[1] + (p2[1] - p1[1]) * k2];
+        if (i === 0) forma.moveTo(a[0], a[1]); else forma.lineTo(a[0], a[1]);
+        forma.quadraticCurveTo(p1[0], p1[1], b[0], b[1]);
+      }
+      forma.closePath();
+      return forma;
+    }
+    // adesivo/serigrafia: plano com textura, um pouco à frente da superfície (não faz sombra)
+    function decal(grp, w, h, tex, pos, rot, o = {}) {
+      const m = new THREE.MeshStandardMaterial({ map: tex, transparent: !!o.transp, roughness: o.rough ?? 0.6, metalness: o.metal ?? 0,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+      mesh.position.set(...pos); mesh.rotation.set(...rot);
+      mesh.userData.semSombra = true;
+      grp.add(mesh); return mesh;
+    }
+    // UV plana em mm por face, com o veio ao longo do eixo 'veio' (0 = X, 1 = Y, 2 = Z): a madeira não estica
+    function uvMadeira(geo, veio = 0, desloc = 0) {
+      const pos = geo.attributes.position, nor = geo.attributes.normal;
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        const p = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+        const n = [Math.abs(nor.getX(i)), Math.abs(nor.getY(i)), Math.abs(nor.getZ(i))];
+        const ax = n[0] >= n[1] && n[0] >= n[2] ? 0 : n[1] >= n[2] ? 1 : 2;
+        const outros = [0, 1, 2].filter(k => k !== ax);
+        const a = outros.includes(veio) ? veio : outros[0];
+        const b = outros.find(k => k !== a);
+        uv[2 * i] = p[a] + desloc; uv[2 * i + 1] = p[b] + desloc * 0.37 + ax * 61;
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      return geo;
+    }
+
+    // =====================================================================
+    // TEXTURAS PROCEDURAIS (canvas) — só aparência; criadas uma vez e reaproveitadas entre montar()
+    // =====================================================================
+    const TEX = {};
+    const ANISO = renderer.capabilities.getMaxAnisotropy();
+    function aleatorio(seed) {   // gerador com semente (mulberry32): o desenho sai sempre igual
+      let a = seed >>> 0;
+      return () => {
+        a = (a + 0x6D2B79F5) >>> 0; let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function texCanvas(nome, w, h, desenha, o = {}) {
+      if (TEX[nome]) return TEX[nome];
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      desenha(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+      if (o.cor) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = ANISO;
+      return (TEX[nome] = t);
+    }
+    // cópia da textura com repetição própria (mesma imagem)
+    function rep(base, rx, ry, chave) {
+      const k = `${chave}|${rx.toFixed(5)}|${ry.toFixed(5)}`;
+      if (TEX[k]) return TEX[k];
+      const t = base.clone(); t.repeat.set(rx, ry); t.needsUpdate = true;
+      return (TEX[k] = t);
+    }
+    function texMadeira(nome, base, escuro, claro, seed) {
+      return texCanvas(nome, 512, 512, (ctx, w, h) => {
+        const rnd = aleatorio(seed);
+        ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+        const linha = (y0, amp, k, fase, lw, cor, alfa) => {
+          ctx.strokeStyle = cor; ctx.globalAlpha = alfa; ctx.lineWidth = lw;
+          for (const dy of [-h, 0, h]) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 4) {
+              const t = (x / w) * Math.PI * 2;
+              const y = y0 + dy + amp * Math.sin(t * k + fase) + amp * 0.35 * Math.sin(t * (2 * k + 1) + fase * 1.7);
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        };
+        for (let i = 0; i < 22; i++) linha(rnd() * h, 3 + rnd() * 8, 1 + Math.floor(rnd() * 2), rnd() * 6.3, 5 + rnd() * 16, rnd() < 0.5 ? claro : escuro, 0.1 + rnd() * 0.12);
+        for (let i = 0; i < 120; i++) linha(rnd() * h, 2 + rnd() * 6, 1 + Math.floor(rnd() * 2), rnd() * 6.3, 0.6 + rnd() * 1.6, escuro, 0.15 + rnd() * 0.3);
+        for (let i = 0; i < 5000; i++) {
+          ctx.globalAlpha = 0.05 + rnd() * 0.08; ctx.fillStyle = rnd() < 0.6 ? escuro : claro;
+          ctx.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 12, 1);
+        }
+        ctx.globalAlpha = 1;
+      }, { cor: true });
+    }
+    function texRuido() {
+      return texCanvas('ruido', 256, 256, (ctx, w, h) => {
+        const rnd = aleatorio(11), img = ctx.createImageData(w, h);
+        for (let i = 0; i < w * h; i++) { const v = 120 + rnd() * 135; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+        ctx.putImageData(img, 0, 0);
+      });
+    }
+    function texEscovado() {
+      return texCanvas('escovado', 512, 128, (ctx, w, h) => {
+        const rnd = aleatorio(5);
+        for (let y = 0; y < h; y++) { const v = (150 + rnd() * 70) | 0; ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, y, w, 1); }
+        for (let i = 0; i < 700; i++) {
+          const v = rnd() < 0.5 ? 90 : 255;
+          ctx.fillStyle = `rgba(${v},${v},${v},${0.25 + rnd() * 0.35})`;
+          const x = rnd() * w, y = (rnd() * h) | 0, L = 40 + rnd() * 260;
+          ctx.fillRect(x, y, L, 1); ctx.fillRect(x - w, y, L, 1);
+        }
+      });
+    }
+    function texRosca() {
+      return texCanvas('rosca', 4, 64, (ctx, w, h) => {
+        const gr = ctx.createLinearGradient(0, 0, 0, h);
+        gr.addColorStop(0, '#000'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, '#000');
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+      });
+    }
+    function texColmeia() {   // furos sextavados da tampa da fonte (ladrilho que se repete)
+      return texCanvas('colmeia', 128, 222, (ctx, w, h) => {
+        ctx.fillStyle = '#c9ced4'; ctx.fillRect(0, 0, w, h);
+        const hexa = (cx, cy, r, cor) => {
+          ctx.fillStyle = cor; ctx.beginPath();
+          for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+          ctx.closePath(); ctx.fill();
+        };
+        for (const [cx, cy] of [[0, 0], [w, 0], [0, h], [w, h], [w / 2, h / 2]]) { hexa(cx, cy, 54, '#9aa1a9'); hexa(cx, cy, 50, '#15181c'); }
+      }, { cor: true });
+    }
+    function texLogo() {
+      return texCanvas('logoLotse', 512, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#f2f2f2';
+        ctx.font = '600 92px "Segoe UI", Arial, Helvetica, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText('Lotse').width;
+        ctx.fillText('Lotse', w / 2 - 8, h / 2 + 2);
+        ctx.beginPath(); ctx.arc(w / 2 - 8 + tw / 2 + 12, h / 2 + 26, 7, 0, Math.PI * 2); ctx.fill();
+      }, { cor: true, clamp: true });
+    }
+    function texEtiqueta() {
+      return texCanvas('etiquetaFonte', 512, 272, (ctx, w, h) => {
+        ctx.fillStyle = '#eef0f2'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#222'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+        ctx.fillStyle = '#111'; ctx.textBaseline = 'top';
+        ctx.font = 'bold 54px Arial, sans-serif'; ctx.fillText('S-480-24', 28, 26);
+        ctx.font = '28px Arial, sans-serif';
+        ctx.fillText('INPUT: 100-240VAC 50/60Hz', 28, 104);
+        ctx.fillText('OUTPUT: +24V DC  20A', 28, 144);
+        ctx.fillText('SWITCHING POWER SUPPLY', 28, 184);
+        ctx.beginPath(); ctx.moveTo(432, 30); ctx.lineTo(482, 116); ctx.lineTo(382, 116); ctx.closePath();
+        ctx.fillStyle = '#f5c400'; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+        ctx.fillStyle = '#111'; ctx.font = 'bold 54px Arial, sans-serif'; ctx.fillText('!', 424, 54);
+      }, { cor: true, clamp: true });
+    }
+    function texPcbOdesc() {
+      return texCanvas('pcbOdesc', 256, 384, (ctx, w, h) => {
+        const rnd = aleatorio(21);
+        ctx.fillStyle = '#163a73'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(120,170,255,0.35)'; ctx.lineWidth = 3;
+        for (let i = 0; i < 40; i++) {
+          let x = rnd() * w, y = rnd() * h;
+          ctx.beginPath(); ctx.moveTo(x, y);
+          for (let k = 0; k < 3; k++) { if (rnd() < 0.5) x += (rnd() - 0.5) * 160; else y += (rnd() - 0.5) * 160; ctx.lineTo(x, y); }
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#d9b44a';
+        for (let i = 0; i < 60; i++) { ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, 3, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Arial, sans-serif'; ctx.textAlign = 'center';
+        ctx.save(); ctx.translate(w - 26, h / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('ODESC V4.2', 0, 0); ctx.restore();
+      }, { cor: true, clamp: true });
+    }
+    function texPico() {
+      return texCanvas('pcbPico', 512, 212, (ctx, w, h) => {
+        const k = w / 51;   // px por mm
+        ctx.fillStyle = '#1d7a3a'; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 20; i++) {   // 2 × 20 ilhas castelladas no passo 2,54
+          const x = ((51 - 48.26) / 2 + 2.54 * i) * k;
+          for (const y of [0, h]) {
+            ctx.fillStyle = '#d8b25a'; ctx.fillRect(x - 0.8 * k, y === 0 ? 0 : h - 2.6 * k, 1.6 * k, 2.6 * k);
+            ctx.fillStyle = '#0d2614'; ctx.beginPath(); ctx.arc(x, y, 0.5 * k, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.fillStyle = '#0d2614';
+        for (const [x, y] of [[2, 5.7], [49, 5.7], [2, 15.3], [49, 15.3]]) { ctx.beginPath(); ctx.arc(x * k, y * k, 1.1 * k, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#f4f4f4'; ctx.font = 'bold 22px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Raspberry Pi Pico', w * 0.62, h * 0.72);
+        ctx.font = '14px Arial, sans-serif'; ctx.fillText('BOOTSEL', (51 - 11) * k, h * 0.28);   // a placa é vista por trás (plano girado 180°)
+      }, { cor: true, clamp: true });
+    }
     // grupo girante: pivô no eixo do volante (X=0, Y=yEixo). Filhos usam y relativo ao eixo.
     function criaPivo(grp, g) {
       const pivo = new THREE.Group();
@@ -518,6 +742,56 @@
       const q = new THREE.Group(); q.position.set(rp.r0, 0, rp.z0); q.rotation.y = rp.a; giro.add(q);
       return { q, rp };
     }
+    // caminho de um raio do volante no plano (r, z) do pivô — só desenho: trecho no plano do cubo, dobra e a rampa
+    // de raioParams (a mesma reta da conferência 6 e do Pico), seguindo até a linha de centro do aro (fica dentro do tubo)
+    // rDobra = onde a chapa sai da borda do escudo e começa a subir (volta para a reta da conta 16 mm depois)
+    function caminhoRaio(g, rDobra) {
+      const rp = raioParams(g);
+      const cx = (rp.r1 - rp.r0) / rp.len, cz = (rp.z1 - rp.z0) / rp.len;
+      const naReta = r => rp.z0 + (r - rp.r0) * cz / cx;
+      const r2 = rDobra + 16, tFim = (g.rAro - rp.r0) / cx;
+      const pa = new THREE.Path();
+      pa.moveTo(6, rp.z0);
+      pa.lineTo(rDobra, rp.z0);
+      pa.bezierCurveTo(rDobra + 8, rp.z0, r2 - 7 * cx, naReta(r2) - 7 * cz, r2, naReta(r2));
+      pa.lineTo(rp.r0 + cx * tFim, rp.z0 + cz * tFim);
+      const N = 240, pts = pa.getSpacedPoints(N), L = pa.getLength();
+      const em = u => {
+        const k = THREE.MathUtils.clamp(u / L, 0, 1) * N, i = Math.min(N - 1, Math.floor(k)), fr = k - i;
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dz = b.y - a.y, dl = Math.hypot(dx, dz) || 1;
+        return { r: a.x + dx * fr, z: a.y + dz * fr, tr: dx / dl, tz: dz / dl, th: Math.atan2(dz, dx) };
+      };
+      const uDeR = r => {
+        for (let i = 0; i < N; i++) if (pts[i + 1].x >= r) {
+          const fr = (r - pts[i].x) / ((pts[i + 1].x - pts[i].x) || 1);
+          return (i + THREE.MathUtils.clamp(fr, 0, 1)) / N * L;
+        }
+        return L;
+      };
+      return { L, em, uDeR, noRaio: r => em(uDeR(r)) };
+    }
+    // chapa de raio extrudada e dobrada no caminho: u = comprimento ao longo do caminho, w = largura.
+    // meiaLarg(u) = meia largura; rasgo(u) = meia largura do rasgo central (0 = sem rasgo).
+    // Montada em fatias curtas ao longo de u para os triângulos acompanharem a dobra.
+    function raioGeo(cam, meiaLarg, rasgo, esp, passo = 2) {
+      const us = []; for (let u = 0; u < cam.L - 0.3; u += passo) us.push(u); us.push(cam.L);
+      const fatias = [];
+      for (let i = 0; i < us.length - 1; i++) {
+        const u0 = us[i], u1 = us[i + 1], h0 = meiaLarg(u0), h1 = meiaLarg(u1), s0 = rasgo(u0), s1 = rasgo(u1);
+        const quad = (a0, b0, a1, b1) => fatias.push(new THREE.Shape([new THREE.Vector2(u0, a0), new THREE.Vector2(u1, a1), new THREE.Vector2(u1, b1), new THREE.Vector2(u0, b0)]));
+        if (s0 <= 0 && s1 <= 0) quad(-h0, h0, -h1, h1);
+        else { quad(-h0, -s0, -h1, -s1); quad(s0, h0, s1, h1); }
+      }
+      const geo = new THREE.ExtrudeGeometry(fatias, { depth: esp, bevelEnabled: false });
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const e = cam.em(pos.getX(i)), w = pos.getY(i), t = pos.getZ(i) - esp / 2;
+        pos.setXYZ(i, e.r - e.tz * t, w, e.z + e.tr * t);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
     const f = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
 
     // =====================================================================
@@ -525,8 +799,11 @@
     // =====================================================================
     function criaMesa(g) {
       const grp = new THREE.Group();
-      const m = mat('#7d8ea3', { opacity: 0.22, rough: 0.4 });
-      caixa(grp, { x0: -P.mesa.largura / 2, x1: P.mesa.largura / 2, y0: -P.mesa.espessura, y1: -0.4, z0: -P.mesa.profundidade, z1: 0 }, m);
+      // tampo em madeira escura (nogueira), meio transparente para ver os sarrafos por baixo
+      const tex = rep(texMadeira('tampo', '#6e4a2c', '#3b2412', '#8d6642', 17), 1 / 520, 1 / 520, 'madMesa');
+      const m = mat('#ffffff', { opacity: 0.5, rough: 0.55, map: tex });
+      const tampo = caixa(grp, { x0: -P.mesa.largura / 2, x1: P.mesa.largura / 2, y0: -P.mesa.espessura, y1: -0.4, z0: -P.mesa.profundidade, z1: 0 }, m);
+      uvMadeira(tampo.geometry, 0);
       // linha da borda da frente (Z = 0)
       const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-P.mesa.largura / 2, 0, 0), new THREE.Vector3(P.mesa.largura / 2, 0, 0)]);
       grp.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x9fb4cc })));
@@ -550,7 +827,9 @@
       const geoB = new THREE.ExtrudeGeometry(sh, { depth: P.base.espessura, bevelEnabled: false });
       geoB.rotateX(Math.PI / 2);                 // (x, y, z) -> (x, -z, y): y do Shape vira Z, extrusão desce em Y
       geoB.translate(0, P.base.espessura, 0);    // de Y = 0 a Y = espessura
-      const mesh = new THREE.Mesh(geoB, mat('#c8a165', { rough: 0.85, side: THREE.DoubleSide }));
+      uvMadeira(geoB, 0);   // veio ao longo de X
+      const texB = rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase');
+      const mesh = new THREE.Mesh(geoB, mat('#ffffff', { rough: 0.82, map: texB, side: THREE.DoubleSide }));
       grp.add(mesh);
       grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geoB, 20), matLinha()));
       // rebaixos das porcas M5 por baixo (marcados em escuro)
@@ -574,23 +853,52 @@
 
     function criaMancais(g) {
       const grp = new THREE.Group();
-      const ma = mat('#b9c0c8', { metal: 0.6, rough: 0.35 });
-      const mp = mat('#2a2d33', { metal: 0.7, rough: 0.35 });
+      const ma = mat('#c3c8ce', { metal: 0.7, rough: 0.42, rmap: rep(texRuido(), 1 / 40, 1 / 40, 'alMancal') });  // alumínio
+      const mp = mat('#2a2d33', { metal: 0.75, rough: 0.35 });   // aço preto (parafusos)
+      const mFuro = mat('#0b0c0e', { rough: 0.6 });
       const s = P.sk16;
       const m5 = m5Mancal();
       const Lm5 = m5.L ?? Math.ceil(m5.min);
+      // perfil do SK16 (plano XY, extrudado na espessura): sapata, corpo com topo redondo, furo do eixo e fenda de aperto
+      const xs = s.largura / 2, rT = s.larguraCorpo / 2, rF = P.eixo.diametro / 2, yArc = s.altura - rT, fe = 0.5;
+      const aF = Math.acos(fe / rT), aB = Math.acos(fe / rF);
+      const sh = new THREE.Shape();
+      sh.moveTo(-xs, 0);
+      sh.lineTo(xs, 0);
+      sh.lineTo(xs, s.sapata - 1.5);
+      sh.quadraticCurveTo(xs, s.sapata, xs - 1.5, s.sapata);
+      sh.lineTo(rT + 3, s.sapata);
+      sh.quadraticCurveTo(rT, s.sapata, rT, s.sapata + 3);
+      sh.lineTo(rT, yArc);
+      sh.absarc(0, yArc, rT, 0, aF, false);
+      sh.lineTo(fe, s.alturaCentro + rF * Math.sin(aB));
+      sh.absarc(0, s.alturaCentro, rF, aB, Math.PI - aB, true);
+      sh.lineTo(-fe, yArc + rT * Math.sin(aF));
+      sh.absarc(0, yArc, rT, Math.PI - aF, Math.PI, false);
+      sh.lineTo(-rT, s.sapata + 3);
+      sh.quadraticCurveTo(-rT, s.sapata, -rT - 3, s.sapata);
+      sh.lineTo(-xs + 1.5, s.sapata);
+      sh.quadraticCurveTo(-xs, s.sapata, -xs, s.sapata - 1.5);
+      sh.lineTo(-xs, 0);
       for (const zc of [g.zMancal1, g.zMancal2]) {
-        const z0 = zc - s.espessura / 2, z1 = zc + s.espessura / 2;
+        const z0 = zc - s.espessura / 2;
         const y0 = g.yTopoBase;
-        caixa(grp, { x0: -s.largura / 2, x1: s.largura / 2, y0, y1: y0 + s.sapata, z0, z1 }, ma);
-        caixa(grp, { x0: -s.larguraCorpo / 2, x1: s.larguraCorpo / 2, y0: y0 + s.sapata, y1: y0 + s.altura, z0, z1 }, ma);
-        // parafuso de aperto do eixo (topo)
-        cilY(grp, 2, y0 + s.altura, y0 + s.altura + 4, 0, zc, mp, 12);
-        // parafusos M5 passantes: cabeça em cima da sapata, porca no rebaixo por baixo da base
+        const geoM = new THREE.ExtrudeGeometry(sh, { depth: s.espessura, bevelEnabled: false, curveSegments: 20 });
+        const corpo = new THREE.Mesh(geoM, ma);
+        corpo.position.set(0, y0, z0);
+        grp.add(corpo);
+        // parafuso Allen de aperto, atravessando a fenda (deitado em X, cabeça do lado +X)
+        const ap = cabecaCilindrica(P.m5.cabecaDiam, P.m5.cabecaAlt, mp, mFuro);
+        ap.rotation.z = -Math.PI / 2;
+        ap.position.set(rT - 2.5, y0 + s.altura - 7, zc);
+        grp.add(ap);
+        // parafusos M5 passantes: cabeça Allen em cima da sapata, porca no rebaixo por baixo da base
         for (const sx of [-1, 1]) {
           const x = sx * s.furoEntre / 2;
           cilY(grp, 2.5, y0 + s.sapata - Lm5, y0 + s.sapata, x, zc, mp, 12);
-          cilY(grp, P.m5.cabecaDiam / 2, y0 + s.sapata, y0 + s.sapata + P.m5.cabecaAlt, x, zc, mp, 16);
+          const cab = cabecaCilindrica(P.m5.cabecaDiam, P.m5.cabecaAlt, mp, mFuro);
+          cab.position.set(x, y0 + s.sapata, zc);
+          grp.add(cab);
           porcaY(grp, 8, P.m5.porcaAlt, x, P.m5.rebaixoProf - P.m5.porcaAlt, zc, mp);
         }
       }
@@ -600,11 +908,31 @@
     function criaMotor(g) {
       const grp = new THREE.Group();
       const pv = criaPivo(grp, g);
-      const r = g.rMotor;
-      cilZ(pv, r, g.zTrasMotor, g.zFaceMotor - 3, 0, 0, mat('#4b5563', { metal: 0.6, rough: 0.4 }), 72);
-      cilZ(pv, r - 3, g.zFaceMotor - 3, g.zFaceMotor, 0, 0, mat('#6b7280', { metal: 0.6, rough: 0.35 }), 72);
-      // anel na traseira (tampa de trás)
-      cilZ(pv, r - 10, g.zTrasMotor - 0.5, g.zTrasMotor, 0, 0, mat('#374151', { metal: 0.5, rough: 0.4 }), 72);
+      const r = g.rMotor, H = P.motor.altura;
+      // carcaça de alumínio fundido (sem pneu): tampa de trás com o ressalto do rolamento, aro com as 2 abas e o
+      // canal do pneu, tampa da frente plana (onde encosta a chapa do volante). Perfil [r, z a partir da traseira].
+      const mCarc = mat('#a3a9b0', { metal: 0.6, rough: 0.55 });
+      const perfil = [[8.6, 0.6], [16, 0.6], [18, 2.6], [47, 2.6], [52, 1.3], [61, 0.7], [r - 1.6, 0], [r, 1.2], [r, 5.5],
+        [r - 2, 7], [r - 5.5, 9.5], [r - 6, 12], [r - 6, H - 12], [r - 5.5, H - 9.5], [r - 2, H - 7], [r, H - 5.5], [r, H - 1.2],
+        [r - 1.6, H - 0.4], [60, H - 0.4], [55, H], [0, H]];
+      const geoC = revolucao(perfil, 96);
+      geoC.rotateX(Math.PI / 2);   // eixo Y -> Z
+      const carc = new THREE.Mesh(geoC, mCarc);
+      carc.position.z = g.zTrasMotor;
+      pv.add(carc);
+      // parafusos das tampas (8 de cada lado)
+      const mPar = mat('#3a3f46', { metal: 0.8, rough: 0.35 }), mSext = mat('#0b0d10');
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        const tr = cabecaAbaulada(6, 1, mPar, mSext);
+        tr.rotation.x = -Math.PI / 2;
+        tr.position.set(57 * Math.cos(a), 57 * Math.sin(a), g.zTrasMotor + 1);
+        pv.add(tr);
+        const fr = cabecaAbaulada(6, 0.9, mPar, mSext);
+        fr.rotation.x = Math.PI / 2;
+        fr.position.set(57.5 * Math.cos(a), 57.5 * Math.sin(a), g.zFaceMotor - 0.9);
+        pv.add(fr);
+      }
       // furos da tampa frontal: 6 de fábrica (Ø70, laranja) + 6 furados em casa para o Lotse (Ø64, azul, defasados)
       const m70 = mat('#ffb000', { rough: 0.4 });   // ficha (fábrica)
       const m64 = mat('#00c8ff', { rough: 0.4 });   // Lotse (furar em casa)
@@ -618,15 +946,34 @@
         cilZ(pv, P.motor.furoM5 / 2, zf, zf + 0.6, Math.cos(a2) * P.motor.circulo64 / 2, Math.sin(a2) * P.motor.circulo64 / 2, m64, 20);
       }
       cilZ(pv, P.motor.furoCentral / 2, zf, zf + 0.6, 0, 0, mc, 32);
-      // marca de referência (12h) na lateral para ver o giro
-      caixa(pv, { x0: -3, x1: 3, y0: r - 0.5, y1: r + 0.8, z0: g.zTrasMotor + 5, z1: g.zFaceMotor - 5 }, mat('#f59e0b'));
+      // marca de referência (12h) pintada no fundo do canal do pneu, para ver o giro
+      caixa(pv, { x0: -3, x1: 3, y0: r - 6.3, y1: r - 5.5, z0: g.zTrasMotor + 13, z1: g.zFaceMotor - 13 }, mat('#f59e0b'));
       return grp;
     }
 
     function criaEixo(g) {
       const grp = new THREE.Group();
-      tuboZ(grp, P.eixo.furo / 2, P.eixo.diametro / 2, g.zFimEixo, g.zTrasMotor + 8, 0, g.yEixo,
-        mat('#d1d5db', { metal: 0.8, rough: 0.25, opacity: 0.55, side: THREE.DoubleSide }));
+      const m = mat('#cfd4da', { metal: 0.85, rough: 0.28, opacity: 0.55, side: THREE.DoubleSide });
+      const R = P.eixo.diametro / 2;
+      const Lf = Math.min(16, P.eixo.comprimento / 3);   // ponta com as 2 faces planas (13 mm entre faces)
+      tuboZ(grp, P.eixo.furo / 2, R, g.zFimEixo + Lf, g.zTrasMotor + 8, 0, g.yEixo, m);
+      const xf = 6.5, a0 = Math.acos(xf / R), yf = R * Math.sin(a0);
+      const sh = new THREE.Shape();
+      sh.absarc(0, 0, R, a0, Math.PI - a0, false);
+      sh.lineTo(-xf, -yf);
+      sh.absarc(0, 0, R, Math.PI + a0, 2 * Math.PI - a0, false);
+      sh.lineTo(xf, yf);
+      sh.holes.push(new THREE.Path().absarc(0, 0, P.eixo.furo / 2, 0, Math.PI * 2, true));
+      const ponta = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: Lf, bevelEnabled: false, curveSegments: 16 }), m);
+      ponta.position.set(0, g.yEixo, g.zFimEixo);
+      grp.add(ponta);
+      // passa-fio de borracha: o cabo das 3 fases sai pelo eixo, no vão entre os mancais
+      const zMeio = (g.zMancal1 + g.zMancal2) / 2;
+      const geoP = new THREE.CylinderGeometry(5.5, 6.5, 3, 20);
+      geoP.rotateZ(Math.PI / 2);
+      const pas = new THREE.Mesh(geoP, mat('#16181b', { rough: 0.8 }));
+      pas.position.set(-R - 0.6, g.yEixo, zMeio);
+      grp.add(pas);
       return grp;
     }
 
@@ -648,10 +995,26 @@
 
     function criaEncSensor(g) {
       const grp = new THREE.Group();
-      cilZ(grp, P.enc.placaDiam / 2, g.zPlacaTras, g.zPlacaFrente, 0, g.yEixo, mat('#1e40af', { rough: 0.5 }), 40);
-      caixa(grp, { x0: -2, x1: 2, y0: g.yEixo - 2, y1: g.yEixo + 2, z0: g.zPlacaFrente, z1: g.zPlacaFrente + 0.8 }, mat('#111'));
+      const y = g.yEixo, zf = g.zPlacaFrente;
+      cilZ(grp, P.enc.placaDiam / 2, g.zPlacaTras, zf, 0, y, mat('#2338a8', { rough: 0.45 }), 40);
+      // chip MT6701 (SOIC-8) no centro, de frente para o ímã, com os terminais
+      caixa(grp, { x0: -2.45, x1: 2.45, y0: y - 1.95, y1: y + 1.95, z0: zf, z1: zf + 0.8 }, mat('#111214', { rough: 0.4 }));
+      const mEst = mat('#c9ced4', { metal: 0.9, rough: 0.3 });
+      for (const s of [-1, 1]) caixa(grp, { x0: -2, x1: 2, y0: y + (s > 0 ? 1.95 : -2.85), y1: y + (s > 0 ? 2.85 : -1.95), z0: zf, z1: zf + 0.25 }, mEst);
+      // capacitores SMD e ilhas do conector
+      for (const x of [-4.5, 4.5]) caixa(grp, { x0: x - 0.8, x1: x + 0.8, y0: y + 3, y1: y + 3.8, z0: zf, z1: zf + 0.5 }, mat('#b08a5a', { rough: 0.5 }));
+      const mOuro = mat('#d8b25a', { metal: 0.9, rough: 0.3 });
+      for (let i = -2; i <= 2; i++) caixa(grp, { x0: i * 2 - 0.65, x1: i * 2 + 0.65, y0: y - 8.9, y1: y - 7.1, z0: zf, z1: zf + 0.06 }, mOuro);
+      // 2 parafusinhos prendendo a placa no toquinho
+      const mPar = mat('#c9ced4', { metal: 0.85, rough: 0.3 }), mSext = mat('#0b0c0e');
+      for (const x of [-8, 8]) {
+        const c = cabecaAbaulada(3.6, 1.1, mPar, mSext);
+        c.rotation.x = Math.PI / 2; c.position.set(x, y, zf); grp.add(c);
+      }
       const t = P.enc.toquinhoLarg / 2;
-      caixa(grp, { x0: -t, x1: t, y0: g.yTopoBase, y1: g.yToqTopo, z0: g.zToqTras, z1: g.zPlacaTras }, mat('#d2ad74', { rough: 0.85 }), true);
+      const toq = caixa(grp, { x0: -t, x1: t, y0: g.yTopoBase, y1: g.yToqTopo, z0: g.zToqTras, z1: g.zPlacaTras },
+        mat('#ffffff', { rough: 0.82, map: rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase') }), true);
+      uvMadeira(toq.geometry, 1, 130);   // em pé: veio na vertical
       return grp;
     }
 
@@ -659,36 +1022,81 @@
       const grp = new THREE.Group();
       const pv = criaPivo(grp, g);
       const v = P.volante;
-      const mAl = mat('#c3c9d2', { metal: 0.85, rough: 0.3 });
-      cilZ(pv, v.chapaDiam / 2, g.zMontVol, g.zMontVol + v.chapaEsp, 0, 0, mAl, 64);
-      // 6 parafusos M5 no círculo de 64, direto na tampa do motor (alinhados com os furos azuis da tampa)
-      const mp = mat('#1f2329', { metal: 0.7, rough: 0.35 });
+      const zc = g.zMontVol;                 // face de trás da chapa central (encostada na tampa do motor)
+      const mPreto = mat('#17181c', { metal: 0.55, rough: 0.4 });     // alumínio anodizado preto
+      const mEsc = mat('#454a51', { metal: 0.45, rough: 0.5, rmap: rep(texEscovado(), 1 / 80, 1 / 20, 'escRaio') }); // escovado
+      const mCromo = mat('#eef1f4', { metal: 1, rough: 0.12 });
+      const mSext = mat('#08090a', { rough: 0.6 });
+      // camurça: preta fosca, bem rugosa, com "sheen" de tecido e relevo fino
+      const camurca = (cor, brilho, rx, ry, k) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: 1, metalness: 0,
+        sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color(brilho), bumpMap: rep(texRuido(), rx, ry, k), bumpScale: 0.6 });
+      const mCam = camurca('#0d0d0d', '#2e2e2e', 30, 3, 'camAro');
+
+      // chapa central em escudo/hexágono alargado (~110 mm), 4 mm, no lugar da chapa redonda
+      const esc = formaArred([[-26, 42], [26, 42], [54, 17], [54, -8], [24, -46], [-24, -46], [-54, -8], [-54, 17]], 9);
+      const geoE = new THREE.ExtrudeGeometry(esc, { depth: v.chapaEsp - 0.6, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.6, bevelSegments: 2, curveSegments: 6 });
+      geoE.translate(0, 0, zc + 0.3);
+      pv.add(new THREE.Mesh(geoE, mPreto));
+      decal(pv, 34, 8.5, texLogo(), [0, -3, zc + v.chapaEsp + 0.05], [0, 0, 0], { transp: true, rough: 0.5 });
+      // 6 parafusos Allen cromados (cabeça abaulada) no círculo de 64, alinhados com os furos azuis da tampa do motor
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + Math.PI / 2 + THREE.MathUtils.degToRad(P.motor.defasagem);
-        cilZ(pv, P.motor.cabecaParafuso / 2, g.zMontVol + v.chapaEsp, g.zMontVol + v.chapaEsp + 4,
-          Math.cos(a) * v.furacao / 2, Math.sin(a) * v.furacao / 2, mp, 16);
+        const c = cabecaAbaulada(P.motor.cabecaParafuso, 4, mCromo, mSext);
+        c.rotation.x = Math.PI / 2;
+        c.position.set(Math.cos(a) * v.furacao / 2, Math.sin(a) * v.furacao / 2, zc + v.chapaEsp);
+        pv.add(c);
       }
-      // aro (toro no plano XY, eixo em Z)
-      const aro = new THREE.Mesh(new THREE.TorusGeometry(g.rAro, v.secaoAro / 2, 24, 160), mat('#1d1f24', { rough: 0.9 }));
+
+      // aro (toro no plano XY, eixo em Z) em camurça, com a costura do lado de dentro
+      const aro = new THREE.Mesh(new THREE.TorusGeometry(g.rAro, v.secaoAro / 2, 32, 180), mCam);
       aro.position.set(0, 0, g.zPlanoAro);
       pv.add(aro);
-      // faixa amarela às 12h (referência de giro)
-      const faixa = new THREE.Mesh(new THREE.TorusGeometry(g.rAro, v.secaoAro / 2 + 0.6, 12, 16, 0.08), mat('#facc15'));
-      faixa.rotation.z = Math.PI / 2 - 0.04;
+      const cost = new THREE.Mesh(new THREE.TorusGeometry(g.rAro - v.secaoAro / 2 + 0.25, 0.7, 6, 180), mat('#2a2a2a', { rough: 0.9 }));
+      cost.position.set(0, 0, g.zPlanoAro + 2);
+      pv.add(cost);
+      // faixa amarela de ~15 mm às 12h
+      const arco = 15 / g.rAro;
+      const faixa = new THREE.Mesh(new THREE.TorusGeometry(g.rAro, v.secaoAro / 2 + 0.4, 32, 8, arco), camurca('#d9c40c', '#6e620a', 2, 3, 'camFaixa'));
+      faixa.rotation.z = Math.PI / 2 - arco / 2;
       faixa.position.set(0, 0, g.zPlanoAro);
       pv.add(faixa);
-      // 3 raios inclinados (3h, 6h, 9h)
-      const mBot = mat('#e11d48', { rough: 0.4 });
+
+      // 3 raios de chapa (dobrados do plano do cubo até dentro do aro): laterais pretos afinando para o aro,
+      // um pouco acima do centro; o de baixo escovado, mais largo, com rasgo central
+      const esp = v.raioEsp - 0.1;
+      const cam = caminhoRaio(g, 50), camInf = caminhoRaio(g, 44);
+      const hwLat = u => THREE.MathUtils.lerp(19, 11, THREE.MathUtils.smoothstep(cam.em(u).r, 40, g.rAro));
+      const uA = camInf.uDeR(66), uB = camInf.uDeR(g.rAro - 34), rr = 4;
+      const rasgo = u => u < uA - rr || u > uB + rr ? 0 : u < uA ? Math.sqrt(Math.max(0, rr * rr - (uA - u) ** 2)) : u > uB ? Math.sqrt(Math.max(0, rr * rr - (u - uB) ** 2)) : rr;
+      const geoLat = raioGeo(cam, hwLat, () => 0, esp);
+      const geoInf = raioGeo(camInf, () => 21, rasgo, esp, 1.5);
+      // luva de camurça na ponta dos raios laterais e botões vermelhos
+      const geoLuva = new THREE.CapsuleGeometry(1, 2.4, 4, 16);
+      geoLuva.rotateZ(-Math.PI / 2); geoLuva.scale(34 / 4.4, 13, 6.5);
+      const mBot = mat('#e0262b', { rough: 0.35 }), mBase = mat('#141414', { rough: 0.5 });
+      const incl = THREE.MathUtils.degToRad(10);   // raios laterais ~10° acima da horizontal (só desenho)
       for (const [nome, ang] of Object.entries(ANG_RAIOS)) {
-        const { q, rp } = quadroRaio(pv, g, ang);
-        caixa(q, { x0: 0, x1: rp.len, y0: -v.raioLarg / 2, y1: v.raioLarg / 2, z0: -v.raioEsp / 2, z1: v.raioEsp / 2 }, mAl);
-        if (nome !== '6h') {   // botões nos raios laterais, perto do aro
-          const geo = new THREE.CylinderGeometry(v.botaoDiam / 2, v.botaoDiam / 2, 7, 24);
-          geo.rotateX(Math.PI / 2);
-          const b = new THREE.Mesh(geo, mBot);
-          b.position.set(rp.len * 0.78, 0, v.raioEsp / 2 + 3.5);
-          q.add(b);
-        }
+        const lat = nome !== '6h';
+        const giro = new THREE.Group();
+        giro.rotation.z = ang + (nome === '3h' ? incl : nome === '9h' ? -incl : 0);
+        pv.add(giro);
+        giro.add(new THREE.Mesh(lat ? geoLat : geoInf, lat ? mPreto : mEsc));
+        if (!lat) continue;
+        const e = cam.noRaio(g.rAro - 20);
+        const luva = new THREE.Mesh(geoLuva, mCam);
+        luva.position.set(e.r, 0, e.z); luva.rotation.y = -e.th;
+        giro.add(luva);
+        const eb = cam.noRaio(g.rAro - 47);
+        const q = new THREE.Group(); q.position.set(eb.r, 0, eb.z); q.rotation.y = -eb.th; giro.add(q);
+        const zt = esp / 2 + 2.5 + 3.5;
+        cilZ(q, v.botaoDiam / 2 + 2, esp / 2 - 0.2, esp / 2 + 2.5, 0, 0, mBase, 28);
+        cilZ(q, v.botaoDiam / 2 - 0.5, esp / 2 + 2.5, zt, 0, 0, mBot, 28);
+        const Rd = 16, td = Math.asin((v.botaoDiam / 2 - 0.5) / Rd);
+        const geoD = new THREE.SphereGeometry(Rd, 28, 6, 0, Math.PI * 2, 0, td);
+        geoD.rotateX(Math.PI / 2);
+        const dome = new THREE.Mesh(geoD, mBot);
+        dome.position.z = zt - Rd * Math.cos(td);
+        q.add(dome);
       }
       return grp;
     }
@@ -698,9 +1106,18 @@
       const pv = criaPivo(grp, g);
       const { q, rp } = quadroRaio(pv, g, ANG_RAIOS['6h']);
       const c = rp.len * 0.5, zc = -(P.volante.raioEsp / 2 + 1 + P.pico.a / 2); // atrás do raio de baixo, espaçador de 1 mm
-      caixa(q, { x0: c - P.pico.c / 2, x1: c + P.pico.c / 2, y0: -P.pico.l / 2, y1: P.pico.l / 2, z0: zc - P.pico.a / 2, z1: zc + P.pico.a / 2 }, mat('#1f7a3a', { rough: 0.5 }));
-      // conector micro-USB na ponta de dentro (lado do cubo)
+      // placa (1 mm) na face de fora do volume, componentes virados para trás, espaçadores de nylon até o raio
+      const zP0 = zc - P.pico.a / 2, zP1 = zP0 + 1;
+      caixa(q, { x0: c - P.pico.c / 2, x1: c + P.pico.c / 2, y0: -P.pico.l / 2, y1: P.pico.l / 2, z0: zP0, z1: zP1 }, mat('#1f7a3a', { rough: 0.5 }));
+      decal(q, P.pico.c, P.pico.l, texPico(), [c, 0, zP0 - 0.03], [0, Math.PI, 0], { rough: 0.45 });
+      const mNy = mat('#e8e4da', { rough: 0.6 });
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) cilZ(q, 1.5, zP1, -P.volante.raioEsp / 2 + 0.2, c + sx * (P.pico.c / 2 - 2), sy * 4.8, mNy, 12);
       const xu = c - P.pico.c / 2;
+      caixa(q, { x0: c - 3.5, x1: c + 3.5, y0: -3.5, y1: 3.5, z0: zP0 - 0.9, z1: zP0 }, mat('#141518', { rough: 0.4 }));        // RP2040
+      caixa(q, { x0: xu + 15, x1: xu + 19, y0: -2.5, y1: 2.5, z0: zP0 - 0.8, z1: zP0 }, mat('#141518', { rough: 0.4 }));        // flash
+      caixa(q, { x0: xu + 8, x1: xu + 11.5, y0: 2.5, y1: 7, z0: zP0 - 1.4, z1: zP0 }, mat('#f2f2f2', { rough: 0.5 }));          // BOOTSEL
+      caixa(q, { x0: xu + 5, x1: xu + 6.5, y0: -7, y1: -6, z0: zP0 - 0.5, z1: zP0 }, mat('#7cff7c', { rough: 0.3 }));           // LED
+      // conector micro-USB na ponta de dentro (lado do cubo)
       caixa(q, { x0: xu - 1, x1: xu + 5, y0: -4, y1: 4, z0: zc - P.pico.a / 2 - 2.5, z1: zc - P.pico.a / 2 }, mat('#d1d5db', { metal: 0.8, rough: 0.3 }));
       const marca = new THREE.Object3D();
       marca.position.set(xu + 2, 0, zc - P.pico.a / 2 - 2.5);
@@ -759,75 +1176,208 @@
     function criaFonte(g) {
       const grp = new THREE.Group();
       const b = g.fonte;
-      caixa(grp, b, mat('#aeb4bb', { metal: 0.7, rough: 0.35 }));
-      // colmeia (furos estilizados no tampo)
-      const mf = mat('#3b4048', { metal: 0.4 });
-      for (let x = b.x0 + 25; x < b.x1 - 50; x += 14) for (let z = b.z0 + 15; z < b.z1 - 15; z += 14) {
-        cilY(grp, 4.5, b.y1, b.y1 + 0.3, x, z, mf, 6);
+      const W = b.x1 - b.x0, H = b.y1 - b.y0, D = b.z1 - b.z0, xc = (b.x0 + b.x1) / 2, zc = (b.z0 + b.z1) / 2;
+      const mCh = mat('#b9bfc6', { metal: 0.75, rough: 0.42 });   // chapa galvanizada
+      const corpo = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 2, 1.2), mCh);
+      corpo.position.set(xc, (b.y0 + b.y1) / 2, zc);
+      grp.add(corpo);
+      // colmeia (furos sextavados) no tampo, na lateral de trás e na da frente (até a régua de bornes)
+      const passo = 7, hx = passo * Math.sqrt(3);
+      const col = (w, h, k) => rep(texColmeia(), w / passo, h / hx, k);
+      decal(grp, W - 12, D - 12, col(W - 12, D - 12, 'colTopo'), [xc, b.y1 + 0.05, zc], [-Math.PI / 2, 0, 0], { metal: 0.55, rough: 0.45 });
+      decal(grp, W - 12, H - 14, col(W - 12, H - 14, 'colTras'), [xc, (b.y0 + b.y1) / 2, b.z0 - 0.05], [0, Math.PI, 0], { metal: 0.55, rough: 0.45 });
+      const wf = W - 82;
+      decal(grp, wf, H - 14, col(wf, H - 14, 'colFrente'), [b.x0 + 6 + wf / 2, (b.y0 + b.y1) / 2, b.z1 + 0.05], [0, 0, 0], { metal: 0.55, rough: 0.45 });
+      // etiqueta no tampo (à esquerda do resistor)
+      decal(grp, 62, 33, texEtiqueta(), [b.x0 + 46, b.y1 + 0.12, zc], [-Math.PI / 2, 0, 0], { rough: 0.7 });
+      // 4 parafusos da tampa
+      const mPar = mat('#c9ced4', { metal: 0.85, rough: 0.3 }), mSext = mat('#0b0c0e');
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const c = cabecaAbaulada(5, 1.2, mPar, mSext);
+        c.position.set(xc + sx * (W / 2 - 4), b.y1, zc + sz * (D / 2 - 4)); grp.add(c);
       }
-      // régua de bornes na frente (lado dos mancais)
-      caixa(grp, { x0: b.x1 - 60, x1: b.x1 - 8, y0: b.y0 + 8, y1: b.y0 + 24, z0: b.z1, z1: b.z1 + 6 }, mat('#1f2937'));
+      // régua de bornes na frente (lado dos mancais): base preta, 7 parafusos com separadores e tampa transparente
+      const tx0 = b.x1 - 60, tx1 = b.x1 - 8, ty0 = b.y0 + 8, ty1 = b.y0 + 24;
+      const mPl = mat('#1b1d21', { rough: 0.6 });
+      caixa(grp, { x0: tx0, x1: tx1, y0: ty0, y1: ty1, z0: b.z1, z1: b.z1 + 3.5 }, mPl);
+      const n = 7, pas = (tx1 - tx0) / n;
+      for (let i = 0; i < n; i++) {
+        const x = tx0 + pas * (i + 0.5);
+        if (i > 0) caixa(grp, { x0: tx0 + pas * i - 0.6, x1: tx0 + pas * i + 0.6, y0: ty0, y1: ty1, z0: b.z1 + 3.5, z1: b.z1 + 5.5 }, mPl);
+        cilZ(grp, 2.6, b.z1 + 3.5, b.z1 + 4.8, x, ty0 + 10, mPar, 16);
+        caixa(grp, { x0: x - 2, x1: x + 2, y0: ty0 + 9.65, y1: ty0 + 10.35, z0: b.z1 + 4.8, z1: b.z1 + 4.9 }, mSext);
+        caixa(grp, { x0: x - 2, x1: x + 2, y0: ty0 + 1.5, y1: ty0 + 5, z0: b.z1 + 3.5, z1: b.z1 + 3.6 }, mSext);   // entrada do fio
+      }
+      const tampa = caixa(grp, { x0: tx0, x1: tx1, y0: ty0, y1: ty1, z0: b.z1 + 5.6, z1: b.z1 + 6 }, mat('#d8ecf5', { opacity: 0.3, rough: 0.1 }));
+      tampa.userData.semSombra = true;
+      // LED e trimpot de ajuste ao lado dos bornes
+      cilZ(grp, 1.5, b.z1, b.z1 + 1.5, tx0 - 6, ty1 - 3, mat('#4ade80', { rough: 0.3 }), 12);
+      cilZ(grp, 2.5, b.z1, b.z1 + 2, tx0 - 6, ty0 + 4, mat('#2f5fd0', { rough: 0.5 }), 16);
       return grp;
     }
 
     function criaResistor(g) {
       const grp = new THREE.Group();
       const b = g.resistor;
-      const m = mat('#d4a72c', { metal: 0.8, rough: 0.35 });
-      caixa(grp, { ...b, y1: b.y0 + 5 }, m);                      // aba de fixação
-      const n = 5, pas = (b.z1 - b.z0) / n;
-      for (let i = 0; i < n; i++) {                               // aletas
-        caixa(grp, { x0: b.x0 + 6, x1: b.x1 - 6, y0: b.y0 + 5, y1: b.y1, z0: b.z0 + i * pas + 1, z1: b.z0 + i * pas + pas - 1.5 }, m);
+      const C = b.x1 - b.x0, Lg = b.z1 - b.z0, xc = (b.x0 + b.x1) / 2, zc = (b.z0 + b.z1) / 2;
+      const m = mat('#cfa23a', { metal: 0.8, rough: 0.38 });   // alumínio anodizado dourado
+      // chapa de fixação com 4 furos (contorno no plano XZ, como a base)
+      const sh = formaArred([[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]], 2);
+      const furos = [];
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const fx = xc + sx * (C / 2 - 3.5), fz = zc + sz * (Lg / 2 - 4.5);
+        furos.push([fx, fz]);
+        sh.holes.push(new THREE.Path().absarc(fx, fz, 1.7, 0, Math.PI * 2, true));
       }
+      const geoP = new THREE.ExtrudeGeometry(sh, { depth: 3, bevelEnabled: false, curveSegments: 12 });
+      geoP.rotateX(Math.PI / 2); geoP.translate(0, b.y0 + 3, 0);
+      grp.add(new THREE.Mesh(geoP, m));
+      // corpo com aletas ao longo do comprimento
+      const Lc = C - 14;
+      const corpo = new THREE.Mesh(new RoundedBoxGeometry(Lc, 8, 20, 2, 2), m);
+      corpo.position.set(xc, b.y0 + 7, zc); grp.add(corpo);
+      for (const dz of [-6.6, -2.2, 2.2, 6.6]) caixa(grp, { x0: xc - Lc / 2, x1: xc + Lc / 2, y0: b.y0 + 10, y1: b.y1, z0: zc + dz - 0.8, z1: zc + dz + 0.8 }, m);
+      for (const s of [-1, 1]) caixa(grp, { x0: xc - Lc / 2, x1: xc + Lc / 2, y0: b.y0 + 5, y1: b.y0 + 6.5, z0: zc + s * 10 - (s > 0 ? 0 : 3.5), z1: zc + s * 10 + (s > 0 ? 3.5 : 0) }, m);
+      // terminais de solda na ponta (lado dos fios)
+      const mEst = mat('#d0d3d6', { metal: 0.9, rough: 0.3 });
+      caixa(grp, { x0: xc - Lc / 2 - 0.5, x1: xc - Lc / 2, y0: b.y0 + 4, y1: b.y0 + 10, z0: zc - 7, z1: zc + 7 }, mat('#efe9dc', { rough: 0.7 }));
+      for (const dz of [-4, 4]) caixa(grp, { x0: b.x0 + 1, x1: xc - Lc / 2, y0: b.y0 + 6.5, y1: b.y0 + 9.5, z0: zc + dz - 0.4, z1: zc + dz + 0.4 }, mEst);
+      // parafusos nos 4 furos
+      const mPar = mat('#3a3f46', { metal: 0.8, rough: 0.35 }), mSext = mat('#0b0c0e');
+      for (const [fx, fz] of furos) { const c = cabecaAbaulada(5.5, 1.6, mPar, mSext); c.position.set(fx, b.y0 + 3, fz); grp.add(c); }
       return grp;
     }
 
     function criaOdesc(g) {
       const grp = new THREE.Group();
       const b = g.odesc;
-      caixa(grp, b, mat('#2b4a7a', { rough: 0.5 }));
-      caixa(grp, { x0: b.x0 + 5, x1: b.x1 - 5, y0: b.y1, y1: b.y1 + 4, z0: b.z0 + 5, z1: b.z1 - 5 }, mat('#9ca3af', { metal: 0.7, rough: 0.4 }));
+      const W = b.x1 - b.x0, D = b.z1 - b.z0, xc = (b.x0 + b.x1) / 2, zc = (b.z0 + b.z1) / 2;
+      const mDis = mat('#2b2f36', { metal: 0.6, rough: 0.45 });   // dissipador anodizado
+      const mPreto = mat('#141518', { rough: 0.4 });
+      const mVerde = mat('#2f8f4e', { rough: 0.55 });
+      const mZinco = mat('#c9ced4', { metal: 0.85, rough: 0.3 });
+      const mSext = mat('#0b0c0e');
+      // dissipador de baixo: chapa + aletas ao longo de Z (os MOSFETs encostam nele)
+      caixa(grp, { x0: b.x0, x1: b.x1, y0: b.y0 + 3.5, y1: b.y0 + 5.5, z0: b.z0, z1: b.z1 }, mDis);
+      for (let i = 0; i < 8; i++) { const x = b.x0 + 1 + i * (W - 2) / 7; caixa(grp, { x0: x - 1, x1: x + 1, y0: b.y0, y1: b.y0 + 3.5, z0: b.z0, z1: b.z1 }, mDis); }
+      // PCB azul com serigrafia
+      const yP = b.y0 + 6, yT = yP + 1.6;
+      caixa(grp, { x0: b.x0 + 1, x1: b.x1 - 1, y0: yP, y1: yT, z0: b.z0 + 1, z1: b.z1 - 1 }, mat('#163a73', { rough: 0.55 }));
+      decal(grp, W - 2, D - 2, texPcbOdesc(), [xc, yT + 0.02, zc], [-Math.PI / 2, 0, 0], { rough: 0.5 });
+      // espaçadores de latão e parafusos nos cantos
+      const mLatao = mat('#c9a44a', { metal: 0.8, rough: 0.35 });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const x = xc + sx * (W / 2 - 4), z = zc + sz * (D / 2 - 4);
+        cilY(grp, 2.2, b.y0 + 5.5, yP, x, z, mLatao, 6);
+        const c = cabecaAbaulada(4.5, 1.4, mZinco, mSext); c.position.set(x, yT, z); grp.add(c);
+      }
+      // capacitores eletrolíticos
+      for (const dx of [-9, 9]) {
+        const x = xc + dx, z = zc - 20;
+        cilY(grp, 5, yT, yT + 12.5, x, z, mat('#1f2b5a', { rough: 0.35 }), 24);
+        cilY(grp, 4.6, yT + 12.5, yT + 13, x, z, mat('#c0c4c8', { metal: 0.8, rough: 0.3 }), 24);
+      }
+      // 6 MOSFETs (2 fileiras) e os CIs
+      for (const dx of [-12, 0, 12]) for (const dz of [2, 12]) {
+        caixa(grp, { x0: xc + dx - 3.3, x1: xc + dx + 3.3, y0: yT, y1: yT + 2.3, z0: zc + dz - 3, z1: zc + dz + 3 }, mPreto);
+        caixa(grp, { x0: xc + dx - 2.5, x1: xc + dx + 2.5, y0: yT, y1: yT + 0.4, z0: zc + dz - 4.2, z1: zc + dz - 3 }, mZinco);
+      }
+      caixa(grp, { x0: xc + 8, x1: xc + 15, y0: yT, y1: yT + 1, z0: zc - 10, z1: zc - 3 }, mPreto);    // microcontrolador
+      caixa(grp, { x0: xc - 16, x1: xc - 10, y0: yT, y1: yT + 1, z0: zc - 9, z1: zc - 4 }, mPreto);   // driver
+      // bornes de parafuso: 3 fases na frente, alimentação e resistor atrás
+      const borne = (x0, n, pas, zA, zB) => {
+        caixa(grp, { x0, x1: x0 + n * pas, y0: yT, y1: yT + 10, z0: zA, z1: zB }, mVerde);
+        for (let i = 0; i < n; i++) {
+          const x = x0 + pas * (i + 0.5);
+          cilY(grp, 1.6, yT + 10, yT + 10.4, x, (zA + zB) / 2, mZinco, 12);
+          caixa(grp, { x0: x - 1.4, x1: x + 1.4, y0: yT + 3, y1: yT + 6, z0: zB > zc ? zB : zA - 0.05, z1: zB > zc ? zB + 0.05 : zA }, mSext);
+        }
+      };
+      borne(xc - 7.6, 3, 5.08, b.z1 - 9, b.z1 - 1);
+      borne(xc - 15, 2, 7.5, b.z0 + 1, b.z0 + 9);
+      borne(xc + 3, 2, 5.08, b.z0 + 1, b.z0 + 8);
+      // conector JST do encoder (branco) e micro-USB
+      caixa(grp, { x0: b.x0 + 1.5, x1: b.x0 + 6.5, y0: yT, y1: yT + 6, z0: zc - 2, z1: zc + 13 }, mat('#efeee8', { rough: 0.5 }));
+      caixa(grp, { x0: b.x1 - 6.5, x1: b.x1 - 0.5, y0: yT, y1: yT + 2.6, z0: zc + 20, z1: zc + 27.5 }, mZinco);
       return grp;
     }
 
     function criaEmerg(g) {
       const grp = new THREE.Group();
       const b = g.emerg;
-      caixa(grp, b, mat('#f2c81e', { rough: 0.5 }));
-      const xc = (b.x0 + b.x1) / 2, zc = (b.z0 + b.z1) / 2;
-      cilY(grp, 11, b.y1, b.y1 + 12, xc, zc, mat('#1f2937'));
-      cilY(grp, P.emerg.cogumelo / 2, b.y1 + 12, b.y1 + 30, xc, zc, mat('#dc2626', { rough: 0.35 }), 40);
+      const L = b.x1 - b.x0, H = b.y1 - b.y0, xc = (b.x0 + b.x1) / 2, zc = (b.z0 + b.z1) / 2;
+      const mAm = mat('#f2c81e', { rough: 0.45 });
+      // caixa amarela com tampa (cantos arredondados) e a junta escura entre as duas
+      const hT = 10, hC = H - hT - 0.6;
+      const corpo = new THREE.Mesh(new RoundedBoxGeometry(L, hC, L, 3, 5), mAm);
+      corpo.position.set(xc, b.y0 + hC / 2, zc); grp.add(corpo);
+      const tampa = new THREE.Mesh(new RoundedBoxGeometry(L, hT, L, 3, 4), mAm);
+      tampa.position.set(xc, b.y1 - hT / 2, zc); grp.add(tampa);
+      caixa(grp, { x0: b.x0 + 1, x1: b.x1 - 1, y0: b.y0 + hC - 0.2, y1: b.y1 - hT + 0.2, z0: b.z0 + 1, z1: b.z1 - 1 }, mat('#3a3218', { rough: 0.8 }));
+      const mPar = mat('#c9ced4', { metal: 0.85, rough: 0.3 }), mSext = mat('#0b0c0e');
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const c = cabecaAbaulada(6, 1, mPar, mSext); c.position.set(xc + sx * (L / 2 - 7), b.y1, zc + sz * (L / 2 - 7)); grp.add(c);
+      }
+      // colar amarelo, haste preta e cogumelo vermelho
+      const colar = new THREE.Mesh(revolucao([[20, 0], [20, 1.2], [16.5, 4.6], [11, 4.6]], 40), mat('#f5d000', { rough: 0.4 }));
+      colar.position.set(xc, b.y1, zc); grp.add(colar);
+      cilY(grp, 11, b.y1 + 4.5, b.y1 + 13.2, xc, zc, mat('#1f2329', { rough: 0.5 }), 32);
+      const cog = new THREE.Mesh(revolucao([[9, 0], [19, 0], [20, 1.2], [20, 4], [19, 6.5], [15, 11], [9, 15.5], [0, 17]].map(([r, y]) => [r * P.emerg.cogumelo / 40, y]), 48),
+        mat('#d61f1f', { rough: 0.3 }));
+      cog.position.set(xc, b.y1 + 13, zc); grp.add(cog);
+      // passa-cabos na traseira e na lateral esquerda (por onde chegam os fios vermelhos)
+      const mBor = mat('#1a1c1f', { rough: 0.8 });
+      cilZ(grp, 5, b.z0 - 0.6, b.z0, xc, b.y0 + 16, mBor, 20);
+      const gl = new THREE.CylinderGeometry(5, 5, 0.6, 20); gl.rotateZ(Math.PI / 2);
+      const gm = new THREE.Mesh(gl, mBor); gm.position.set(b.x0 - 0.3, b.y0 + 14, zc); grp.add(gm);
       return grp;
     }
 
     function criaFixacao(g) {
       const grp = new THREE.Group();
-      const ma = mat('#9aa3ad', { metal: 0.85, rough: 0.3 });
-      const mp = mat('#6b7280', { metal: 0.85, rough: 0.3 });
+      const Lb = g.yBarraTopo - g.yBarraBaixo;
+      const ma = mat('#adb4bc', { metal: 0.85, rough: 0.38, bump: rep(texRosca(), 1, Lb / 1.25, 'rosca'), bumpScale: 1.5 });  // barra roscada (passo 1,25)
+      const mp = mat('#b4bbc3', { metal: 0.85, rough: 0.32 });   // zincado
       const ra = P.fix.arruelaDiam / 2;
+      // asa da porca borboleta (contorno no plano XY, y = 0 na arruela, descendo)
+      const asa = new THREE.Shape();
+      asa.moveTo(5.5, -1.5); asa.lineTo(11, -2.2);
+      asa.quadraticCurveTo(21.5, -3, 21, -8.5);
+      asa.quadraticCurveTo(20, -12, 14, -11.5);
+      asa.lineTo(5.5, -9.5); asa.closePath();
+      const geoAsa = new THREE.ExtrudeGeometry(asa, { depth: 2, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.5, bevelSegments: 2, curveSegments: 10 });
+      geoAsa.translate(0, 0, -1);
       for (const s of [-1, 1]) {
         const x = s * g.xBarra, z = g.zBarra;
         cilY(grp, P.fix.barraDiam / 2, g.yBarraBaixo, g.yBarraTopo, x, z, ma, 20);
-        // em cima: arruela + porca
-        cilY(grp, ra, g.yTopoBase, g.yTopoBase + 1.6, x, z, mp, 32);
+        // em cima: arruela larga + porca
+        anelY(grp, 4.3, ra, g.yTopoBase, g.yTopoBase + 1.6, x, z, mp);
         porcaY(grp, 13, 6.5, x, g.yTopoBase + 1.6, z, mp);
-        // embaixo do sarrafo: arruela + porca borboleta
+        // embaixo do sarrafo: arruela larga + porca borboleta
         const yb = g.sarrafo.y0;
-        cilY(grp, ra, yb - 1.6, yb, x, z, mp, 32);
-        cilY(grp, 6.5, yb - 1.6 - 10, yb - 1.6, x, z, mp, 16);
-        caixa(grp, { x0: x - 22, x1: x + 22, y0: yb - 1.6 - 12, y1: yb - 1.6 - 3, z0: z - 1.5, z1: z + 1.5 }, mp);
+        anelY(grp, 4.3, ra, yb - 1.6, yb, x, z, mp);
+        const cubo = new THREE.Mesh(revolucao([[4.4, 0], [5.6, 0], [6, 1], [6.2, 8], [7.6, 9.2], [7.6, 10], [4.4, 10]], 24), mp);
+        cubo.position.set(x, yb - 1.6 - 10, z); grp.add(cubo);
+        for (const lado of [-1, 1]) {
+          const a = new THREE.Mesh(geoAsa, mp);
+          a.position.set(x, yb - 1.6, z); a.scale.x = lado;
+          grp.add(a);
+        }
       }
       return grp;
     }
 
     function criaSarrafos(g) {
       const grp = new THREE.Group();
-      const m = mat('#a87c45', { rough: 0.85 });
+      const m = mat('#ffffff', { rough: 0.82, map: rep(texMadeira('pinusEscuro', '#b38349', '#6d4520', '#cc9d60', 9), 1 / 380, 1 / 380, 'madSarrafo') });
+      const mt = mat('#ffffff', { rough: 0.82, map: rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase') });
       const w = P.fix.sarrafoLarg / 2;
       for (const s of [-1, 1]) {
-        caixa(grp, { x0: s * g.xBarra - w, x1: s * g.xBarra + w, y0: g.sarrafo.y0, y1: g.sarrafo.y1, z0: g.sarrafo.z0, z1: g.sarrafo.z1 }, m, true);
+        const sa = caixa(grp, { x0: s * g.xBarra - w, x1: s * g.xBarra + w, y0: g.sarrafo.y0, y1: g.sarrafo.y1, z0: g.sarrafo.z0, z1: g.sarrafo.z1 }, m, true);
+        uvMadeira(sa.geometry, 2, s * 90);   // veio ao longo de Z
         // toco de apoio: fica entre a base e o sarrafo, À FRENTE da barra (faz o grampo em "C")
-        caixa(grp, { x0: s * g.xBarra - w, x1: s * g.xBarra + w, y0: g.toco.y0, y1: g.toco.y1, z0: g.toco.z0, z1: g.toco.z1 }, mat('#c9995a', { rough: 0.85 }), true);
+        const to = caixa(grp, { x0: s * g.xBarra - w, x1: s * g.xBarra + w, y0: g.toco.y0, y1: g.toco.y1, z0: g.toco.z0, z1: g.toco.z1 }, mt, true);
+        uvMadeira(to.geometry, 1, 200 + s * 50);   // em pé: veio na vertical
       }
       return grp;
     }
@@ -1233,7 +1783,7 @@
         grp.name = p.nome;
         grp.userData.parteId = p.id;
         grp.traverse(o => {
-          if (o.isMesh) { o.castShadow = p.id !== 'mesa'; o.receiveShadow = true; o.userData.parteId = p.id; }
+          if (o.isMesh) { o.castShadow = p.id !== 'mesa' && !o.userData.semSombra; o.receiveShadow = true; o.userData.parteId = p.id; }
         });
         raiz.add(grp);
         p.grupo = grp;
@@ -1350,7 +1900,6 @@
     window.P = P;
     window.montar = montar;
     window.G = G;
-
     montaLista();
     montar();
 
