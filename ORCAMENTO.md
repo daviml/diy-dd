@@ -45,6 +45,18 @@ A Pico e o cabo espiral (itens 11 e 12) já estavam no orçamento do volante AMR
   R$ 62,46 em outra. Com o frete menor ganha do AliExpress por R$ 32; com o maior perde. Não há opção nacional barata.
 - **Resistor de frenagem:** a foto do kit no AliExpress mostra um de 50 W 2 Ω; nenhum anúncio diz por escrito que vem.
 - **MT6701:** os pinos A e B dividem com SDA e SCL; o modo depende de um jumper "IIC". Conferir ao chegar.
+- **Encoder: fica o MT6701** (conferido na doc do FFBeast em 07/12/2026,
+  [hardware_encoder](https://ffbeast.github.io/docs/en/hardware_encoder.html)):
+  - O FFBeast **só lê encoder incremental A/B**. Não lê SPI nem I2C, e o pino Z não é usado.
+  - Pede **1000 CPR ou mais** com o encoder direto no eixo. O MT6701 dá 4096 CPR, então atende.
+  - **Upgrade documentado:** MT6825, com 16384 CPR (4× mais). Só vale se a placa vier com A/B nos pinos.
+  - **MT6835:** não aparece na doc. Funcionaria só pela saída A/B, que precisa estar configurada no chip (o padrão
+    vem por SPI). Só comprar se a loja garantir que a placa sai configurada em A/B para o FFBeast
+    (a A Chave Virou vende suporte para ele, o kit `PRD0123`).
+  - **Não servem:** TLE5012B (zona morta, a doc não recomenda) e os sensores Hall do próprio motor.
+- **ODESC da Sequre e encoder:** a [doc do FFBeast](https://ffbeast.github.io/docs/en/hardware_controller.html) avisa
+  que a versão da Sequre mudou o esquema e atrapalha a leitura do encoder; a correção é tirar alguns capacitores
+  marcados numa foto da doc. A nossa ODESC V4.2 é da Sequre: **conferir na doc, ao chegar, se o aviso vale para a V4.2**.
 - **Botão ELITEK:** falta confirmar qual variação é a 1NF.
 - **Cabo espiral do Brasil** não tem o conector aviador. Para o Lotse não faz diferença; o AMR usa GX12 à parte.
 - **Fretes não vistos:** cabo blindado. Fretes da Amazon foram calculados para São Paulo.
@@ -53,7 +65,7 @@ A Pico e o cabo espiral (itens 11 e 12) já estavam no orçamento do volante AMR
 
 ## Fora do orçamento
 
-- Parafusos, porcas, arruelas, barra roscada M8 (compra local).
+- Parafusos, porcas, arruelas, 2 manípulos estrela com fuso M8 + 2 porcas-garra M8 (compra local).
 - Madeira de 2 cm, ~0,11 m² (sobra).
 - Licença paga do FFBeast (opcional).
 

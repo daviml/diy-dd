@@ -19,7 +19,7 @@ Status (05/12/2026): peças e 3D de viabilidade definidos, **nada comprado**. Fa
 | Fonte | 24 V 20 A (colmeia), **fora da caixa**, na mesa; resistor de frenagem parafusado nela | FFBeast: 240–250 W já dá força média |
 | Estrutura | Madeira de **20 mm** + 2 mancais **SK16** sobre calço de 13 mm, dentro de uma **caixa 12 × 12** | Furadeira e tico-tico bastam |
 | Ventilação | Ventoinha de PC **12 cm** por fora da parede de trás, puxando o ar | 12 V: precisa de step-down 24 → 12 V (ou ventoinha de 24 V) |
-| Fixação na mesa | 2 barras roscadas M8 + sarrafos sob o tampo + toco de apoio | A barra só trabalha em tração |
+| Fixação na mesa | **2 grampos em "C" de madeira** (2 camadas de 20 mm coladas), um de cada lado do motor, com manípulo estrela M8 + porca-garra + sapata com borracha | Sem furar a mesa; substitui barras M8, sarrafos e tocos (07/12) |
 | Engate do volante | **Cubo adaptador Ø90 × 12** nos 6 furos de fábrica (Ø70) da tampa; Lotse no cubo (6 × 67, defasados 30°) | Não fura a tampa do motor. **Conferir o círculo do Lotse** (ficha antiga: 64) |
 | Botões do Lotse | Raspberry Pi Pico + cabo USB espiral | A mesma Pico vai para o AMR |
 
@@ -27,7 +27,7 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
 
 ## Montagem (como está no 3D, 07/12/2026)
 
-1. Base de madeira 240 × 205 com recorte em "U" 156 × 50, avançando 50 mm além da borda da mesa nas abas. A base é o fundo da caixa.
+1. Base de madeira 236 × 135, retângulo que termina na borda da mesa. A base é o fundo da caixa e leva os 2 grampos nas pontas.
 2. **Calço de 13 mm** sob os 2 SK16: o eixo fica a 60 mm do tampo, no centro da caixa, e o motor fica pendurado à frente da borda.
 3. **Caixa 120 × 120 × 155** (80 × 80 × 135 por dentro): 2 laterais, tampa e parede de trás com furo Ø76. A frente fica aberta e o
    próprio motor (Ø136) a cobre; a folga em volta dele é a entrada de ar. Ventoinha de 12 cm por fora da parede de trás.
@@ -35,7 +35,11 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
 5. Encoder atrás: haste Ø 5 dentro do eixo furado Ø 6, girando com a tampa e levando o ímã; o MT6701 fica parado.
 6. ODESC deitada no fundo da caixa, atrás do encoder. Fonte + resistor ficam fora, na mesa à direita; o botão de emergência fica
    fora, à esquerda, e sai depois de 2 semanas de teste (fio com conector destacável).
-7. Fixação: 2 barras M8 a ±100 mm, sarrafo + toco embaixo do tampo (como antes, só mais perto). Parafusos dos mancais M5 × 45.
+7. Fixação: 2 grampos em "C" (|X| de 78 a 118, 10 mm do motor), perfil 175 × 150: braço sobre a base (topo a 60 mm do tampo),
+   espinha de 40 mm à frente da borda, mandíbula entrando 90 mm sob o tampo com 25 mm de vão. Porca-garra M8 na mandíbula, manípulo
+   estrela com fuso M8 (≥ 70 mm) 60 mm atrás da borda, sapata Ø32 de madeira + borracha. Cada grampo: 2 camadas cortadas no
+   tico-tico, coladas, presas na base por 2 parafusos de madeira por baixo. Madeira a ~6 MPa com 600 N de aperto (conferência 7).
+   O vão serve para tampo de até 41 mm. Parafusos dos mancais M5 × 45.
 
 ## Visualizador
 
