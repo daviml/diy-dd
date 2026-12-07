@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lotse R-GT — original × cortado com borboletas do AMR</title>
+  <style>
+    :root { --panel: rgba(16,20,28,0.86); --border: rgba(255,255,255,0.1); --text: #eef2f7; --muted: #8b95a5;
+            --accent: #00d084; --ok: #22c55e; --bad: #ef4444; --nota: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e13; color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    #c { width: 100%; height: 100%; }
+    .painel { position: fixed; top: 16px; z-index: 10; max-height: calc(100vh - 32px); overflow-y: auto;
+      background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    #esq { left: 16px; width: 380px; }
+    #dir { right: 16px; width: 260px; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-size: 16px; font-weight: 700; margin-top: 3px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .tit { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .row { display: flex; flex-direction: column; gap: 4px; }
+    .lab { display: flex; justify-content: space-between; font-size: 12px; }
+    .lab span:last-child { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    label.tg { display: flex; gap: 8px; align-items: center; font-size: 12px; cursor: pointer; }
+    label.tg input { accent-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    button { background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 12px; cursor: pointer; }
+    button:hover { background: rgba(255,255,255,.13); }
+    .conf { border-bottom: 1px solid rgba(255,255,255,.06); padding: 6px 0; font-size: 12px; }
+    .conf:last-child { border-bottom: none; }
+    .ct { display: flex; gap: 6px; align-items: baseline; }
+    .ct b { flex: 1; font-weight: 600; }
+    .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; }
+    .ok { background: rgba(34,197,94,.18); color: var(--ok); border: 1px solid rgba(34,197,94,.5); }
+    .bad { background: rgba(239,68,68,.18); color: #ff8a8a; border: 1px solid rgba(239,68,68,.55); }
+    .nota { background: rgba(148,163,184,.15); color: var(--nota); border: 1px solid rgba(148,163,184,.4); }
+    .det { margin-top: 3px; font-size: 11px; color: #aab4c3; line-height: 1.45; white-space: pre-line; }
+    ul.passos { font-size: 12px; line-height: 1.5; padding-left: 18px; color: #c8d2df; }
+    .rot { position: fixed; z-index: 5; font-size: 13px; font-weight: 700; color: #dfe6ee; pointer-events: none;
+      transform: translate(-50%, 0); text-shadow: 0 1px 4px #000; white-space: nowrap; }
+    .rot small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; text-align: center; }
+    #carregando { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); z-index: 11; }
+  </style>
+</head>
+<body>
+  <div id="esq" class="painel">
+    <div>
+      <div class="eyebrow">Ideia — nada decidido</div>
+      <h1>Lotse R-GT: original × cortado para o simulador</h1>
+      <div class="sub">À esquerda, o Lotse como é hoje; à direita, o volante AMR (STL do diy-wheel, botões simplificados)
+        para comparar. No meio, o Lotse com braços
+        laterais encurtados, raio de baixo removido, aro cortado em dois punhos e as borboletas magnéticas do AMR
+        (STL da KODAI: corpo, alavanca e pá) presas atrás dos raios por um espaçador impresso. Os dois estão na frente
+        de um motor de hoverboard (Ø136) só para referência. Medidas do Lotse: ficha do site + estimativas (A MEDIR).</div>
+    </div>
+    <div>
+      <div class="tit">Conferências do cortado</div>
+      <div id="conf"></div>
+    </div>
+    <div>
+      <div class="tit">O que teria que fazer no volante</div>
+      <ul class="passos">
+        <li>Tirar a camurça perto dos cortes e ver como o raio prende no tubo do aro (solda ou parafuso).</li>
+        <li>Cortar o aro nos 4 pontos (serra de arco) e fechar as pontas com tampão + camurça/fita.</li>
+        <li>Cortar os 2 raios laterais e prender os punhos de novo mais para dentro (rebite/parafuso numa orelha
+          dobrada ou solda de alumínio). <b>É a parte difícil.</b> Com encurtar = 0 não precisa disso.</li>
+        <li>Tirar o raio de baixo (sai junto com os parafusos do cubo ou serrado rente ao escudo).</li>
+        <li>2 furos por lado no raio para o espaçador impresso (verde, reto) que segura o corpo da borboleta, inclinado
+          junto com o raio e recuado da mão; só a pá passa por trás do punho.</li>
+        <li>Limite: o corpo do AMR tem ~50 mm ao longo do raio e precisa caber entre o motor (Ø136) e a mão. Isso só
+          fecha encurtando pouco o braço (até ~3 mm com 10 mm de folga da mão). Encurtar mais pede um corpo de
+          borboleta mais curto, desenhado para o Lotse.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="dir" class="painel">
+    <div class="row">
+      <div class="lab"><span>Encurtar cada braço (ao longo do raio)</span><span id="v-corte"></span></div>
+      <input type="range" id="corte" min="0" max="45" step="1" value="3" />
+    </div>
+    <div class="row">
+      <div class="lab"><span>Punho acima do dedão (AMR 49)</span><span id="v-cima"></span></div>
+      <input type="range" id="cima" min="20" max="140" step="1" value="49" />
+    </div>
+    <div class="row">
+      <div class="lab"><span>Punho abaixo do dedão (AMR 78)</span><span id="v-baixo"></span></div>
+      <input type="range" id="baixo" min="20" max="160" step="1" value="78" />
+    </div>
+    <button id="btn-amr">Mesmo tamanho do AMR</button>
+    <div class="row">
+      <div class="lab"><span>Folga do suporte até o punho (mão)</span><span id="v-folgaMao"></span></div>
+      <input type="range" id="folgaMao" min="0" max="40" step="1" value="10" />
+    </div>
+    <div class="row">
+      <div class="lab"><span>Espaçador verde</span><span id="v-esp"></span></div>
+      <input type="range" id="esp" min="2" max="20" step="1" value="3" />
+    </div>
+    <div class="row">
+      <div class="lab"><span>Espaçador entre alavanca e pá (recua a pá)</span><span id="v-espPa"></span></div>
+      <input type="range" id="espPa" min="0" max="30" step="1" value="0" />
+    </div>
+    <div class="row">
+      <div class="lab"><span>Girar volantes</span><span id="v-giro"></span></div>
+      <input type="range" id="giro" min="-180" max="180" step="1" value="0" />
+    </div>
+    <label class="tg"><input type="checkbox" id="reto" checked /> Borboleta reta como no AMR (cunha)</label>
+    <label class="tg"><input type="checkbox" id="degrau" checked /> Pá nova com degrau de 14 mm (laranja)</label>
+    <label class="tg"><input type="checkbox" id="semInf" checked /> Tirar o raio de baixo</label>
+    <label class="tg"><input type="checkbox" id="borb" checked /> Borboletas do AMR</label>
+    <label class="tg"><input type="checkbox" id="motor" checked /> Motor (referência)</label>
+    <div>
+      <div class="tit">Vistas</div>
+      <div class="grid">
+        <button data-v="frente">Frente</button>
+        <button data-v="iso">Isométrica</button>
+        <button data-v="tras">Por trás</button>
+        <button data-v="lado">Lateral</button>
+        <button data-v="cortado">Só o cortado</button>
+        <button data-v="cortadoTras">Cortado por trás</button>
+        <button data-v="lado2">Cortado × AMR</button>
+        <button data-v="amrTras">AMR por trás</button>
+        <button data-v="cima">Cortado × AMR de cima</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rot-a" class="rot">Original<small>Ø 340 mm</small></div>
+  <div id="rot-b" class="rot">Cortado + borboletas<small id="rot-b-med"></small></div>
+  <div id="rot-c" class="rot">AMR (KODAI)<small>305 mm</small></div>
+  <div id="carregando">Carregando STL das borboletas…</div>
+  <div id="c"></div>
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+    // ===================================================================
+    // Parâmetros do Lotse (iguais ao index.html do visualizador da base)
+    //   ficha = site da Lotse; A MEDIR = estimativa
+    // Referencial de cada volante: eixo em Z (+Z para o piloto), face do motor / chapa do volante em Z = 0.
+    // ===================================================================
+    const V = {
+      diametro: 340,   // ficha
+      profundidade: 65,// ficha
+      furacao: 64,     // ficha
+      secaoAro: 32,    // A MEDIR
+      raioEsp: 4,      // A MEDIR
+      chapaDiam: 90,   // A MEDIR
+      chapaEsp: 4,     // A MEDIR
+      botaoDiam: 16,   // ficha
+    };
+    const MOTOR = { diametro: 136, altura: 57 };   // ficha da A Chave Virou
+    const INCL = THREE.MathUtils.degToRad(10);     // raios laterais ~10° acima da horizontal (só desenho)
+    const g = { zMontVol: 0, zPlanoAro: V.profundidade, rAro: V.diametro / 2 - V.secaoAro / 2 };
+    const SEP = 380;                               // distância entre os volantes na cena (original | cortado | AMR)
+
+    // ---------------- cena ----------------
+    const box = document.getElementById('c');
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    box.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    {
+      const c = document.createElement('canvas'); c.width = c.height = 1024;
+      const x = c.getContext('2d'), gr = x.createRadialGradient(512, 410, 40, 512, 512, 720);
+      gr.addColorStop(0, '#1c2433'); gr.addColorStop(.65, '#0e1219'); gr.addColorStop(1, '#080a0f');
+      x.fillStyle = gr; x.fillRect(0, 0, 1024, 1024);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+    }
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 1, 10000);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    for (const [c, i, p] of [[0xffffff, 2.2, [500, 900, 700]], [0xaecbff, .9, [-600, 250, 450]], [0xd9f5ec, 1.2, [0, 400, -700]], [0xffffff, .5, [200, -600, 300]]]) {
+      const l = new THREE.DirectionalLight(c, i); l.position.set(...p); scene.add(l);
+    }
+
+    // ---------------- ajudantes ----------------
+    function mat(cor, o = {}) {
+      return new THREE.MeshStandardMaterial({ color: cor, metalness: o.metal ?? .1, roughness: o.rough ?? .7,
+        transparent: !!o.opacity && o.opacity < 1, opacity: o.opacity ?? 1, depthWrite: o.opacity ? o.opacity >= 1 : true,
+        map: o.map ?? null, roughnessMap: o.rmap ?? null });
+    }
+    function cilZ(grp, r, z0, z1, x, y, m, seg = 48) {
+      const geo = new THREE.CylinderGeometry(r, r, Math.abs(z1 - z0), seg); geo.rotateX(Math.PI / 2);
+      const me = new THREE.Mesh(geo, m); me.position.set(x, y, (z0 + z1) / 2); grp.add(me); return me;
+    }
+    function revolucao(pts, seg = 32) { return new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg); }
+    function cabecaAbaulada(d, h, mCab, mFuro) {
+      const grp = new THREE.Group(), r = d / 2;
+      grp.add(new THREE.Mesh(revolucao([[r, 0], [r, h * .3], [r * .85, h * .72], [r * .5, h * .96], [0, h]], 20), mCab));
+      const sx = new THREE.Mesh(new THREE.CylinderGeometry(r * .32, r * .32, .4, 6), mFuro); sx.position.y = h - .12; grp.add(sx);
+      return grp;
+    }
+    function formaArred(pts, raio, forma = new THREE.Shape()) {
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+        const d1 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]), d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+        const k1 = Math.min(raio, d1 / 2) / d1, k2 = Math.min(raio, d2 / 2) / d2;
+        const a = [p1[0] + (p0[0] - p1[0]) * k1, p1[1] + (p0[1] - p1[1]) * k1];
+        const b = [p1[0] + (p2[0] - p1[0]) * k2, p1[1] + (p2[1] - p1[1]) * k2];
+        if (i === 0) forma.moveTo(...a); else forma.lineTo(...a);
+        forma.quadraticCurveTo(p1[0], p1[1], b[0], b[1]);
+      }
+      forma.closePath(); return forma;
+    }
+    const TEX = {};
+    function aleatorio(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    function texCanvas(nome, w, h, desenha, o = {}) {
+      if (TEX[nome]) return TEX[nome];
+      const c = document.createElement('canvas'); c.width = w; c.height = h; desenha(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+      if (o.cor) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return (TEX[nome] = t);
+    }
+    function rep(base, rx, ry, k) { const key = `${k}|${rx}|${ry}`; if (TEX[key]) return TEX[key]; const t = base.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return (TEX[key] = t); }
+    const texRuido = () => texCanvas('ruido', 256, 256, (ctx, w, h) => { const r = aleatorio(11), img = ctx.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = 120 + r() * 135; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; } ctx.putImageData(img, 0, 0); });
+    const texEscovado = () => texCanvas('esc', 512, 128, (ctx, w, h) => { const r = aleatorio(5); for (let y = 0; y < h; y++) { const v = (150 + r() * 70) | 0; ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, y, w, 1); } for (let i = 0; i < 700; i++) { const v = r() < .5 ? 90 : 255; ctx.fillStyle = `rgba(${v},${v},${v},${.25 + r() * .35})`; const x = r() * w, y = (r() * h) | 0, L = 40 + r() * 260; ctx.fillRect(x, y, L, 1); ctx.fillRect(x - w, y, L, 1); } });
+    const texLogo = () => texCanvas('logo', 512, 128, (ctx, w, h) => { ctx.fillStyle = '#f2f2f2'; ctx.font = '600 92px "Segoe UI", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const tw = ctx.measureText('Lotse').width; ctx.fillText('Lotse', w / 2 - 8, h / 2 + 2); ctx.beginPath(); ctx.arc(w / 2 - 8 + tw / 2 + 12, h / 2 + 26, 7, 0, Math.PI * 2); ctx.fill(); }, { cor: true, clamp: true });
+    function decal(grp, w, h, tex, pos) {
+      const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); me.position.set(...pos); grp.add(me); return me;
+    }
+
+    // raio do volante (mesma lógica do index.html); corte = mm tirados da ponta, medidos ao longo do raio
+    function raioParams() {
+      const r0 = V.chapaDiam / 2 - 6, z0 = g.zMontVol + V.chapaEsp / 2, r1 = g.rAro - V.secaoAro * .15, z1 = g.zPlanoAro;
+      const len = Math.hypot(r1 - r0, z1 - z0);
+      return { r0, z0, r1, z1, len, cx: (r1 - r0) / len, cz: (z1 - z0) / len };
+    }
+    function caminhoRaio(rDobra, corte = 0) {
+      const rp = raioParams(), { cx, cz } = rp;
+      const naReta = r => rp.z0 + (r - rp.r0) * cz / cx;
+      const r2 = rDobra + 16, tFim = (g.rAro - rp.r0) / cx - corte;
+      const pa = new THREE.Path();
+      pa.moveTo(6, rp.z0); pa.lineTo(rDobra, rp.z0);
+      pa.bezierCurveTo(rDobra + 8, rp.z0, r2 - 7 * cx, naReta(r2) - 7 * cz, r2, naReta(r2));
+      pa.lineTo(rp.r0 + cx * tFim, rp.z0 + cz * tFim);
+      const N = 240, pts = pa.getSpacedPoints(N), L = pa.getLength();
+      const em = u => { const k = THREE.MathUtils.clamp(u / L, 0, 1) * N, i = Math.min(N - 1, Math.floor(k)), fr = k - i, a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dz = b.y - a.y, dl = Math.hypot(dx, dz) || 1; return { r: a.x + dx * fr, z: a.y + dz * fr, tr: dx / dl, tz: dz / dl, th: Math.atan2(dz, dx) }; };
+      const uDeR = r => { for (let i = 0; i < N; i++) if (pts[i + 1].x >= r) { const fr = (r - pts[i].x) / ((pts[i + 1].x - pts[i].x) || 1); return (i + THREE.MathUtils.clamp(fr, 0, 1)) / N * L; } return L; };
+      return { L, em, uDeR, noRaio: r => em(uDeR(r)) };
+    }
+    function raioGeo(cam, meiaLarg, rasgo, esp, passo = 2) {
+      const us = []; for (let u = 0; u < cam.L - .3; u += passo) us.push(u); us.push(cam.L);
+      const fat = [];
+      for (let i = 0; i < us.length - 1; i++) {
+        const u0 = us[i], u1 = us[i + 1], h0 = meiaLarg(u0), h1 = meiaLarg(u1), s0 = rasgo(u0), s1 = rasgo(u1);
+        const q = (a0, b0, a1, b1) => fat.push(new THREE.Shape([new THREE.Vector2(u0, a0), new THREE.Vector2(u1, a1), new THREE.Vector2(u1, b1), new THREE.Vector2(u0, b0)]));
+        if (s0 <= 0 && s1 <= 0) q(-h0, h0, -h1, h1); else { q(-h0, -s0, -h1, -s1); q(s0, h0, s1, h1); }
+      }
+      const geo = new THREE.ExtrudeGeometry(fat, { depth: esp, bevelEnabled: false }), pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) { const e = cam.em(pos.getX(i)), w = pos.getY(i), t = pos.getZ(i) - esp / 2; pos.setXYZ(i, e.r - e.tz * t, w, e.z + e.tr * t); }
+      geo.computeVertexNormals(); return geo;
+    }
+    const f = (v, d = 0) => v.toFixed(d).replace('.', ',');
+
+    // ---------------- materiais ----------------
+    const camurca = (cor, brilho, rx, ry, k) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: 1, metalness: 0, sheen: 1, sheenRoughness: .8, sheenColor: new THREE.Color(brilho), bumpMap: rep(texRuido(), rx, ry, k), bumpScale: .6 });
+    const M = {
+      preto: mat('#17181c', { metal: .55, rough: .4 }),
+      esc: mat('#454a51', { metal: .45, rough: .5, rmap: rep(texEscovado(), 1 / 80, 1 / 20, 'escR') }),
+      cromo: mat('#eef1f4', { metal: 1, rough: .12 }), sext: mat('#08090a', { rough: .6 }),
+      cam: camurca('#0d0d0d', '#2e2e2e', 30, 3, 'camAro'), faixa: camurca('#d9c40c', '#6e620a', 2, 3, 'camF'),
+      cost: mat('#2a2a2a', { rough: .9 }), bot: mat('#e0262b', { rough: .35 }), botBase: mat('#141414', { rough: .5 }),
+      motor: mat('#3a3f46', { metal: .6, rough: .45, opacity: .55 }),
+      impresso: mat('#2b2f36', { rough: .75 }), alavanca: mat('#1f2329', { rough: .6 }),
+      paddle: mat('#b8bec6', { metal: .9, rough: .3 }), paDegrau: mat('#d98a2b', { metal: .2, rough: .5 }), calco: mat('#00a86b', { rough: .7 }),
+      corteMarca: mat('#ff5a36', { rough: .6, opacity: .85 }),
+    };
+
+    // ---------------- volante ----------------
+    // o = { corte, semInf, cima, baixo } (cima/baixo em graus a partir do raio; null = aro inteiro)
+    function criaLotse(o) {
+      const grp = new THREE.Group(), pv = new THREE.Group(); grp.add(pv); grp.userData.pv = pv;
+      const zc = g.zMontVol, rp = raioParams();
+      const dR = o.corte * rp.cx, dZ = o.corte * rp.cz;
+
+      const esc = formaArred([[-26, 42], [26, 42], [54, 17], [54, -8], [24, -46], [-24, -46], [-54, -8], [-54, 17]], 9);
+      const geoE = new THREE.ExtrudeGeometry(esc, { depth: V.chapaEsp - .6, bevelEnabled: true, bevelThickness: .3, bevelSize: .6, bevelSegments: 2, curveSegments: 6 });
+      geoE.translate(0, 0, zc + .3); pv.add(new THREE.Mesh(geoE, M.preto));
+      decal(pv, 34, 8.5, texLogo(), [0, -3, zc + V.chapaEsp + .05]);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Math.PI / 2 + Math.PI / 6, c = cabecaAbaulada(9, 4, M.cromo, M.sext);
+        c.rotation.x = Math.PI / 2; c.position.set(Math.cos(a) * V.furacao / 2, Math.sin(a) * V.furacao / 2, zc + V.chapaEsp); pv.add(c);
+      }
+
+      // aro
+      const zAro = g.zPlanoAro - dZ;
+      if (o.cima == null) {
+        const aro = new THREE.Mesh(new THREE.TorusGeometry(g.rAro, V.secaoAro / 2, 32, 180), M.cam); aro.position.z = zAro; pv.add(aro);
+        const cost = new THREE.Mesh(new THREE.TorusGeometry(g.rAro - V.secaoAro / 2 + .25, .7, 6, 180), M.cost); cost.position.z = zAro + 2; pv.add(cost);
+        const arco = 15 / g.rAro, fx = new THREE.Mesh(new THREE.TorusGeometry(g.rAro, V.secaoAro / 2 + .4, 32, 8, arco), M.faixa);
+        fx.rotation.z = Math.PI / 2 - arco / 2; fx.position.z = zAro; pv.add(fx);
+      } else {
+        const cima = THREE.MathUtils.degToRad(o.cima), baixo = THREE.MathUtils.degToRad(o.baixo), arc = cima + baixo;
+        for (const lado of [1, -1]) {
+          const angRaio = lado > 0 ? INCL : Math.PI - INCL;
+          const sx = -dR * Math.cos(angRaio), sy = -dR * Math.sin(angRaio);
+          const ini = lado > 0 ? INCL - baixo : Math.PI - INCL - cima;
+          const seg = new THREE.Mesh(new THREE.TorusGeometry(g.rAro, V.secaoAro / 2, 32, 60, arc), M.cam);
+          seg.rotation.z = ini; seg.position.set(sx, sy, zAro); pv.add(seg);
+          const cs = new THREE.Mesh(new THREE.TorusGeometry(g.rAro - V.secaoAro / 2 + .25, .7, 6, 60, arc), M.cost);
+          cs.rotation.z = ini; cs.position.set(sx, sy, zAro + 2); pv.add(cs);
+          for (const a of [ini, ini + arc]) {   // tampões nas pontas cortadas
+            const tp = new THREE.Mesh(new THREE.SphereGeometry(V.secaoAro / 2, 24, 12), M.cam);
+            tp.scale.set(1, 1, 1); tp.position.set(sx + g.rAro * Math.cos(a), sy + g.rAro * Math.sin(a), zAro);
+            tp.scale.setScalar(.999); pv.add(tp);
+          }
+        }
+      }
+
+      // raios
+      const esp = V.raioEsp - .1;
+      const cam = caminhoRaio(50, o.corte), camInf = caminhoRaio(44, 0);
+      const rFim = g.rAro - dR;
+      const hwLat = u => THREE.MathUtils.lerp(19, 11, THREE.MathUtils.smoothstep(cam.em(u).r, 40, g.rAro));
+      const uA = camInf.uDeR(66), uB = camInf.uDeR(g.rAro - 34), rr = 4;
+      const rasgo = u => u < uA - rr || u > uB + rr ? 0 : u < uA ? Math.sqrt(Math.max(0, rr * rr - (uA - u) ** 2)) : u > uB ? Math.sqrt(Math.max(0, rr * rr - (u - uB) ** 2)) : rr;
+      const geoLat = raioGeo(cam, hwLat, () => 0, esp), geoInf = raioGeo(camInf, () => 21, rasgo, esp, 1.5);
+      const geoLuva = new THREE.CapsuleGeometry(1, 2.4, 4, 16); geoLuva.rotateZ(-Math.PI / 2); geoLuva.scale(34 / 4.4, 13, 6.5);
+      const giros = {};
+      for (const [nome, ang] of [['3h', INCL], ['9h', Math.PI - INCL], ['6h', -Math.PI / 2]]) {
+        const lat = nome !== '6h';
+        if (!lat && o.semInf) continue;
+        const gr = new THREE.Group(); gr.rotation.z = ang; pv.add(gr); giros[nome] = gr;
+        gr.add(new THREE.Mesh(lat ? geoLat : geoInf, lat ? M.preto : M.esc));
+        if (!lat) continue;
+        const e = cam.noRaio(rFim - 20), luva = new THREE.Mesh(geoLuva, M.cam);
+        luva.position.set(e.r, 0, e.z); luva.rotation.y = -e.th; gr.add(luva);
+        const eb = cam.noRaio(rFim - 47), q = new THREE.Group(); q.position.set(eb.r, 0, eb.z); q.rotation.y = -eb.th; gr.add(q);
+        const zt = esp / 2 + 6;
+        cilZ(q, V.botaoDiam / 2 + 2, esp / 2 - .2, esp / 2 + 2.5, 0, 0, M.botBase, 28);
+        cilZ(q, V.botaoDiam / 2 - .5, esp / 2 + 2.5, zt, 0, 0, M.bot, 28);
+        const Rd = 16, td = Math.asin((V.botaoDiam / 2 - .5) / Rd), geoD = new THREE.SphereGeometry(Rd, 28, 6, 0, Math.PI * 2, 0, td);
+        geoD.rotateX(Math.PI / 2); const d = new THREE.Mesh(geoD, M.bot); d.position.z = zt - Rd * Math.cos(td); q.add(d);
+      }
+      grp.userData.info = { dR, dZ, zAro, cam, giros, esp };
+      return grp;
+    }
+
+    function criaMotor() {
+      const grp = new THREE.Group();
+      cilZ(grp, MOTOR.diametro / 2, -MOTOR.altura, 0, 0, 0, M.motor, 64);
+      return grp;
+    }
+
+    // ---------------- borboletas do AMR (STL KODAI, posições exatas do visualizador do diy-wheel) ----------------
+    // No CAD do AMR: X = lado, Y = frente(−)/trás(+), Z = cima. A placa traseira do AMR (onde o corpo parafusa) fica em Y = 31.
+    const STL = {};
+    const TILT = THREE.MathUtils.degToRad(7.511);
+    function moduloBorboleta(esquerda, espPaFixo) {
+      const cad = new THREE.Group(); cad.rotation.x = -Math.PI / 2;   // CAD (x, y, z) -> cena (x, z, −y)
+      const s = esquerda ? -1 : 1;
+      const corpo = new THREE.Mesh(STL.corpo, M.impresso), alav = new THREE.Mesh(STL.alavanca, M.alavanca);
+      for (const m of [corpo, alav]) {
+        m.rotation.set(-Math.PI / 2, s * TILT, 0, 'YXZ'); if (esquerda) m.scale.x = -1;
+        m.position.set(s * 75.818, 51.25, 16.805); cad.add(m);
+      }
+      const espPa = espPaFixo ?? (moduloBorboleta.espPa || 0);   // espaçador entre alavanca e pá (recua só a pá, CAD +Y = para trás)
+      const degrau = espPaFixo == null && moduloBorboleta.degrau && STL.paDegrau;   // só no Lotse (no AMR vai a pá original)
+      const pa = new THREE.Mesh(degrau ? STL.paDegrau : STL.pa, degrau ? M.paDegrau : M.paddle); if (esquerda) pa.scale.x = -1;
+      pa.position.set(s * 89.326, 54.5 + espPa, 9.476); cad.add(pa);
+      if (espPa > 0) {   // bloco impresso entre a face da alavanca (Y = 54,5) e a pá, na região dos 2 parafusos M3
+        const bl = new THREE.Mesh(new THREE.BoxGeometry(16, espPa, 22), M.calco);
+        bl.position.set(s * 84, 54.5 + espPa / 2, 2); cad.add(bl);
+      }
+      const grp = new THREE.Group(); grp.add(cad);
+      grp.userData = { corpo, alav, pa };
+      return grp;
+    }
+    // ---------------- volante AMR (STL do diy-wheel, mesmas posições do visualizador de lá) ----------------
+    const AMR_PECAS = [
+      ['AMR FrontPlate.stl', 'alu'], ['FrontCoverL Metal.stl', 'moldura'], ['FrontCoverR Metal.stl', 'moldura'],
+      ['GripLF FDM.stl', 'grip', [-125, -104, -63.52]], ['GripRF FDM.stl', 'grip', [-125, -104, -63.52]],
+      ['GripLB FDM.stl', 'grip'], ['GripRB FDM.stl', 'grip'],
+      ['CornerFL FDM.stl', 'plast'], ['CornerFR FDM.stl', 'plast'], ['CornerBL FDM.stl', 'plast'], ['CornerBR FDM.stl', 'plast'],
+      ['AMR Enclosure L.stl', 'plast'], ['AMR Enclosure R.stl', 'plast'], ['GT3 Hood.stl', 'plast'], ['GT3 Letters.stl', 'letra'],
+      ['AMR RearPlate.stl', 'alu'], ['Rotary Knob.stl', 'knob'],
+    ];
+    const AMR_STL = {};
+    const MA = {
+      alu: mat('#6f7782', { metal: .3, rough: .75 }), moldura: mat('#1a1d22', { rough: .42 }), grip: mat('#1c1e22', { rough: .86 }),
+      plast: mat('#16181c', { rough: .46 }), letra: mat('#d9dde3', { rough: .55 }), knob: mat('#181b20', { rough: .38 }),
+      botao: mat('#e4e6ea', { rough: .4 }), bezel: mat('#0f1012', { rough: .5 }),
+    };
+    function criaAMR() {
+      const grp = new THREE.Group(), pv = new THREE.Group(); grp.add(pv); grp.userData.pv = pv;
+      // CAD do AMR: placa traseira (Y = 27..31) encosta na face do motor; centro do cubo em CAD Z = −5
+      const cad = new THREE.Group(); cad.rotation.x = -Math.PI / 2; cad.position.set(0, 5, 31); pv.add(cad);
+      for (const [nome, m, pos] of AMR_PECAS) {
+        if (nome === 'Rotary Knob.stl') continue;
+        const me = new THREE.Mesh(AMR_STL[nome], MA[m]); if (pos) me.position.set(...pos); cad.add(me);
+      }
+      for (const [x, y, z] of [[-33, -1.5, 11.5], [33, -1.5, 11.5], [0, -1.5, -52]]) {
+        const k = new THREE.Mesh(AMR_STL['Rotary Knob.stl'], MA.knob); k.rotation.x = Math.PI / 2; k.position.set(x, y, z); cad.add(k);
+      }
+      // 12 botões (posições dos furos da chapa da frente; desenho simples: aro preto + tampa branca)
+      for (const s of [-1, 1]) for (const [x, z] of [[113.79, 56.61], [96.47, 46.61], [79.15, 36.61], [70.82, 11.48], [66.25, -23.22], [63.43, -44.69]]) {
+        const bz = new THREE.Mesh(new THREE.CylinderGeometry(8.75, 8.75, 5.5, 28), MA.bezel); bz.position.set(s * x, -1.75, z); cad.add(bz);
+        const tp = new THREE.Mesh(new THREE.CylinderGeometry(5.9, 5.9, 4, 28), MA.botao); tp.position.set(s * x, -6.5, z); cad.add(tp);
+      }
+      // borboletas originais do AMR (sem espaçador)
+      for (const esq of [false, true]) { const mod = moduloBorboleta(esq, 0); mod.position.set(0, 5, 31); pv.add(mod); }
+      return grp;
+    }
+
+    const caixaEm = (obj, ref) => {   // caixa do objeto no referencial de 'ref'
+      ref.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(ref.matrixWorld).invert(), b = new THREE.Box3();
+      obj.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); b.union(bb); } });
+      return b;
+    };
+
+    // ---------------- montagem ----------------
+    const raiz = new THREE.Group(); scene.add(raiz);
+    let A, B, C, estado = {};
+    const ui = id => document.getElementById(id);
+    function montar() {
+      raiz.clear();
+      // punho medido como no AMR: na vertical, do ponto do dedão (borda de cima do raio, onde ele encontra o aro)
+      // até a ponta de fora do punho (topo/fundo do tampão). Converte mm -> graus de arco a partir do raio.
+      const upMM = +ui('cima').value, dnMM = +ui('baixo').value, rT = V.secaoAro / 2;
+      const aDedao = INCL + Math.asin(11 / g.rAro);           // raio tem ~11 mm de meia largura na ponta
+      const yDedao = g.rAro * Math.sin(aDedao);
+      const clampS = v => Math.max(-1, Math.min(1, v));
+      const aTop = Math.asin(clampS((yDedao + upMM - rT) / g.rAro)), aBot = Math.asin(clampS((yDedao - dnMM + rT) / g.rAro));
+      const o = { corte: +ui('corte').value, cima: THREE.MathUtils.radToDeg(aTop - INCL), baixo: THREE.MathUtils.radToDeg(INCL - aBot),
+        semInf: ui('semInf').checked, reto: ui('reto').checked, folgaMao: +ui('folgaMao').value, esp: +ui('esp').value, upMM, dnMM };
+      ui('v-folgaMao').textContent = `${o.folgaMao} mm`; ui('v-esp').textContent = `${o.esp} mm`;
+      moduloBorboleta.espPa = +ui('espPa').value; moduloBorboleta.degrau = ui('degrau').checked; ui('v-espPa').textContent = `${ui('espPa').value} mm`;
+      ui('v-corte').textContent = `${o.corte} mm`; ui('v-cima').textContent = `${upMM} mm`; ui('v-baixo').textContent = `${dnMM} mm`;
+
+      A = criaLotse({ corte: 0, semInf: false, cima: null });
+      B = criaLotse(o);
+      const confs = [];
+      if (STL.corpo && ui('borb').checked) colocaBorboletas(B, o, confs);
+      A.position.x = -SEP; B.position.x = 0;
+      raiz.add(A, B);
+      C = AMR_STL['AMR FrontPlate.stl'] && STL.corpo ? criaAMR() : null;
+      if (C) { C.position.x = SEP; raiz.add(C); }
+      if (ui('motor').checked) for (const x of [-SEP, 0, SEP]) { const m = criaMotor(); m.position.x = x; raiz.add(m); }
+
+      const inf = B.userData.info;
+      const larg = 2 * (g.rAro + V.secaoAro / 2 - inf.dR * Math.cos(INCL));
+      ui('rot-b-med').textContent = `largura ≈ ${f(larg)} mm`;
+      confs.unshift(
+        { t: 'Largura total (ponta a ponta)', v: `${f(larg)} mm`, tag: 'nota', d: `original 340 · AMR 305 · encurtar ${o.corte} mm no raio = ${f(inf.dR, 1)} mm para dentro de cada lado e ${f(inf.dZ, 1)} mm mais perto do motor (o raio é inclinado)` },
+        { t: 'Altura do punho', v: `${o.upMM + o.dnMM} mm`, tag: 'nota',
+          d: `${o.upMM} mm acima do dedão + ${o.dnMM} mm abaixo (na vertical, até a ponta de fora). AMR: 49 + 78 = 127 mm.\n` +
+             `${f(o.cima + o.baixo)}° de arco = ${f((o.cima + o.baixo) * Math.PI / 180 * g.rAro)} mm de aro por lado na linha de centro; ` +
+             `sai ${f((360 - 2 * (o.cima + o.baixo)) * Math.PI / 180 * g.rAro)} mm de aro no total` },
+      );
+      estado.o = o;
+      renderConfs(confs);
+      aplicaGiro();
+    }
+
+    // z da face de trás do raio lateral a uma distância r do centro
+    const zRaioTras = (inf, r) => { const e = inf.cam.noRaio(r); return e.z - inf.esp / 2 / Math.max(.3, e.tr); };
+    const zRaioFrente = (inf, r) => { const e = inf.cam.noRaio(r); return e.z + inf.esp / 2 / Math.max(.3, e.tr); };
+
+    // Montagem nova: o corpo da borboleta acompanha a inclinação do raio (sem cunha), sobre um espaçador fino de espessura
+    // constante, e fica recuado para dentro, a 'folgaMao' mm da borda de dentro do punho. Monta o lado direito (raio das 3 h)
+    // e espelha para o esquerdo.
+    function ladoBorboleta(inf, o, rM) {
+      const lado = new THREE.Group();
+      const giro = new THREE.Group(); giro.rotation.z = INCL; lado.add(giro);
+      const e = inf.cam.noRaio(rM);
+      const q = new THREE.Group(); q.position.set(e.r, 0, e.z); q.rotation.y = -e.th; giro.add(q);  // X ao longo do raio, Z = normal
+      const mod = moduloBorboleta(false); q.add(mod);
+      mod.position.set(0, 5, 31);
+      // corpo centrado em X/Y no ponto rM do raio, face de montagem (maior Z) colada no espaçador atrás do raio
+      const bc = caixaEm(mod.userData.corpo, q);
+      mod.position.x -= (bc.min.x + bc.max.x) / 2;
+      mod.position.y -= (bc.min.y + bc.max.y) / 2;
+      mod.position.z += (-inf.esp / 2 - o.esp) - bc.max.z;
+      const comp = bc.max.x - bc.min.x, larg = bc.max.y - bc.min.y;
+      // espaçador impresso (verde): mesma área do pé do corpo, espessura constante
+      const placa = new THREE.Mesh(new THREE.BoxGeometry(comp, Math.min(larg, 22), o.esp), M.calco);
+      placa.position.set(0, 0, -inf.esp / 2 - o.esp / 2); q.add(placa);
+      // 2 parafusos passando pelo raio (os furos), cabeça do lado do piloto
+      for (const k of [-1, 1]) {
+        const c = cabecaAbaulada(8.5, 3.2, M.cromo, M.sext); c.rotation.x = Math.PI / 2;
+        c.position.set(k * comp * .28, 0, inf.esp / 2); q.add(c);
+      }
+      lado.userData = { mod, placa, comp };
+      return lado;
+    }
+
+    // Corpo RETO, como no AMR (paralelo ao plano do volante, visto de cima): uma cunha impressa liga a face de trás do raio
+    // (que sobe ~30°) à face reta do corpo. A borda de fora do corpo fica em 'alvo' (recuada da mão).
+    function ladoBorboletaReto(inf, o, alvo) {
+      const lado = new THREE.Group();
+      const mod = moduloBorboleta(false); lado.add(mod);
+      mod.position.set(0, 5, 31);
+      let bc = caixaEm(mod.userData.corpo, lado);
+      mod.position.x += alvo - bc.max.x;
+      bc = caixaEm(mod.userData.corpo, lado);
+      mod.position.y += ((bc.min.x + bc.max.x) / 2) * Math.tan(INCL) - (bc.min.y + bc.max.y) / 2;
+      bc = caixaEm(mod.userData.corpo, lado);
+      const cy = (bc.min.y + bc.max.y) / 2, xIn = bc.min.x, xOut = bc.max.x;
+      const zbIn = zRaioTras(inf, Math.hypot(xIn, cy)), zbOut = zRaioTras(inf, Math.hypot(xOut, cy));
+      mod.position.z += (Math.min(zbIn, zbOut) - o.esp) - bc.max.z;
+      bc = caixaEm(mod.userData.corpo, lado);
+      const zM = bc.max.z;
+      const sh = new THREE.Shape([new THREE.Vector2(xIn, zM), new THREE.Vector2(xOut, zM), new THREE.Vector2(xOut, zbOut), new THREE.Vector2(xIn, zbIn)]);
+      const geoC = new THREE.ExtrudeGeometry(sh, { depth: 22, bevelEnabled: false });
+      geoC.rotateX(Math.PI / 2); geoC.translate(0, cy + 11, 0);
+      const cunha = new THREE.Mesh(geoC, M.calco); cunha.material.side = THREE.DoubleSide; lado.add(cunha);
+      for (const k of [.3, .7]) {
+        const px = THREE.MathUtils.lerp(xIn, xOut, k), py = cy + (px - (xIn + xOut) / 2) * Math.tan(INCL);
+        const c = cabecaAbaulada(8.5, 3.2, M.cromo, M.sext); c.rotation.x = Math.PI / 2;
+        c.position.set(px, py, zRaioFrente(inf, Math.hypot(px, py))); lado.add(c);
+      }
+      lado.userData = { mod, placa: cunha, cunha: [zbIn - zM, zbOut - zM] };
+      return lado;
+    }
+
+    function colocaBorboletas(W, o, confs) {
+      const pv = W.userData.pv, inf = W.userData.info;
+      const gripTras = inf.zAro - V.secaoAro / 2;
+      const rPunhoInt = g.rAro - V.secaoAro / 2 - inf.dR;       // borda de dentro do punho
+      const alvo = rPunhoInt - o.folgaMao;                       // até onde o corpo/espaçador pode ir para fora
+      let dir;
+      if (o.reto) {
+        dir = ladoBorboletaReto(inf, o, alvo); pv.add(dir);
+      } else {
+        // acha rM tal que a borda de fora do corpo/espaçador (distância ao centro) caia em 'alvo'
+        let rM = alvo - 20;
+        for (let i = 0; i < 6; i++) {
+          if (dir) pv.remove(dir);
+          dir = ladoBorboleta(inf, o, rM); pv.add(dir);
+          const b = caixaEm(dir.userData.mod.userData.corpo, pv).union(caixaEm(dir.userData.placa, pv));
+          rM += alvo - Math.hypot(b.max.x, (b.min.y + b.max.y) / 2);
+        }
+        pv.remove(dir);
+        dir = ladoBorboleta(inf, o, rM); pv.add(dir); dir.userData.rM = rM;
+      }
+      const esq = o.reto ? ladoBorboletaReto(inf, o, alvo) : ladoBorboleta(inf, o, dir.userData.rM);
+      esq.scale.x = -1; pv.add(esq);
+      const rM = dir.userData.rM ?? alvo;
+
+      const bc = caixaEm(dir.userData.mod.userData.corpo, pv).union(caixaEm(dir.userData.placa, pv));
+      const bp = caixaEm(dir.userData.mod.userData.pa, pv);
+      const distMotor = b => {
+        if (b.min.z >= 0) return Infinity;
+        const dy = Math.sign(b.min.y) === Math.sign(b.max.y) ? Math.min(Math.abs(b.min.y), Math.abs(b.max.y)) : 0;
+        return Math.hypot(Math.max(0, b.min.x), dy) - MOTOR.diametro / 2;
+      };
+      const motor = Math.min(distMotor(bc), distMotor(bp)), zMin = Math.min(bc.min.z, bp.min.z);
+      const gap = gripTras - bp.max.z, ponta = bp.max.x;
+      const th = THREE.MathUtils.radToDeg(inf.cam.noRaio(rM).th);
+      // dedos esticados: menor distância entre a superfície do punho e a pá, na altura do indicador (20 mm abaixo do dedão)
+      // e do médio (40 mm abaixo), medida num corte horizontal — igual à conta feita nos STL do AMR (32,4 e 34,8 mm)
+      const sx = -inf.dR * Math.cos(INCL), sy = -inf.dR * Math.sin(INCL);
+      const yT = sy + g.rAro * Math.sin(INCL + Math.asin(11 / g.rAro));
+      const paMesh = dir.userData.mod.userData.pa; pv.updateMatrixWorld(true);
+      const mPa = new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(pv.matrixWorld).invert(), paMesh.matrixWorld);
+      const pos = paMesh.geometry.attributes.position, v = new THREE.Vector3();
+      const dedo = dy => {
+        let best = Infinity;
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(mPa);
+          if (Math.abs(v.y - (yT + dy)) > 2.5) continue;
+          const rho = Math.hypot(v.x - sx, v.y - sy);
+          best = Math.min(best, Math.hypot(rho - g.rAro, v.z - inf.zAro) - V.secaoAro / 2);
+        }
+        return best;
+      };
+      const dInd = dedo(-20), dMed = dedo(-40);
+      const fmtD = d => d === Infinity ? 'pá não chega' : `${f(d, 1)}`;
+      confs.push(
+        { t: 'Suporte longe da mão', v: `${o.folgaMao} mm`, tag: 'ok',
+          d: `corpo + espaçador vão de ${f(Math.max(0, bc.min.x))} a ${f(bc.max.x)} mm do centro; o punho começa em ${f(rPunhoInt)} mm. ` +
+             `Só a pá passa para trás do punho (é onde o dedo vai).` },
+        o.reto
+          ? { t: 'Cunha (verde)', v: `${f(dir.userData.cunha[0], 1)} a ${f(dir.userData.cunha[1], 1)} mm`, tag: 'ok',
+              d: `corpo e pá retos como no AMR (paralelos ao volante, vistos de cima). A cunha compensa o raio, que sobe ~${f(th)}°: ` +
+                 `fina do lado de dentro, grossa do lado de fora, que fica ${o.folgaMao} mm antes do punho. 2 parafusos M4 passando pelo raio = os 2 furos por lado.` }
+          : { t: 'Espaçador (verde)', v: `${o.esp} mm, reto`, tag: 'nota',
+              d: `corpo inclinado junto com o raio (~${f(th)}°): visto de cima, a pá fica girada em relação ao AMR. ` +
+                 `2 parafusos M4 passando pelo raio = os 2 furos por lado.` },
+        { t: 'Borboleta × motor', v: motor === Infinity ? 'à frente da tampa' : `${f(motor, 1)} mm`, tag: motor >= 5 ? 'ok' : 'bad',
+          d: motor === Infinity ? `nada passa para trás da face do motor (Z mínimo ${f(zMin, 1)} mm).` :
+             `corpo/pá descem até Z ${f(zMin, 1)} mm (atrás da face do motor); folga até a carcaça Ø136. O motor gira junto, só não pode encostar.` +
+             (motor < 5 ? ' Encoste menos: diminua a folga da mão, encurte menos o braço ou aumente o espaçador.' : '') },
+        { t: 'Dedos esticados até a pá', v: `${fmtD(dInd)} / ${fmtD(dMed)} mm`,
+          tag: Math.abs(dInd - 32.4) <= 8 && Math.abs(dMed - 34.8) <= 8 ? 'ok' : 'bad',
+          d: `menor distância da superfície do punho até a pá: indicador (20 mm abaixo do dedão) / médio (40 mm abaixo). ` +
+             `AMR, medido nos STL: 32,4 / 34,8 mm.` },
+        { t: 'Pá atrás do punho', v: `${f(gap, 1)} mm`, tag: gap <= 40 ? 'ok' : 'bad',
+          d: `da face de trás do punho até a frente da pá. No AMR: 31,7 mm. Ponta da pá a ${f(ponta)} mm do centro (punho de ${f(rPunhoInt)} a ${f(rPunhoInt + V.secaoAro)} mm).` +
+             (ponta < rPunhoInt + 10 ? ' A ponta mal chega no punho: precisaria de uma pá mais comprida.' : '') },
+      );
+    }
+
+    function renderConfs(cs) {
+      ui('conf').innerHTML = cs.map(c => `<div class="conf"><div class="ct"><b>${c.t}</b><span class="v">${c.v}</span><span class="tag ${c.tag}">${c.tag === 'ok' ? 'OK' : c.tag === 'bad' ? 'ATENÇÃO' : 'info'}</span></div><div class="det">${c.d}</div></div>`).join('');
+    }
+    function aplicaGiro() {
+      const a = THREE.MathUtils.degToRad(+ui('giro').value); ui('v-giro').textContent = `${ui('giro').value}°`;
+      for (const W of [A, B, C]) if (W) W.userData.pv.rotation.z = -a;
+    }
+
+    for (const id of ['corte', 'cima', 'baixo', 'folgaMao', 'esp', 'espPa', 'reto', 'degrau', 'semInf', 'borb', 'motor']) ui(id).addEventListener('input', montar);
+    ui('giro').addEventListener('input', aplicaGiro);
+    ui('btn-amr').addEventListener('click', () => { ui('cima').value = 49; ui('baixo').value = 78; montar(); });
+
+    // ---------------- vistas ----------------
+    const VISTAS = {
+      frente: [[0, 0, 1700], [0, 0, 30]], iso: [[900, 500, 1350], [0, -10, 0]], tras: [[-400, 200, -1300], [0, 0, 0]],
+      lado: [[1300, 60, 60], [0, 0, 20]], cortado: [[260, 140, 420], [0, 0, 20]], cortadoTras: [[220, 120, -360], [0, 0, 10]],
+      lado2: [[SEP / 2, 0, 1250], [SEP / 2, 0, 30]], cima: [[SEP / 2, 1250, 40], [SEP / 2, 0, 30]], amrTras: [[SEP + 220, 120, -360], [SEP, 0, 10]],
+    };
+    function vista(n) { const [p, t] = VISTAS[n]; camera.position.set(...p); controls.target.set(...t); controls.update(); }
+    document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => vista(b.dataset.v)));
+    vista('frente');
+
+    // rótulos acima de cada volante
+    const rotulo = (el, x) => { const p = new THREE.Vector3(x, 200, 30).project(camera); el.style.left = `${(p.x + 1) / 2 * innerWidth}px`; el.style.top = `${(1 - p.y) / 2 * innerHeight - 40}px`; el.style.display = p.z < 1 ? '' : 'none'; };
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    renderer.setAnimationLoop(() => { controls.update(); rotulo(ui('rot-a'), -SEP); rotulo(ui('rot-b'), 0); rotulo(ui('rot-c'), SEP); renderer.render(scene, camera); });
+
+    montar();
+    const ld = new STLLoader();
+    Promise.all([['corpo', 'models/Shifter_Body.stl'], ['alavanca', 'models/Shifter_Lever.stl'], ['pa', 'models/AMR_Paddle.stl'], ['paDegrau', 'models/pa-degrau-14mm.stl']]
+      .map(([k, u]) => ld.loadAsync(u).then(geo => { geo.computeVertexNormals(); STL[k] = geo; })))
+      .then(() => { ui('carregando').textContent = 'Carregando o AMR (≈33 MB)…'; montar();
+        // um arquivo por vez (em paralelo o navegador às vezes estoura o buffer: ERR_NO_BUFFER_SPACE), com 2 novas tentativas
+        return (async () => {
+          for (const [n] of AMR_PECAS) {
+            for (let t = 0; ; t++) {
+              try { const geo = await ld.loadAsync('amr/' + encodeURIComponent(n)); geo.computeVertexNormals(); AMR_STL[n] = geo; break; }
+              catch (e) { if (t >= 2) throw e; await new Promise(r => setTimeout(r, 400)); }
+            }
+          }
+        })();
+      })
+      .then(() => { ui('carregando').remove(); montar(); })
+      .catch(err => { ui('carregando').textContent = 'Erro ao carregar STL: ' + err; console.error(err); });
+    window.montar = montar; window.STL = STL; window._mod = moduloBorboleta; window._caixa = caixaEm;
+  </script>
+</body>
+</html>
