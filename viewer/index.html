@@ -69,6 +69,10 @@
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
     .toggle-list { display: flex; flex-direction: column; gap: 3px; }
+    .titulo-pecas { display: flex; align-items: center; justify-content: space-between; }
+    #btn-pecas { font: inherit; font-size: 10px; letter-spacing: 0.04em; text-transform: none; color: var(--muted); background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+    #btn-pecas:hover { color: #fff; background: rgba(255,255,255,0.12); }
     .toggle-item {
       display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 5px 7px;
       border-radius: 7px; background: rgba(255,255,255,0.025); cursor: pointer;
@@ -135,8 +139,16 @@
 
   <div id="painel-dir" class="painel">
     <div>
-      <div class="section-title">Peças</div>
+      <div class="section-title titulo-pecas"><span>Peças</span><button id="btn-pecas" type="button" title="Esconder / mostrar a lista">▴ esconder</button></div>
       <div class="toggle-list" id="lista-pecas"></div>
+      <script>
+        (() => {   // botão de esconder a lista de peças (08/12); lembra o estado entre recargas
+          const btn = document.getElementById('btn-pecas'), lista = document.getElementById('lista-pecas');
+          const aplica = fechada => { lista.style.display = fechada ? 'none' : ''; btn.textContent = fechada ? '▾ mostrar' : '▴ esconder'; };
+          aplica(localStorage.getItem('pecasFechada') === '1');
+          btn.addEventListener('click', () => { const f = lista.style.display !== 'none'; localStorage.setItem('pecasFechada', f ? '1' : '0'); aplica(f); });
+        })();
+      </script>
     </div>
     <div class="slider-row">
       <div class="slider-label"><span>Vista explodida</span><span id="val-explode">0%</span></div>
@@ -192,7 +204,7 @@
       base: {
         espessura: 20,      // decidido (chapa de 20 mm)
         largura: 236,       // decidido (07/12, grampo em C): 2 × (motor 68 + folga 10 + grampo 40); a caixa de 12 cm no meio, os grampos nas pontas
-        profundidade: 135,  // decidido (07/12, grampo em C): só a caixa (da borda da mesa até a parede de trás)
+        profundidade: 140,  // pedido (08/12): só a caixa, que passou a 14 cm (ventoinha 12 + filete 2); era 135
         avanco: 0,          // decidido (07/12, grampo em C): a base termina na borda da mesa (antes avançava 50 nas abas das barras M8)
         folgaRecorte: 10,   // decidido aqui: folga por lado entre o motor e o recorte em "U" da frente da base
       },
@@ -204,9 +216,12 @@
       caixa: {
         parede: 20,         // decidido (madeira de 20 mm)
         vaoInterno: 80,     // decidido (07/12): 12 cm por fora = 2 + 8 + 2 (largura e altura internas)
-        fundoInterno: 115,  // decidido (07/12): da borda da mesa até a parede de trás (era 135; ODESC logo atrás do calço, ~7 mm até a parede)
+        fundoInterno: 120,  // pedido (08/12): laterais de 14 cm = 120 por dentro + parede de trás 20 (era 115)
+        filete: 20,         // pedido (08/12): teto = ventoinha 120 (rente à frente, do lado do motor) + filete 20 × 20 atrás (sem tampa inteira)
       },
-      ventoinha: { lado: 120, esp: 25, furo: 76, furoEntre: 105 }, // ficha (fan de PC 12 cm); furo = vão interno − 2 × 2 mm
+      ventoinha: { lado: 120, esp: 20, furo: 76, furoEntre: 105 }, // informado (08/12): as 2 ventoinhas do Davi têm 20 mm de altura; furo = vão interno − 2 × 2 mm
+      chave: { moldL: 21, moldA: 15, moldEsp: 2, furoL: 19, furoA: 13, corpo: 14, terminal: 8, pele: 3, z: -100, y: 80 }, // pedido (08/12): chave gangorra mini (KCD1, ficha típica) na lateral direita, alinhada (em Z) com o passa-cabo da fonte; corta a fase da tomada
+      chapaRes: { esp: 3, alt: 50, larg: 36, espacador: 8, yBaixo: 47 }, // pedido (08/12): resistor dentro da caixa numa chapa de alumínio; decidido aqui: 50 × 36 × 3 na lateral direita, acima da ODESC, espaçadores de 8 mm
       cubo: {               // disco do KIT Suporte Fixação Encoder MT6701 Direto no Eixo (A Chave Virou PRD0092, R$ 47,76 Pix) (07/12)
         diametro: 83,       // ficha (disco Ø83 × 11)
         espessura: 11,      // ficha
@@ -248,6 +263,17 @@
         comprimento: 55,    // ficha (altura total 110-113 com eixo) -> A MEDIR
         furo: 6,            // decidido (furo passante para a haste do encoder)
       },
+      lowv: {              // cubo curto do Vectra do Davi (08/12; formato do Lowv curto, já furado 6 × 64 para o Lotse), entre o disco do kit e o Lotse
+        diametro: 82,       // ficha (aba da frente, lado do volante)
+        corpoDiam: 72,      // A MEDIR: corpo sanfonado (estimado pela foto)
+        comprimento: 45,    // ficha
+        abaEsp: 7,          // A MEDIR: aba de Ø82 na frente
+        fundoEsp: 6,        // A MEDIR: fundo de alumínio (lado da coluna do carro), encosta no disco do kit
+        miolo: 48,          // decidido (08/12): furar o miolo estriado do fundo em Ø48 para o suporte do ímã Ø44 entrar
+        paredeInt: 60,      // A MEDIR: Ø do oco de dentro
+        furacaoFrente: 64,  // informado (08/12): o cubo do Vectra já está furado 6 × 64, o do Lotse
+        peso: 0.52,         // ficha (520 g)
+      },
       enc: {               // MT6701 na ponta da FRENTE do eixo (opção 1 da A Chave Virou, sem raio)
         buchaL: 22,         // ficha do kit (bucha 22 × 30 × 20)
         buchaC: 20,         // ficha
@@ -265,7 +291,7 @@
       volante: {
         diametro: 340,      // ficha (Ø externo)
         profundidade: 65,   // ficha (plano do aro 65 mm à frente da chapa de fixação = face do motor)
-        furacao: 67,        // informado (6 × 67) — CONFERIR
+        furacao: 64,        // informado (08/12): Lotse é 6 × 64, igual aos furos do cubo do Vectra
         furoCentral: 46,    // A MEDIR: furo do meio da chapa do Lotse (tem que passar o suporte do ímã Ø44)
         secaoAro: 32,       // A MEDIR
         raioEsp: 4,         // A MEDIR (raios de alumínio)
@@ -278,7 +304,6 @@
       fonte: { x: 215, z: 115, y: 50, afastamento: 40, zFrente: -40 },   // A MEDIR (colmeia 24 V 20 A); fora da caixa, na mesa à direita (decidido aqui)
       odesc: { x: 75, z: 50, y: 25, folgaEnc: 2 }, // A MEDIR; deitada no fundo da caixa, 75 em X (decidido 07/12), 2 mm atrás do calço dos mancais
       resistor: { c: 50, l: 28, a: 15 },          // informado (50 W alumínio) -> A MEDIR
-      emerg: { caixa: 70, alturaCaixa: 50, cogumelo: 40, afastamento: 40, zFrente: -30 }, // A MEDIR; fora da caixa, na mesa à esquerda (sai depois de 2 semanas)
       fix: {               // grampo em "C" de madeira, um de cada lado da caixa (opção B, 07/12)
         folgaMotor: 10,     // decidido aqui: grampo ↔ motor em X (o motor gira com Ø136)
         esp: 40,            // decidido aqui: 2 camadas de 20 mm coladas (cortadas no tico-tico com o mesmo molde)
@@ -302,7 +327,7 @@
       },
             cargaAro: 150,        // decidido: N empurrando o aro para baixo
       torquePico: 10,       // decidido: N·m de pico
-      pesoGirante: 4,       // A MEDIR: kg de motor + volante (aplicado no centro do motor; mantido 4 kg, a favor da segurança)
+      pesoGirante: 4.5,     // A MEDIR: kg de motor + volante + cubo Lowv 0,52 (aplicado no centro do motor; a favor da segurança)
       tensaoEixoAdm: 150,   // decidido: MPa admissível no eixo Ø16 (aço comum)
       lim: {
         folgaMotorBase: 5,  // decidido: folga mínima motor ↔ madeira
@@ -339,9 +364,6 @@
       ['resistor.c', 'Resistor 50 W: comprimento'],
       ['resistor.l', 'Resistor 50 W: largura'],
       ['resistor.a', 'Resistor 50 W: altura'],
-      ['emerg.caixa', 'Botão de emergência: lado da caixinha'],
-      ['emerg.alturaCaixa', 'Botão de emergência: altura da caixinha'],
-      ['emerg.cogumelo', 'Botão de emergência: Ø do cogumelo'],
     ];
 
     // =====================================================================
@@ -386,7 +408,8 @@
       g.zSuporteTopo = g.zFaceMotor + P.cubo.espessura + P.enc.suporteEsp;
 
       g.zFaceCubo = g.zFaceMotor + P.cubo.espessura; // disco do kit do encoder parafusado na tampa da frente do motor
-      g.zMontVol = g.zFaceCubo;                     // chapa do volante encostada na face do cubo
+      g.zFrenteLowv = g.zFaceCubo + P.lowv.comprimento; // cubo Lowv encostado no disco do kit (08/12)
+      g.zMontVol = g.zFrenteLowv;                   // chapa do volante encostada na frente do cubo Lowv
       g.zPlanoAro = g.zMontVol + P.volante.profundidade;
       g.rAro = P.volante.diametro / 2 - P.volante.secaoAro / 2;
       g.zAroTras = g.zPlanoAro - P.volante.secaoAro / 2;
@@ -406,12 +429,15 @@
       g.paredes = {
         esq: { x0: -xe, x1: -xi, y0: K.yi0, y1: K.yi1, z0: K.ze0, z1: K.z1 },
         dir: { x0: xi, x1: xe, y0: K.yi0, y1: K.yi1, z0: K.ze0, z1: K.z1 },
-        tampa: { x0: -xe, x1: xe, y0: K.yi1, y1: K.ye1, z0: K.ze0, z1: K.z1 },
+        tampaTras: { x0: -xe, x1: xe, y0: K.yi1, y1: K.ye1, z0: K.ze0, z1: K.ze0 + cx.filete },
         tras: { x0: -xi, x1: xi, y0: K.yi0, y1: K.yi1, z0: K.ze0, z1: K.zi0 },
       };
       // ventoinha 12 cm parafusada por fora da parede de trás, apoiada na mesa
       const V = P.ventoinha;
       g.ventoinha = { x0: -V.lado / 2, x1: V.lado / 2, y0: 0, y1: V.lado, z0: K.ze0 - V.esp, z1: K.ze0 };
+      // 2ª ventoinha no teto, rente à frente (lado do motor), apoiada no topo das laterais, soprando para dentro; filete atrás dela
+      g.ventTeto = { x0: -V.lado / 2, x1: V.lado / 2, y0: K.yi1, y1: K.yi1 + V.esp, z0: K.ze0 + cx.filete, z1: K.z1 };
+      g.zFuroTeto = (g.ventTeto.z0 + g.ventTeto.z1) / 2;
 
       // ODESC deitada no fundo da caixa, logo atrás do calço dos mancais (o encoder agora fica na frente)
       const oz1 = g.calco.z0 - P.odesc.folgaEnc;
@@ -419,11 +445,15 @@
       // fonte fora da caixa, na mesa à direita da base; resistor parafusado em cima da carcaça dela
       const fx0 = g.xBase + P.fonte.afastamento, fz1 = P.fonte.zFrente;
       g.fonte = { x0: fx0, x1: fx0 + P.fonte.x, y0: 0, y1: P.fonte.y, z0: fz1 - P.fonte.z, z1: fz1 };
-      const fxc = (g.fonte.x0 + g.fonte.x1) / 2, fzc = (g.fonte.z0 + g.fonte.z1) / 2;
-      g.resistor = { x0: fxc - P.resistor.c / 2, x1: fxc + P.resistor.c / 2, y0: g.fonte.y1, y1: g.fonte.y1 + P.resistor.a, z0: fzc - P.resistor.l / 2, z1: fzc + P.resistor.l / 2 };
-      // botão de emergência fora da caixa, na mesa à esquerda da base
-      const ex1 = -g.xBase - P.emerg.afastamento, ez1 = P.emerg.zFrente;
-      g.emerg = { x0: ex1 - P.emerg.caixa, x1: ex1, y0: 0, y1: P.emerg.alturaCaixa, z0: ez1 - P.emerg.caixa, z1: ez1 };
+      // chave gangorra por fora da lateral direita (moldura encostada na madeira), corpo num rebaixo por dentro
+      const CH = P.chave;
+      g.chave = { x0: K.xe, x1: K.xe + CH.moldEsp, y0: CH.y - CH.moldA / 2, y1: CH.y + CH.moldA / 2, z0: CH.z - CH.moldL / 2, z1: CH.z + CH.moldL / 2 };
+      // resistor dentro da caixa (08/12): chapa de alumínio em pé na lateral direita, sobre espaçadores, logo atrás do calço
+      const CR = P.chapaRes, xCh1 = K.xi - CR.espacador, xCh0 = xCh1 - CR.esp, zCh0 = g.calco.z0 - 4 - CR.larg;
+      g.chapaRes = { x0: xCh0, x1: xCh1, y0: CR.yBaixo, y1: CR.yBaixo + CR.alt, z0: zCh0, z1: zCh0 + CR.larg };
+      const ryc = (g.chapaRes.y0 + g.chapaRes.y1) / 2, rzc = (g.chapaRes.z0 + g.chapaRes.z1) / 2;
+      // deitado de lado: comprimento em Y (terminais embaixo), altura em X (aletas para o meio da caixa), largura em Z
+      g.resistor = { x0: xCh0 - P.resistor.a, x1: xCh0, y0: ryc - P.resistor.c / 2, y1: ryc + P.resistor.c / 2, z0: rzc - P.resistor.l / 2, z1: rzc + P.resistor.l / 2 };
 
       // grampos em "C" (perfil no plano ZY, espessura em X), um de cada lado do motor, sobre as pontas da base
       const F = P.fix;
@@ -1039,7 +1069,8 @@
       const W = g.paredes, o = { opacity: 0.55, side: THREE.DoubleSide };
       madeira(grp, W.esq, 2, 10, o);
       madeira(grp, W.dir, 2, 70, o);
-      madeira(grp, W.tampa, 0, 120, o);
+      // teto: a ventoinha (na frente, apoiada nas laterais) + 1 filete atrás, entre as 2 ventoinhas
+      madeira(grp, W.tampaTras, 0, 150, o);
       // parede de trás com o furo da ventoinha (contorno no plano XY, extrudado em Z)
       const t = W.tras, xc = 0, yc = (t.y0 + t.y1) / 2;
       const sh = new THREE.Shape([new THREE.Vector2(t.x0, t.y0), new THREE.Vector2(t.x1, t.y0), new THREE.Vector2(t.x1, t.y1), new THREE.Vector2(t.x0, t.y1)]);
@@ -1050,9 +1081,9 @@
       const tex = rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase');
       grp.add(new THREE.Mesh(geo, mat('#ffffff', { rough: 0.82, map: tex, ...o })));
       grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), matLinha()));
-      // passa-cabos: lateral direita (fonte + resistor) e esquerda (emergência)
+      // passa-cabo na lateral direita (fonte + e −); o da esquerda saiu junto com o botão de emergência (08/12)
       const mBor = mat('#1a1c1f', { rough: 0.8 });
-      for (const [x, z] of [[g.caixa.xe + 0.3, -100], [-g.caixa.xe - 0.3, -60]]) {
+      for (const [x, z] of [[g.caixa.xe + 0.3, -100]]) {
         const gl = new THREE.CylinderGeometry(7, 7, 0.6, 20); gl.rotateZ(Math.PI / 2);
         const m = new THREE.Mesh(gl, mBor); m.position.set(x, g.yTopoBase + 22, z); grp.add(m);
       }
@@ -1088,6 +1119,16 @@
       return grp;
     }
 
+    function criaVentTeto(g) {
+      const V = P.ventoinha, b = g.ventTeto;
+      // desenha como a de trás (de pé, parafusos no z0 = lado de fora) e deita: rotação +90° em X leva o z0 para cima
+      const inner = criaVentoinha({ ventoinha: { x0: -V.lado / 2, x1: V.lado / 2, y0: -V.lado / 2, y1: V.lado / 2, z0: -V.esp, z1: 0 } });
+      inner.rotation.x = Math.PI / 2;
+      inner.position.set(0, b.y0, (b.z0 + b.z1) / 2);
+      const grp = new THREE.Group(); grp.add(inner);
+      return grp;
+    }
+
     function criaCubo(g) {
       const grp = new THREE.Group();
       const pv = criaPivo(grp, g);
@@ -1108,6 +1149,57 @@
         c.position.set(Math.cos(a1) * P.motor.circulo70 / 2, Math.sin(a1) * P.motor.circulo70 / 2, z1 + 0.05); pv.add(c);
         // furo M5 para o volante (Ø67, azul) — furar no disco e na tampa
         cilZ(pv, P.motor.furoM5 / 2, z1, z1 + 0.3, Math.cos(a2) * C.furacaoVol / 2, Math.sin(a2) * C.furacaoVol / 2, m67, 20);
+      }
+      return grp;
+    }
+
+    function criaChave(g) {
+      const grp = new THREE.Group();
+      const CH = P.chave, b = g.chave, yc = (b.y0 + b.y1) / 2, zc = (b.z0 + b.z1) / 2;
+      const mPre = mat('#151618', { rough: 0.55 }), mMet = mat('#d4d8dc', { metal: 0.9, rough: 0.3 });
+      // moldura por fora
+      const mold = new THREE.Mesh(new RoundedBoxGeometry(CH.moldEsp, CH.moldA, CH.moldL, 2, 0.6), mPre);
+      mold.position.set((b.x0 + b.x1) / 2, yc, zc); grp.add(mold);
+      // gangorra: 2 metades, lado "I" (frente) afundado e "O" (trás) saltado
+      const meia = CH.furoL / 2 - 0.6;
+      for (const [s, alt] of [[1, 2.5], [-1, 5]]) {
+        const t = new THREE.Mesh(new RoundedBoxGeometry(alt, CH.furoA - 1.6, meia, 2, 0.5), mPre);
+        t.position.set(b.x1 + alt / 2, yc, zc + s * meia / 2); grp.add(t);
+      }
+      // marcações I / O
+      caixa(grp, { x0: b.x1 + 2.5, x1: b.x1 + 2.6, y0: yc - 3, y1: yc + 3, z0: zc + meia / 2 - 0.4, z1: zc + meia / 2 + 0.4 }, mat('#f2f2f2'));
+      const anel = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.4, 8, 24), mat('#f2f2f2')); anel.rotation.y = Math.PI / 2;
+      anel.position.set(b.x1 + 5.05, yc, zc - meia / 2); grp.add(anel);
+      // corpo atravessando a pele de 3 mm até o rebaixo por dentro, e os 2 terminais faston
+      const xc0 = g.caixa.xe - CH.pele - CH.corpo;
+      caixa(grp, { x0: xc0, x1: g.caixa.xe, y0: yc - CH.furoA / 2, y1: yc + CH.furoA / 2, z0: zc - CH.furoL / 2, z1: zc + CH.furoL / 2 }, mPre);
+      for (const dz of [-4, 4]) caixa(grp, { x0: xc0 - CH.terminal, x1: xc0, y0: yc - 0.4, y1: yc + 0.4, z0: zc + dz - 2.4, z1: zc + dz + 2.4 }, mMet);
+      return grp;
+    }
+
+    function criaLowv(g) {
+      const grp = new THREE.Group();
+      const pv = criaPivo(grp, g);
+      const L = P.lowv, z0 = g.zFaceCubo, H = L.comprimento;
+      const rC = L.corpoDiam / 2, rA = L.diametro / 2, ri = L.paredeInt / 2, rm = L.miolo / 2, rF = Math.max(L.furacaoFrente / 2 + 5, L.paredeInt / 2 + 6);
+      const lathe = (pts, m) => { const geo = revolucao(pts, 64); geo.rotateX(Math.PI / 2); geo.translate(0, 0, z0); const me = new THREE.Mesh(geo, m); pv.add(me); return me; };
+      const mAl = mat('#c3c8ce', { metal: 0.8, rough: 0.4, side: THREE.DoubleSide });
+      const mBor = mat('#18191c', { rough: 0.75, side: THREE.DoubleSide });
+      // núcleo de alumínio fundido: fundo com o miolo furado em Ø48, parede, anel da frente com os 6 furos roscados no Ø70
+      lathe([[rm, 0], [rC - 0.5, 0], [rC - 0.5, H - L.abaEsp], [rF, H - L.abaEsp], [rF, H - 0.2], [ri, H - 0.2], [ri, L.fundoEsp], [rm, L.fundoEsp], [rm, 0]], mAl);
+      // capa sanfonada de borracha + aba de Ø82
+      const g1 = H * 0.27, g2 = H * 0.55;
+      lathe([[rC - 0.4, 0.5], [rC, 0.5], [rC, g1 - 2], [rC - 1.5, g1 - 0.5], [rC - 1.5, g1 + 1.5], [rC, g1 + 3], [rC, g2 - 2], [rC - 1.5, g2 - 0.5], [rC - 1.5, g2 + 1.5], [rC, g2 + 3],
+        [rC, H - L.abaEsp], [rA, H - L.abaEsp], [rA, H], [rF + 0.1, H], [rF + 0.1, H - L.abaEsp + 0.5], [rC - 0.4, H - L.abaEsp + 0.5], [rC - 0.4, 0.5]], mBor);
+      const mFuro = mat('#0b0c0e'), mPar = mat('#2a2d33', { metal: 0.75, rough: 0.35 }), mSext = mat('#0b0c0e');
+      const def = THREE.MathUtils.degToRad(P.cubo.defasagem);
+      for (let i = 0; i < 6; i++) {
+        const a1 = (i / 6) * Math.PI * 2 + Math.PI / 2, a2 = a1 + def;
+        // 6 furos da frente (Ø64, já feitos no cubo do Vectra): o Lotse parafusa aqui, no mesmo ângulo dos parafusos dele
+        cilZ(pv, 2.75, z0 + H - 0.25, z0 + H + 0.05, Math.cos(a2) * L.furacaoFrente / 2, Math.sin(a2) * L.furacaoFrente / 2, mFuro, 16);
+        // 6 M5 novos no fundo, nos furos Ø67 do disco (atravessam fundo + disco + tampa, porca autotravante dentro da tampa)
+        const c = cabecaCilindrica(P.m5.cabecaDiam, 0.6, mPar, mSext); c.rotation.x = Math.PI / 2;
+        c.position.set(Math.cos(a2) * P.cubo.furacaoVol / 2, Math.sin(a2) * P.cubo.furacaoVol / 2, z0 + L.fundoEsp + 0.05); pv.add(c);
       }
       return grp;
     }
@@ -1388,8 +1480,11 @@
     }
 
     function criaResistor(g) {
-      const grp = new THREE.Group();
-      const b = g.resistor;
+      // desenhado deitado (como ficava na fonte) num referencial próprio e depois virado de lado na chapa da lateral direita
+      const out = new THREE.Group(), grp = new THREE.Group();
+      out.add(grp);
+      const R = P.resistor, gr = g.resistor;
+      const b = { x0: -R.c / 2, x1: R.c / 2, y0: 0, y1: R.a, z0: -R.l / 2, z1: R.l / 2 };
       const C = b.x1 - b.x0, Lg = b.z1 - b.z0, xc = (b.x0 + b.x1) / 2, zc = (b.z0 + b.z1) / 2;
       const m = mat('#cfa23a', { metal: 0.8, rough: 0.38 });   // alumínio anodizado dourado
       // chapa de fixação com 4 furos (contorno no plano XZ, como a base)
@@ -1416,7 +1511,19 @@
       // parafusos nos 4 furos
       const mPar = mat('#3a3f46', { metal: 0.8, rough: 0.35 }), mSext = mat('#0b0c0e');
       for (const [fx, fz] of furos) { const c = cabecaAbaulada(5.5, 1.6, mPar, mSext); c.position.set(fx, b.y0 + 3, fz); grp.add(c); }
-      return grp;
+      grp.rotation.z = Math.PI / 2;   // base de fixação virada para a lateral (+X), aletas para o meio, terminais embaixo
+      grp.position.set(gr.x1, (gr.y0 + gr.y1) / 2, (gr.z0 + gr.z1) / 2);
+      // chapa de alumínio + 4 espaçadores até a lateral direita
+      const ch = g.chapaRes;
+      caixa(out, ch, mat('#c9ced4', { metal: 0.85, rough: 0.35 }), true);
+      const mEsp = mat('#b08d57', { metal: 0.8, rough: 0.35 });
+      for (const dy of [-1, 1]) for (const dz of [-1, 1]) {
+        const ge = new THREE.CylinderGeometry(3, 3, P.chapaRes.espacador, 6); ge.rotateZ(Math.PI / 2);
+        const e = new THREE.Mesh(ge, mEsp);
+        e.position.set(ch.x1 + P.chapaRes.espacador / 2, (ch.y0 + ch.y1) / 2 + dy * (P.chapaRes.alt / 2 - 5), (ch.z0 + ch.z1) / 2 + dz * (P.chapaRes.larg / 2 - 5));
+        out.add(e);
+      }
+      return out;
     }
 
     function criaOdesc(g) {
@@ -1473,37 +1580,6 @@
       return grp;
     }
 
-    function criaEmerg(g) {
-      const grp = new THREE.Group();
-      const b = g.emerg;
-      const L = b.x1 - b.x0, H = b.y1 - b.y0, xc = (b.x0 + b.x1) / 2, zc = (b.z0 + b.z1) / 2;
-      const mAm = mat('#f2c81e', { rough: 0.45 });
-      // caixa amarela com tampa (cantos arredondados) e a junta escura entre as duas
-      const hT = 10, hC = H - hT - 0.6;
-      const corpo = new THREE.Mesh(new RoundedBoxGeometry(L, hC, L, 3, 5), mAm);
-      corpo.position.set(xc, b.y0 + hC / 2, zc); grp.add(corpo);
-      const tampa = new THREE.Mesh(new RoundedBoxGeometry(L, hT, L, 3, 4), mAm);
-      tampa.position.set(xc, b.y1 - hT / 2, zc); grp.add(tampa);
-      caixa(grp, { x0: b.x0 + 1, x1: b.x1 - 1, y0: b.y0 + hC - 0.2, y1: b.y1 - hT + 0.2, z0: b.z0 + 1, z1: b.z1 - 1 }, mat('#3a3218', { rough: 0.8 }));
-      const mPar = mat('#c9ced4', { metal: 0.85, rough: 0.3 }), mSext = mat('#0b0c0e');
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        const c = cabecaAbaulada(6, 1, mPar, mSext); c.position.set(xc + sx * (L / 2 - 7), b.y1, zc + sz * (L / 2 - 7)); grp.add(c);
-      }
-      // colar amarelo, haste preta e cogumelo vermelho
-      const colar = new THREE.Mesh(revolucao([[20, 0], [20, 1.2], [16.5, 4.6], [11, 4.6]], 40), mat('#f5d000', { rough: 0.4 }));
-      colar.position.set(xc, b.y1, zc); grp.add(colar);
-      cilY(grp, 11, b.y1 + 4.5, b.y1 + 13.2, xc, zc, mat('#1f2329', { rough: 0.5 }), 32);
-      const cog = new THREE.Mesh(revolucao([[9, 0], [19, 0], [20, 1.2], [20, 4], [19, 6.5], [15, 11], [9, 15.5], [0, 17]].map(([r, y]) => [r * P.emerg.cogumelo / 40, y]), 48),
-        mat('#d61f1f', { rough: 0.3 }));
-      cog.position.set(xc, b.y1 + 13, zc); grp.add(cog);
-      // passa-cabos na traseira e na lateral direita, virada para a caixa (por onde chegam os fios vermelhos)
-      const mBor = mat('#1a1c1f', { rough: 0.8 });
-      cilZ(grp, 5, b.z0 - 0.6, b.z0, xc, b.y0 + 16, mBor, 20);
-      const gl = new THREE.CylinderGeometry(5, 5, 0.6, 20); gl.rotateZ(Math.PI / 2);
-      const gm = new THREE.Mesh(gl, mBor); gm.position.set(b.x1 + 0.3, b.y0 + 14, zc); grp.add(gm);
-      return grp;
-    }
-
     function criaGrampos(g) {
       const grp = new THREE.Group();
       const texA = rep(texMadeira('pinusEscuro', '#b38349', '#6d4520', '#cc9d60', 9), 1 / 380, 1 / 380, 'madSarrafo');
@@ -1553,10 +1629,10 @@
 
     function criaCabos(g) {
       const grp = new THREE.Group();
-      const o = g.odesc, fo = g.fonte, e = g.emerg, rs = g.resistor, K = g.caixa;
+      const o = g.odesc, fo = g.fonte, rs = g.resistor, K = g.caixa;
       const oxc = (o.x0 + o.x1) / 2, ozc = (o.z0 + o.z1) / 2;
       const yPC = g.yTopoBase + 22;          // altura dos passa-cabos nas laterais da caixa
-      const zPCd = -100, zPCe = -60;         // passa-cabo da direita (fonte + resistor) e da esquerda (emergência)
+      const zPCd = -100;                    // passa-cabo da direita (fonte + e −)
       // 3 fases: saem do eixo no vão entre os mancais, descem pelo corredor entre o mancal e a lateral esquerda,
       // e chegam aos bornes da frente da ODESC
       const zMeio = (g.zMancal1 + g.zMancal2) / 2;
@@ -1573,22 +1649,34 @@
         [-6, g.yEixo + 6, zMeio], [xc + 6, g.yEixo - 4, zMeio - 3],
         [xc + 6, o.y1 + 12, o.z1 - 4], [o.x0 + 4, o.y1 + 6, ozc + 5], [o.x0 + 4, o.y1 + 1, ozc + 5],
       ], 1.5, '#a855f7');
-      // fonte (+) -> por trás da ventoinha -> botão de emergência -> lateral esquerda -> ODESC (vermelho)
-      const xb = fo.x1 - 40, yb = fo.y0 + 16, zv = g.ventoinha.z0 - 25;
-      const exc = (e.x0 + e.x1) / 2, ezc = (e.z0 + e.z1) / 2;
-      cabo(grp, [[xb - 6, yb, fo.z1 + 4], [xb - 20, 4, fo.z1 + 16], [fo.x0 - 16, 4, fo.z0 + 10], [g.xBase, 4, zv],
-        [-g.xBase, 4, zv], [exc, 6, e.z0 - 18], [exc, e.y0 + 16, e.z0 - 0.5]], 2, '#ef4444');
+      // régua de bornes da fonte (7, como na S-480-24): L, N, terra, −V, −V, +V, +V
+      const tx0 = fo.x1 - 60, pasB = 52 / 7, yB = fo.y0 + 11, zB = fo.z1 + 4;
+      const borne = i => [tx0 + pasB * (i + 0.5), yB, zB];
+      const viaDir = (dz, ySobe = yPC + 2) => [[fo.x0 - 14, 8, zPCd + dz], [K.xe + 14, yPC, zPCd + dz], [K.xi - 6, ySobe, zPCd + dz]];
       const xBorne = oxc - 15;   // borne de alimentação (2 pinos, passo 7,5) na traseira da ODESC
-      cabo(grp, [[e.x1 + 0.5, e.y0 + 14, ezc], [e.x1 + 14, 10, ezc - 4], [-K.xe - 14, yPC, zPCe], [-K.xi + 6, yPC, zPCe],
+      // 24 V: +V (vermelho) e −V (preto) -> passa-cabo da direita -> borne da ODESC
+      const [bp, bn] = [borne(5), borne(3)];
+      cabo(grp, [bp, [bp[0], 5, zB + 14], [bp[0] - 30, 5, zB + 16], [fo.x0 - 4, 5, zB + 14], ...viaDir(-2),
         [xBorne + 3.75, o.y1 + 14, o.z0 + 12], [xBorne + 3.75, o.y1 + 1, o.z0 + 5]], 2, '#ef4444');
-      // fonte (−) -> lateral direita -> ODESC (preto)
-      const viaDir = (dx, dz) => [[fo.x0 - 14, 8, zPCd + dz], [K.xe + 14, yPC, zPCd + dz], [K.xi - 6, yPC + 2, zPCd + dz]];
-      cabo(grp, [[xb + 10, yb, fo.z1 + 4], [xb, 6, fo.z1 + 18], ...viaDir(0, 3),
+      cabo(grp, [bn, [bn[0], 6, zB + 12], [bn[0] - 26, 6, zB + 12], [fo.x0 - 8, 6, zB + 10], ...viaDir(2),
         [xBorne + 11.25, o.y1 + 14, o.z0 + 12], [xBorne + 11.25, o.y1 + 1, o.z0 + 5]], 2, '#1f1f1f');
-      // resistor de frenagem (em cima da fonte) -> lateral direita -> ODESC (par)
+      // 220 V: cabo de força (cinza) vem da tomada pela direita; neutro e terra vão direto nos bornes,
+      // a fase (marrom) vai até a chave gangorra e volta para o borne L
+      const [bL, bN, bT] = [borne(0), borne(1), borne(2)];
+      const ponta = [bT[0] + 14, 4, zB + 30];                       // fim da capa do cabo de força
+      cabo(grp, [[fo.x1 + 160, 4, zB + 90], [fo.x1 + 60, 4, zB + 60], [fo.x1 - 10, 4, zB + 36], ponta], 3.2, '#8b9097');
+      cabo(grp, [ponta, [bN[0] + 2, 5, zB + 20], [bN[0], 6, zB + 8], bN], 1.3, '#2563eb');            // neutro
+      cabo(grp, [ponta, [bT[0] + 2, 6, zB + 18], [bT[0], 7, zB + 8], bT], 1.3, '#9acd32');            // terra
+      const CH = P.chave, xT = g.caixa.xe - CH.pele - CH.corpo - CH.terminal - 1.5, xV = K.xi - 4;
+      const ateChave = (dz, zT) => [[xV, yPC + 2, zPCd + dz], [xV, CH.y - 10, zT], [xT - 3, CH.y - 2, zT], [xT, CH.y, zT]];
+      cabo(grp, [ponta, [ponta[0] - 10, 6, zB + 24], [bL[0] + 4, 6, zB + 20], [fo.x0, 6, zB + 20], ...viaDir(-6), ...ateChave(-6, CH.z - 4)], 1.4, '#7c4a1e');   // fase da tomada -> chave
+      cabo(grp, [[xT, CH.y, CH.z + 4], [xT - 3, CH.y - 2, CH.z + 4], [xV, CH.y - 10, CH.z + 4], [xV, yPC + 2, zPCd + 6], [K.xe + 14, yPC, zPCd + 6], [fo.x0 - 14, 9, zPCd + 6],
+        [fo.x0 - 12, 7, zB + 6], [bL[0] - 4, 7, zB + 16], [bL[0], 6, zB + 8], bL], 1.4, '#a0522d');   // fase chaveada -> borne L
+      // resistor de frenagem (dentro da caixa, na lateral direita) -> desce -> ODESC (par)
       for (const [k, d] of [[0, -3], [1, 3]]) {
-        cabo(grp, [[rs.x0 + 2, rs.y0 + 8, (rs.z0 + rs.z1) / 2 + d], [fo.x0 + 10, fo.y1 + 6, (rs.z0 + rs.z1) / 2 + d], ...viaDir(d, -4),
-          [oxc + 5.5 + k * 5.08, o.y1 + 12, o.z0 + 10], [oxc + 5.5 + k * 5.08, o.y1 + 1, o.z0 + 4.5]], 1.4, '#e5e7eb');
+        const rzc = (rs.z0 + rs.z1) / 2 + d, rxc = (rs.x0 + rs.x1) / 2;
+        cabo(grp, [[rxc, rs.y0 + 1, rzc], [rxc, rs.y0 - 3, rzc], [oxc + 5.5 + k * 5.08 + 4, o.y1 + 8, o.z0 + 14],
+          [oxc + 5.5 + k * 5.08, o.y1 + 4, o.z0 + 6], [oxc + 5.5 + k * 5.08, o.y1 + 1, o.z0 + 4.5]], 1.4, '#e5e7eb');
       }
       return grp;
     }
@@ -1610,40 +1698,44 @@
       { id: 'cubo', nome: 'Kit encoder: disco no motor (gira)', cor: '#9aa3ad', criar: criaCubo, explode: [0, 160, 140],
         medidas: g => [`PRD0092, PETG/ABS, disco Ø${P.cubo.diametro} × ${P.cubo.espessura}, furo do meio Ø${P.cubo.furoCentro} (A MEDIR)`, `6 M5 no Ø${P.motor.circulo70} para a tampa do motor, porca autotravante por dentro`, `6 furos M5 no Ø${P.cubo.furacaoVol} (azul) para o Lotse, FURAR no disco e na tampa, defasados ${P.cubo.defasagem}°`] },
       { id: 'caixa', nome: 'Caixa de madeira 12 × 12', cor: '#c8a165', criar: criaCaixa, explode: [0, 260, -40],
-        medidas: g => [`Por fora ${f(2 * g.caixa.xe, 0)} × ${f(g.caixa.ye1, 0)} (com a base) × ${f(-g.caixa.ze0, 0)} mm; por dentro ${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} × ${P.caixa.fundoInterno}`, `2 laterais ${f(-g.caixa.ze0, 0)} × ${P.caixa.vaoInterno} + tampa ${f(2 * g.caixa.xe, 0)} × ${f(-g.caixa.ze0, 0)} + parede de trás ${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} com furo Ø${P.ventoinha.furo}`, 'Frente aberta: a traseira do motor fecha; a folga em volta dele é a entrada de ar', 'Passa-cabos: direita (fonte + resistor), esquerda (emergência)'] },
+        medidas: g => [`Por fora ${f(2 * g.caixa.xe, 0)} × ${f(g.caixa.ye1, 0)} (com a base) × ${f(-g.caixa.ze0, 0)} mm; por dentro ${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} × ${P.caixa.fundoInterno}`, `2 laterais ${f(-g.caixa.ze0, 0)} × ${P.caixa.vaoInterno} + parede de trás ${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} com furo Ø${P.ventoinha.furo}`, `Teto: ventoinha ${P.ventoinha.lado} (na frente) + filete ${f(2 * g.caixa.xe, 0)} × ${P.caixa.filete} × 20 atrás, entre as 2 ventoinhas`, 'Frente aberta: a traseira do motor fecha (o ar também sai por ali)', 'Passa-cabo na lateral direita (fonte + e −)'] },
       { id: 'ventoinha', nome: 'Ventoinha 12 cm (por fora)', cor: '#2a2d33', criar: criaVentoinha, explode: [0, 0, -160],
-        medidas: g => [`${P.ventoinha.lado} × ${P.ventoinha.lado} × ${P.ventoinha.esp}, presa por fora da parede de trás (Z ${f(g.ventoinha.z0, 0)} a ${f(g.ventoinha.z1, 0)})`, 'Puxa o ar de dentro para fora; o ar entra pela frente, em volta do motor', 'Ventoinha 12 V: precisa de step-down 24 → 12 V (ou ventoinha de 24 V)'] },
+        medidas: g => [`${P.ventoinha.lado} × ${P.ventoinha.lado} × ${P.ventoinha.esp}, presa por fora da parede de trás (Z ${f(g.ventoinha.z0, 0)} a ${f(g.ventoinha.z1, 0)})`, 'Puxa o ar de dentro para fora (exaustão)', 'Ventoinha 12 V: precisa de step-down 24 → 12 V (ou ventoinha de 24 V)'] },
+      { id: 'ventTeto', nome: 'Ventoinha 12 cm (teto)', cor: '#2a2d33', criar: criaVentTeto, explode: [0, 200, 0],
+        medidas: g => [`${P.ventoinha.lado} × ${P.ventoinha.lado} × ${P.ventoinha.esp}, deitada rente à frente da caixa, apoiada no topo das laterais (Y ${f(g.ventTeto.y0, 0)} a ${f(g.ventTeto.y1, 0)}, Z ${f(g.ventTeto.z0, 0)} a ${f(g.ventTeto.z1, 0)})`, 'Sopra de cima para dentro; sai pela de trás e pela folga em volta do motor', (g.ventTeto.y1 - g.caixa.ye1 > 0.5 ? `Fica ${f(g.ventTeto.y1 - g.caixa.ye1, 0)} mm acima do filete` : 'Rente ao filete (mesma altura de 20 mm)') + '; parafusada nas laterais', 'Mesma alimentação da de trás (step-down 24 → 12 V)'] },
       { id: 'eixo', nome: 'Eixo fixo Ø16', cor: '#d1d5db', criar: criaEixo, explode: [0, 160, -140],
         medidas: g => [`Ø${P.eixo.diametro}, sai ${P.eixo.comprimento} mm atrás do motor (fim em Z = ${f(g.zFimEixo)})`, `Furo passante Ø${P.eixo.furo}`] },
       { id: 'encGira', nome: 'Kit encoder: suporte do ímã + ímã (gira)', cor: '#dc2626', criar: criaEncGira, explode: [0, 160, 220],
-        medidas: g => [`Suporte Ø${P.enc.suporteDiam} × ${P.enc.suporteEsp} parafusado no disco (Z +${f(g.zFaceCubo)} a +${f(g.zSuporteTopo)})`, `Ímã Ø${P.enc.imaDiam} × ${P.enc.imaAlt} por baixo do suporte, ${P.enc.folgaIma} mm à frente do MT6701`, `Entra no furo central do Lotse (Ø${P.volante.furoCentral}, A MEDIR)`] },
+        medidas: g => [`Suporte Ø${P.enc.suporteDiam} × ${P.enc.suporteEsp} parafusado no disco (Z +${f(g.zFaceCubo)} a +${f(g.zSuporteTopo)})`, `Ímã Ø${P.enc.imaDiam} × ${P.enc.imaAlt} por baixo do suporte, ${P.enc.folgaIma} mm à frente do MT6701`, `Fica dentro do miolo furado (Ø${P.lowv.miolo}) do cubo do Vectra`] },
       { id: 'encSensor', nome: 'Kit encoder: bucha + MT6701 (parado)', cor: '#1e40af', criar: criaEncSensor, explode: [0, 160, 300],
         medidas: g => [`Bucha ${P.enc.buchaL} × ${P.enc.buchaC} × ${P.enc.buchaAlt}: pino Ø6,15 entra ${P.enc.buchaPino} mm no furo Ø6 do eixo (lixar até entrar justo)`, `MT6701 ${P.enc.placaL} × ${P.enc.placaC} parafusado na bucha, face em Z = +${f(g.zPlacaFrente)}`, 'Os 4 fios (5 V, GND, A, B) voltam por dentro do eixo e saem com as 3 fases'] },
-      { id: 'volante', nome: 'Volante Lotse R-GT (gira)', cor: '#1d1f24', criar: criaVolante, explode: [0, 160, 190],
-        medidas: g => [`Ø${P.volante.diametro}, aro Ø${P.volante.secaoAro} (A MEDIR), plano do aro em Z = ${f(g.zPlanoAro)} (${P.volante.profundidade} mm à frente da face do cubo)`, `Parafusado no cubo adaptador (chapa encostada na face, Z = +${f(g.zMontVol, 0)}): 6 M5 no Ø${P.volante.furacao} (CONFERIR); chapa Ø${P.volante.chapaDiam}; raios ${P.volante.raioEsp} mm às 3h/6h/9h`] },
+      { id: 'lowv', nome: 'Cubo curto do Vectra (gira)', cor: '#c3c8ce', criar: criaLowv, explode: [0, 160, 175],
+        medidas: g => [`Ø${P.lowv.diametro} (aba) × ${P.lowv.comprimento}, corpo Ø${P.lowv.corpoDiam} (A MEDIR), alumínio fundido ~${f(P.lowv.peso * 1000, 0)} g; o mesmo do Vectra (formato do Lowv curto)`, `Z de +${f(g.zFaceCubo)} a +${f(g.zFrenteLowv)}: fundo encostado no disco do kit, Lotse na frente`, `Frente: já furado 6 × ${P.lowv.furacaoFrente}, o Lotse parafusa direto (como no carro)`, `Fundo: FURAR o miolo estriado em Ø${P.lowv.miolo} (passa o suporte do ímã Ø${P.enc.suporteDiam}) e 6 furos Ø5,5 no Ø${P.cubo.furacaoVol}, alinhados com os do disco (defasados ${P.cubo.defasagem}° dos Ø70 da tampa); M5 por dentro do cubo, porca dentro da tampa do motor`, 'A MEDIR: Ø do corpo, espessura do fundo e se a cabeça do M5 cabe nos bolsões de dentro'] },
+      { id: 'volante', nome: 'Volante Lotse R-GT (gira)', cor: '#1d1f24', criar: criaVolante, explode: [0, 160, 250],
+        medidas: g => [`Ø${P.volante.diametro}, aro Ø${P.volante.secaoAro} (A MEDIR), plano do aro em Z = ${f(g.zPlanoAro)} (${P.volante.profundidade} mm à frente da chapa)`, `Parafusado na frente do cubo Lowv (chapa em Z = +${f(g.zMontVol, 0)}): 6 M5 no Ø${P.volante.furacao} (CONFERIR se o Lotse é 70); chapa Ø${P.volante.chapaDiam}; raios ${P.volante.raioEsp} mm às 3h/6h/9h`] },
       { id: 'pico', nome: 'Raspberry Pi Pico (gira)', cor: '#1f7a3a', criar: criaPico, explode: [0, 160, 160],
         medidas: g => [`${P.pico.c} × ${P.pico.l} × ${P.pico.a} atrás do raio das 6h`] },
       { id: 'usb', nome: 'Cabo USB espiral', cor: '#111827', criar: criaUSB, explode: [0, 0, 0], cabo: true,
         medidas: g => ['Do Pico (gira) até um grampo na base; acompanha o giro'] },
       { id: 'fonte', nome: 'Fonte 24 V 20 A', cor: '#aeb4bb', criar: criaFonte, explode: [120, 0, 0],
         medidas: g => [`${P.fonte.x} × ${P.fonte.z} × ${P.fonte.y} (A MEDIR), fora da caixa, na mesa à direita da base`, `Z de ${f(g.fonte.z0)} a ${f(g.fonte.z1)}`] },
-      { id: 'resistor', nome: 'Resistor de frenagem 50 W', cor: '#d4a72c', criar: criaResistor, explode: [120, 90, 0],
-        medidas: g => [`${P.resistor.c} × ${P.resistor.l} × ${P.resistor.a}, parafusado em cima da carcaça da fonte`] },
+      { id: 'resistor', nome: 'Resistor de frenagem 50 W', cor: '#d4a72c', criar: criaResistor, explode: [100, 170, 0],
+        medidas: g => [`${P.resistor.c} × ${P.resistor.l} × ${P.resistor.a}, dentro da caixa, de lado, numa chapa de alumínio ${P.chapaRes.alt} × ${P.chapaRes.larg} × ${P.chapaRes.esp}`, `Chapa na lateral direita com 4 espaçadores de ${P.chapaRes.espacador} mm (não encosta na madeira); Z ${f(g.chapaRes.z0, 0)} a ${f(g.chapaRes.z1, 0)}, acima da ODESC`, 'Aletas para o meio da caixa, logo embaixo da ventoinha do teto; terminais para baixo', 'Risco: se o freio travar ligado (24 V em 2 Ω ≈ 288 W) passa de 150 °C; conferir a temperatura nas 1as sessões'] },
       { id: 'odesc', nome: 'Controladora ODESC 4.2', cor: '#2b4a7a', criar: criaOdesc, explode: [0, 180, -120],
         medidas: g => [`Caixa ${P.odesc.x} × ${P.odesc.z} × ${P.odesc.y} (A MEDIR), deitada no fundo da caixa, ${P.odesc.folgaEnc} mm atrás do calço dos mancais`, `X ${f(g.odesc.x0, 0)} a ${f(g.odesc.x1, 0)}, Z ${f(g.odesc.z0, 0)} a ${f(g.odesc.z1, 0)}`] },
-      { id: 'emerg', nome: 'Botão de emergência', cor: '#dc2626', criar: criaEmerg, explode: [-120, 60, 0],
-        medidas: g => [`Caixa ${P.emerg.caixa} × ${P.emerg.caixa} × ${P.emerg.alturaCaixa} + cogumelo Ø${P.emerg.cogumelo}`, `Fora da caixa, na mesa à esquerda (sai depois de 2 semanas de teste): X ${f(g.emerg.x0, 0)} a ${f(g.emerg.x1, 0)}, Z ${f(g.emerg.z0, 0)} a ${f(g.emerg.z1, 0)})`] },
       { id: 'grampos', nome: 'Grampos em "C" de madeira', cor: '#a87c45', criar: criaGrampos, explode: [0, -60, 120],
         medidas: g => [`2 grampos, cada um com 2 camadas de 20 mm coladas (${P.fix.esp} mm), em |X| de ${f(g.xC0, 0)} a ${f(g.xC1, 0)} (${P.fix.folgaMotor} mm do motor)`,
           `Perfil ${f(g.zEsp1 - g.zTrasBase, 0)} × ${f(g.yTopoC - g.yJ0, 0)} mm: braço sobre a base (topo a ${f(g.yTopoC, 0)} do tampo), espinha ${P.fix.espinha} à frente da borda, mandíbula entra ${P.fix.garganta} sob o tampo`,
           `Vão entre o tampo e a mandíbula: ${P.fix.abertura} mm; presos na base por 2 parafusos de madeira por baixo + cola`] },
       { id: 'fusos', nome: 'Manípulos M8 + sapatas', cor: '#9aa3ad', criar: criaFusos, explode: [0, -160, 120],
         medidas: g => [`2 manípulos estrela com fuso M8 (≥ ${f(Math.ceil(g.fusoComp / 10) * 10, 0)} mm), em Z = ${g.zFuso}`, `Porca-garra M8 na mandíbula; sapata Ø${P.fix.sapataDiam} de madeira + borracha encostando por baixo do tampo`] },
+      { id: 'chave', nome: 'Chave gangorra', cor: '#151618', criar: criaChave, explode: [90, 0, 0],
+        medidas: g => [`Chave mini (KCD1, ficha típica): moldura ${P.chave.moldL} × ${P.chave.moldA}, furo ${P.chave.furoL} × ${P.chave.furoA}, corpo ${P.chave.corpo} + terminais ${P.chave.terminal} (A MEDIR a sua)`, `Lateral direita, por fora, alinhada com o passa-cabo da fonte (Z = ${P.chave.z}); centro em Y = ${P.chave.y}, acima do grampo (topo a ${f(g.yTopoC, 0)})`, 'Corta a FASE da tomada antes da fonte (2 fios marrons: entra da tomada, volta para o borne L); terminais com capa isolante', `A madeira tem 20 mm e a chave prende em até ~3: furo ${P.chave.furoL} × ${P.chave.furoA} passante + rebaixo por dentro (~${P.chave.furoL + 6} × ${P.chave.furoA + 6}) deixando ${P.chave.pele} mm de pele`, 'Aguenta ~6 A em 250 V AC; a fonte puxa ~2,5 A em 220 V (≈ 4,5 A em 127 V: aí usar a de 10 A). NÃO serve para os 24 V / 20 A do motor'] },
       { id: 'cabos', nome: 'Cabos', cor: '#2f6bff', criar: criaCabos, explode: [0, 0, 0], cabo: true,
-        medidas: g => ['Fases (azul/verde/amarelo) saem do eixo entre os mancais → ODESC', 'Encoder (roxo) → ODESC', 'Fonte + → por trás da ventoinha → emergência → lateral esquerda → ODESC (vermelho)', 'Fonte − e resistor (branco) → lateral direita → ODESC'] },
+        medidas: g => ['Fases (azul/verde/amarelo) saem do eixo entre os mancais → ODESC', 'Encoder (roxo) → ODESC', 'Fonte +V (vermelho) e −V (preto) → lateral direita → ODESC', 'Tomada (cabo cinza): neutro (azul) e terra (verde) direto na fonte; fase (marrom) → chave gangorra → volta no borne L', 'Resistor (branco) → direto para a ODESC, por dentro'] },
     ];
     const parte = id => PARTES.find(p => p.id === id);
-    const GIRAM = ['motor', 'cubo', 'encGira', 'volante', 'pico'];
+    const GIRAM = ['motor', 'cubo', 'lowv', 'encGira', 'volante', 'pico'];
 
     // =====================================================================
     // CONFERÊNCIAS
@@ -1656,18 +1748,18 @@
         add(n, { x0: -P.sk16.largura / 2, x1: P.sk16.largura / 2, y0: g.yCalco, y1: g.yCalco + P.sk16.altura, z0: zc - P.sk16.espessura / 2, z1: zc + P.sk16.espessura / 2 }, true);
       }
       add('Cubo', { x0: -P.cubo.diametro / 2, x1: P.cubo.diametro / 2, y0: g.yEixo - P.cubo.diametro / 2, y1: g.yEixo + P.cubo.diametro / 2, z0: g.zFaceMotor, z1: g.zFaceCubo });
+      add('Cubo Lowv', { x0: -P.lowv.diametro / 2, x1: P.lowv.diametro / 2, y0: g.yEixo - P.lowv.diametro / 2, y1: g.yEixo + P.lowv.diametro / 2, z0: g.zFaceCubo, z1: g.zFrenteLowv });
       add('Calço', g.calco, true);
       add('Caixa: lateral esq.', g.paredes.esq, true);
       add('Caixa: lateral dir.', g.paredes.dir, true);
-      add('Caixa: tampa', g.paredes.tampa, true);
+      add('Caixa: filete do teto', g.paredes.tampaTras, true);
+      add('Ventoinha do teto', g.ventTeto);
+      add('Chapa do resistor', g.chapaRes);
       add('Caixa: parede de trás', g.paredes.tras, true);
       add('Ventoinha', g.ventoinha);
       add('Fonte', g.fonte);
       add('Resistor', g.resistor);
       add('ODESC', g.odesc, true);
-      add('Emergência (caixa)', g.emerg);
-      const ex = (g.emerg.x0 + g.emerg.x1) / 2, ez = (g.emerg.z0 + g.emerg.z1) / 2, rc = P.emerg.cogumelo / 2;
-      add('Emergência (cogumelo)', { x0: ex - rc, x1: ex + rc, y0: g.emerg.y1, y1: g.emerg.y1 + 30, z0: ez - rc, z1: ez + rc });
       for (const s of [-1, 1]) {
         const lado = s < 0 ? 'esq.' : 'dir.', xs = s < 0 ? { x0: -g.xC1, x1: -g.xC0 } : { x0: g.xC0, x1: g.xC1 };
         add(`Grampo ${lado} (braço)`, { ...xs, ...g.bracoC }, true);
@@ -1720,8 +1812,8 @@
       const dedos = g.zAroTras - g.zFaceMotor;
       const dedosCab = g.zAroTras - (g.zMontVol + P.volante.chapaEsp + P.m5.cabecaAlt);
       C.push({ n: 4, tit: 'Aro ↔ face do motor (dedos)', val: `${f(dedos)} mm`, ok: dedos >= lim.dedos,
-        det: `chapa do volante encostada no cubo (Z = +${f(g.zMontVol)}), ${P.cubo.espessura} mm à frente da face do motor; plano do aro ${P.volante.profundidade} mm à frente da chapa (Z = +${f(g.zPlanoAro)})\n` +
-             `traseira do aro = ${P.cubo.espessura} + ${P.volante.profundidade} − aro ${P.volante.secaoAro}/2 = ${f(dedos)} mm à frente da face do motor (mín. ${lim.dedos})\n` +
+        det: `chapa do volante encostada no cubo do Vectra (Z = +${f(g.zMontVol)}), ${f(g.zMontVol - g.zFaceMotor)} mm à frente da face do motor (disco ${P.cubo.espessura} + Lowv ${P.lowv.comprimento}); plano do aro ${P.volante.profundidade} mm à frente da chapa (Z = +${f(g.zPlanoAro)})\n` +
+             `traseira do aro = ${P.cubo.espessura} + ${P.lowv.comprimento} + ${P.volante.profundidade} − aro ${P.volante.secaoAro}/2 = ${f(dedos)} mm à frente da face do motor (mín. ${lim.dedos})\n` +
              `até as cabeças dos M5 na frente da chapa (Ø${P.cubo.furacaoVol}, perto do eixo): ${f(dedosCab)} mm` });
 
       // (5) altura do volante
@@ -1743,7 +1835,7 @@
         fixos.push([`grampo ${lado}: mandíbula`, { ...xs, ...g.mandC }]);
         fixos.push([`manípulo ${lado}`, { x0: s * g.xCm - rM, x1: s * g.xCm + rM, y0: g.yManip0, y1: g.yJ0, z0: g.zFuso - rM, z1: g.zFuso + rM }]);
       }
-      for (const c of caixasColisao(g)) if (c.nome !== 'Motor' && c.nome !== 'Cubo') fixos.push([c.nome.toLowerCase(), c.b]);
+      for (const c of caixasColisao(g)) if (!['Motor', 'Cubo', 'Cubo Lowv'].includes(c.nome)) fixos.push([c.nome.toLowerCase(), c.b]);   // os que giram junto com o volante ficam de fora
       const distCaixa = (x, y, z, b) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1), Math.max(b.z0 - z, 0, z - b.z1));
       // aro = toro: linha de centro = círculo de raio rAro no plano do aro; folga = distância da linha de centro − seção/2 (exata)
       const NA = 3600;
@@ -1819,7 +1911,7 @@
       const pecas = [
         ['Base (fundo da caixa)', 1, P.base.largura, P.base.profundidade, recP > 0 ? recW * recP : 0, recP > 0 ? ` com recorte ${recW} × ${recP} no meio da frente` : ' (retângulo, termina na borda da mesa)'],
         ['Caixa: lateral', 2, fundoExt, vi],
-        ['Caixa: tampa', 1, larExt, fundoExt],
+        ['Caixa: filete do teto', 1, larExt, P.caixa.filete],
         ['Caixa: parede de trás', 1, vi, vi, 0, ` com furo Ø${P.ventoinha.furo} para a ventoinha`],
         ['Grampo em "C" (camada, tico-tico)', 4, Math.round(g.zEsp1 - g.zTrasBase), Math.round(g.yTopoC - g.yJ0), Math.round((g.zEsp1 - g.zTrasBase) * (g.yTopoC - g.yJ0) - g.areaC), ` (retângulo de onde sai o "C"; ${f(g.areaC / 100, 0)} cm² de madeira cada)`],
       ];
@@ -1855,7 +1947,7 @@
         `  mancais ↔ laterais (X): ${f(K.xi - P.sk16.largura / 2)} mm por lado (corredor das fases); topo dos mancais ↔ tampa: ${f(K.yi1 - g.yCalco - P.sk16.altura)} mm`,
         `  calço ↔ ODESC (Z): ${f(gapZ(g.calco, g.odesc))} mm`,
         `  ODESC ↔ laterais (X): ${f(K.xi - P.odesc.x / 2)} mm por lado; ODESC ↔ parede de trás (Z): ${f(g.odesc.z0 - K.zi0)} mm; espaço acima da ODESC: ${f(K.yi1 - g.odesc.y1)} mm`,
-        `fora: lateral da caixa ↔ grampo (X): ${f(gapX(g.paredes.dir, gDir))} mm (passagem de cabos); fonte ↔ base (X): ${f(g.fonte.x0 - g.xBase)} mm; emergência ↔ base (X): ${f(-g.xBase - g.emerg.x1)} mm`,
+        `fora: lateral da caixa ↔ grampo (X): ${f(gapX(g.paredes.dir, gDir))} mm (passagem de cabos); fonte ↔ base (X): ${f(g.fonte.x0 - g.xBase)} mm`,
       ].join('\n');
       C.push({ n: 9, tit: 'Sobreposição das peças (caixas)', val: prob.length ? `${prob.length} conflito(s)` : 'nenhuma', ok: prob.length === 0,
         det: (prob.length ? prob.join('\n') + '\n' : 'Nenhuma caixa se cruza e tudo cabe na base.\n') + det9 });
@@ -1863,12 +1955,12 @@
       // (10) encoder na frente: ímã ↔ sensor, bucha no furo do disco, suporte no furo do Lotse
       const gapIma = g.zImaTras - g.zPlacaFrente;
       const diagB = Math.hypot(P.enc.buchaL, P.enc.buchaC), folgaDisco = (P.cubo.furoCentro - diagB) / 2;
-      const folgaLotse = (P.volante.furoCentral - P.enc.suporteDiam) / 2;
-      C.push({ n: 10, tit: 'Encoder na frente do eixo', val: `ímã ${f(gapIma, 1)} mm / furo Lotse ${f(folgaLotse, 1)} mm`,
+      const folgaLotse = (P.lowv.miolo - P.enc.suporteDiam) / 2;   // agora o suporte fica no miolo furado do cubo Lowv
+      C.push({ n: 10, tit: 'Encoder na frente do eixo', val: `ímã ${f(gapIma, 1)} mm / miolo do cubo ${f(folgaLotse, 1)} mm`,
         ok: gapIma > 0 && gapIma <= 2 && folgaDisco >= 0.5 && folgaLotse >= 0.5 && g.zImaFrente <= g.zSuporteTopo,
         det: `ímã ↔ face do MT6701: ${f(gapIma, 2)} mm (a loja pede no máximo 2)\n` +
              `cabeça da bucha ${P.enc.buchaL} × ${P.enc.buchaC} (diagonal ${f(diagB)}) no furo Ø${P.cubo.furoCentro} do disco: ${f(folgaDisco)} mm de folga por lado (A MEDIR o furo)\n` +
-             `suporte do ímã Ø${P.enc.suporteDiam} no furo central Ø${P.volante.furoCentral} do Lotse: ${f(folgaLotse)} mm por lado — MEDIR O LOTSE; se não passar, volta o cubo espaçador\n` +
+             `suporte do ímã Ø${P.enc.suporteDiam} (${P.enc.suporteEsp} mm) no miolo do cubo furado em Ø${P.lowv.miolo}: ${f(folgaLotse)} mm por lado; entra ${f(P.enc.suporteEsp - P.lowv.fundoEsp)} mm no oco do cubo\n` +
              `ponta da frente do eixo considerada rente à face da tampa (furo central Ø16) — conferir no motor` });
 
       // (11) parafusos M5 dos mancais
@@ -1913,13 +2005,13 @@
       document.getElementById('como-prende').innerHTML = `
         <p><b>Sem furar a mesa.</b> Os 2 mancais SK16 vão sobre um <b>calço de ${P.calco.espessura} mm</b> na base (centro do eixo a ${f(g.yEixo, 0)} mm do tampo, no meio da caixa).
         Mancais, encoder e ODESC ficam numa <b>caixa de madeira ${f(2 * g.caixa.xe, 0)} × ${f(g.caixa.ye1, 0)}</b> (${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} por dentro, ${f(-g.caixa.ze0, 0)} de fundo),
-        com a <b>ventoinha de 12 cm por fora</b> da parede de trás; fonte, resistor e botão de emergência ficam fora, na mesa.
+        com a <b>ventoinha de 12 cm por fora</b> da parede de trás; ventoinha no teto soprando para dentro; resistor dentro da caixa numa chapa de alumínio; fonte fora, na mesa.
         O motor fica <b>pendurado à frente da borda da mesa</b>: traseira a ${f(g.zTrasMotor, 0)} mm da borda, desce ${f(-g.yMotorBaixo, 0)} mm abaixo da face de cima do tampo.
         A base (${P.base.largura} × ${P.base.profundidade}) termina na borda da mesa; nas pontas dela vão os <b>2 grampos em "C" de madeira</b>, um de cada lado do motor.</p>
         <p style="margin-top:6px"><b>Volante e encoder:</b> o <b>kit do MT6701 direto no eixo</b> da A Chave Virou: o disco Ø${P.cubo.diametro} × ${P.cubo.espessura} vai preso nos 6 furos de fábrica da tampa (Ø${P.motor.circulo70}, laranja),
         o MT6701 fica parado numa bucha encaixada na ponta da frente do eixo e o ímã gira junto, num suporte Ø${P.enc.suporteDiam} parafusado no disco. Os fios do encoder voltam por dentro do eixo e saem com as fases.
-        O Lotse encosta no disco, com o suporte do ímã dentro do furo central dele, em 6 furos no Ø${P.cubo.furacaoVol} (azul) furados no disco e na tampa, defasados ${P.cubo.defasagem}°.
-        Chapa do volante em Z = +${f(g.zMontVol, 0)}, plano do aro em Z = +${f(g.zPlanoAro, 0)}. <b>Medir a furação e o furo central do Lotse.</b></p>
+        Na frente do disco vai o <b>cubo curto do Vectra</b> (Ø${P.lowv.diametro} × ${P.lowv.comprimento}), preso por 6 M5 no Ø${P.cubo.furacaoVol} furados no fundo dele, no disco e na tampa (defasados ${P.cubo.defasagem}°), com o miolo furado em Ø${P.lowv.miolo} para o suporte do ímã. O Lotse (6 × ${P.volante.furacao}) parafusa na frente do cubo, nos furos que ele já tem, como no carro.
+        Chapa do volante em Z = +${f(g.zMontVol, 0)}, plano do aro em Z = +${f(g.zPlanoAro, 0)}. <b>Medir o fundo do cubo antes de furar.</b></p>
         <p style="margin-top:6px"><b>Grampo em "C" (como Fanatec/Moza):</b> cada grampo são 2 camadas de 20 mm coladas (${P.fix.esp} mm), cortadas no tico-tico com o mesmo molde.
         O braço de cima fica sobre a base (parafusado por baixo + cola), a espinha desce ${P.fix.espinha} mm à frente da borda e a mandíbula entra ${P.fix.garganta} mm sob o tampo,
         com ${P.fix.abertura} mm de vão. Na mandíbula vai uma <b>porca-garra M8</b>; por baixo, um <b>manípulo estrela com fuso M8</b> sobe e aperta uma sapata de madeira com borracha contra o tampo.</p>
