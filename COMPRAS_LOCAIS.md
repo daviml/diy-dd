@@ -41,6 +41,7 @@ furações (ou imprimir/usar o cubo do Lotse do Vectra só como gabarito).
 - Cola de madeira (PVA) para as 2 camadas de cada grampo.
 - Borracha ou EVA de 3 mm, um retalho, para as sapatas.
 - Lixa 80 e 120.
+- Tinta preta fosca (spray ou esmalte à base d'água, ~1 lata/¼ de galão) para toda a madeira; pintar antes de montar a eletrônica.
 - Broca chata (pá) de 14 mm ou serra-copo Ø14: furo do USB da ODESC (e do passa-cabo do 24 V) na lateral direita da caixa.
 
 ## Elétrica (loja de eletrônica)

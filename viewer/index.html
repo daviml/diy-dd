@@ -756,6 +756,9 @@
       const t = base.clone(); t.repeat.set(rx, ry); t.needsUpdate = true;
       return (TEX[k] = t);
     }
+    // pedido (08/12): toda a madeira da base pintada de preto (fosco; o veio ainda aparece de leve). A mesa continua na cor dela.
+    const MAD_PRETA = ['pintadoPreto', '#1c1c1f', '#0d0d0e', '#2b2b2f', 3];
+    const MAD_PRETA2 = ['pintadoPreto2', '#222225', '#101011', '#313135', 9];   // 2ª camada dos grampos, um tom acima só para distinguir no desenho
     function texMadeira(nome, base, escuro, claro, seed) {
       return texCanvas(nome, 512, 512, (ctx, w, h) => {
         const rnd = aleatorio(seed);
@@ -1033,7 +1036,7 @@
       geoB.rotateX(Math.PI / 2);                 // (x, y, z) -> (x, -z, y): y do Shape vira Z, extrusão desce em Y
       geoB.translate(0, P.base.espessura, 0);    // de Y = 0 a Y = espessura
       uvMadeira(geoB, 0);   // veio ao longo de X
-      const texB = rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase');
+      const texB = rep(texMadeira(...MAD_PRETA), 1 / 420, 1 / 420, 'madBase');
       const mesh = new THREE.Mesh(geoB, mat('#ffffff', { rough: 0.82, map: texB, side: THREE.DoubleSide }));
       grp.add(mesh);
       grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geoB, 20), matLinha()));
@@ -1156,7 +1159,7 @@
 
     // madeira em chapa (mesma textura da base), com arestas
     function madeira(grp, b, veio = 0, desloc = 0, o = {}) {
-      const tex = rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase');
+      const tex = rep(texMadeira(...MAD_PRETA), 1 / 420, 1 / 420, 'madBase');
       const m = caixa(grp, b, mat('#ffffff', { rough: 0.82, map: tex, ...o }), true);
       uvMadeira(m.geometry, veio, desloc);
       return m;
@@ -1182,7 +1185,7 @@
       const geo = new THREE.ExtrudeGeometry(sh, { depth: t.z1 - t.z0, bevelEnabled: false, curveSegments: 40 });
       geo.translate(0, 0, t.z0);
       uvMadeira(geo, 1, 160);
-      const tex = rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase');
+      const tex = rep(texMadeira(...MAD_PRETA), 1 / 420, 1 / 420, 'madBase');
       grp.add(new THREE.Mesh(geo, mat('#ffffff', { rough: 0.82, map: tex, ...o })));
       grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), matLinha()));
       // passa-cabo na lateral direita (só + e − do 24 V); o da esquerda saiu junto com o botão de emergência (08/12)
@@ -1526,6 +1529,45 @@
       return grp;
     }
 
+    // pedido (08/12): fios dos 2 botões do Lotse até a Pico (giram com o volante). Cada botão tem 2 terminais: um vai a um
+    // GPIO e o outro ao GND (pull-up interno da Pico, sem resistor). Botão das 3h -> GP0 (amarelo), das 9h -> GP1 (verde),
+    // os 2 GND (pretos) na mesma ilha. Correm por trás dos raios laterais, contornam o cubo e descem por trás do raio das 6h.
+    function criaFiosVolante(g) {
+      const grp = new THREE.Group();
+      const pv = criaPivo(grp, g);
+      const v = P.volante, esp = v.raioEsp - 0.6, cam = caminhoRaio(g, 50);
+      const cimaR = r => 25.2 + (r - 31.7) * 0.127, baixoR = r => -10.7 + Math.max(0, r - 38.6) * 0.307;   // bordas do raio lateral (as de criaVolante)
+      const { q, rp } = quadroRaio(pv, g, ANG_RAIOS['6h']);
+      grp.updateMatrixWorld(true);
+      const noPivo = (x, y, z) => pv.worldToLocal(q.localToWorld(new THREE.Vector3(x, y, z))).toArray();
+      const xu = rp.len * 0.5 - P.pico.c / 2, zP0 = -(v.raioEsp / 2 + 1 + P.pico.a);     // ponta do USB e face de trás da Pico
+      const ilha = k => [xu + 1.6 + k * 2.54, P.pico.l / 2 - 1.3];                       // 3 primeiras ilhas do lado do USB: GP0, GP1, GND
+      const rAnel = P.lowv.diametro / 2 + 4, zAnel = g.zMontVol - 2.5;                   // em volta da aba do cubo, logo atrás da chapa
+      const mEst = mat('#c9ced4', { metal: 0.9, rough: 0.3 });
+      for (const [lado, corSinal, kSinal] of [[1, '#facc15', 0], [-1, '#22c55e', 1]]) {
+        const eb = cam.noRaio(96), yBot = cimaR(96) + 0.5, d = esp / 2 + 16;
+        for (const [cor, k, s] of [[corSinal, kSinal, 1], ['#1f1f1f', 2, -1]]) {         // s = lado do par (sinal por cima, GND por baixo)
+          const pts = [[lado * (eb.r + d * Math.sin(eb.th)), yBot + s * 2.5, eb.z - d * Math.cos(eb.th)],
+            [lado * (eb.r + (d + 3) * Math.sin(eb.th) - 4), yBot + s * 2.5 - 3, eb.z - (d + 3) * Math.cos(eb.th)]];
+          for (const r of [84, 72, 60]) {
+            const e = cam.noRaio(r), n = esp / 2 + 1.4;
+            pts.push([lado * (e.r + n * Math.sin(e.th)), (cimaR(r) + baixoR(r)) / 2 + s * 1.3, e.z - n * Math.cos(e.th)]);
+          }
+          const a0 = Math.atan2(5, 50), a1 = Math.PI / 2 - 0.5;                          // do raio lateral até perto das 6h
+          for (const t of [0, 0.33, 0.66, 1]) {
+            const a = a0 - (a0 + a1) * t, rr = rAnel + s * 1.2;
+            pts.push([lado * rr * Math.cos(a), rr * Math.sin(a), zAnel]);
+          }
+          const [ix, iy] = ilha(k);
+          pts.push(noPivo(ix - 14, iy + lado * 3, zP0 - 2), noPivo(ix - 1, iy + (k - 1) * 0.3, zP0 - 2.2), noPivo(ix, iy, zP0 - 0.2));
+          cabo(pv, pts, 0.5, cor);
+          cilZ(pv, 0.9, pts[0][2] - 0.4, pts[0][2] + 2, pts[0][0], pts[0][1], mEst, 8);  // terminal do botão
+        }
+      }
+      for (let k = 0; k < 3; k++) { const [ix, iy] = ilha(k); cilZ(q, 0.9, zP0 - 0.5, zP0, ix, iy, mEst, 10); }   // pingos de solda nas ilhas
+      return grp;
+    }
+
     function criaUSB(g) {
       const grp = new THREE.Group();
       grp.userData.fim = new THREE.Vector3(-95, g.yTopoBase + 2, g.zFrenteBase - 10);
@@ -1739,8 +1781,8 @@
 
     function criaGrampos(g) {
       const grp = new THREE.Group();
-      const texA = rep(texMadeira('pinusEscuro', '#b38349', '#6d4520', '#cc9d60', 9), 1 / 380, 1 / 380, 'madSarrafo');
-      const texB = rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase');
+      const texA = rep(texMadeira(...MAD_PRETA2), 1 / 380, 1 / 380, 'madSarrafo');
+      const texB = rep(texMadeira(...MAD_PRETA), 1 / 420, 1 / 420, 'madBase');
       const sh = new THREE.Shape();
       g.perfilC.forEach(([z, y], i) => i ? sh.lineTo(z, y) : sh.moveTo(z, y));
       const cam = P.fix.esp / 2;   // 2 camadas coladas
@@ -1765,7 +1807,7 @@
       const mf = mat('#adb4bc', { metal: 0.85, rough: 0.38, bump: rep(texRosca(), 1, (g.yFuso1 - g.yManip0) / 1.25, 'roscaFuso'), bumpScale: 1.5 });
       const mPl = mat('#1d1f23', { rough: 0.55 });                // manípulo de plástico
       const mBor = mat('#24262a', { rough: 0.95 });               // borracha
-      const mSap = mat('#ffffff', { rough: 0.82, map: rep(texMadeira('pinus', '#d0a66b', '#8a5f2e', '#e4c38e', 3), 1 / 420, 1 / 420, 'madBase') });
+      const mSap = mat('#ffffff', { rough: 0.82, map: rep(texMadeira(...MAD_PRETA), 1 / 420, 1 / 420, 'madBase') });
       for (const s of [-1, 1]) {
         const x = s * g.xCm, z = g.zFuso;
         cilY(grp, F.fusoDiam / 2, g.yManip0 + 4, g.yFuso1, x, z, mf, 20);
@@ -1894,9 +1936,9 @@
     const PARTES = [
       { id: 'mesa', nome: 'Mesa (referência)', cor: '#7d8ea3', criar: criaMesa, explode: [0, -140, 0],
         medidas: g => [`Tampo ${P.mesa.largura} × ${P.mesa.profundidade} × ${P.mesa.espessura} mm (espessura A MEDIR)`, 'Face de cima em Y = 0, borda da frente em Z = 0'] },
-      { id: 'base', nome: 'Base de madeira', cor: '#c8a165', criar: criaBase, explode: [0, 0, 0],
+      { id: 'base', nome: 'Base de madeira', cor: '#222326', criar: criaBase, explode: [0, 0, 0],
         medidas: g => [`Chapa ${P.base.largura} × ${P.base.profundidade} × ${P.base.espessura} mm`, `Termina na borda da mesa (Z de ${f(g.zTrasBase, 0)} a 0); grampos nas pontas (|X| ${f(g.xC0, 0)} a ${f(g.xC1, 0)}), presos por 2 parafusos de madeira cada`, `4 rebaixos Ø${P.m5.rebaixoDiam} × ${P.m5.rebaixoProf} por baixo para as porcas M5`, 'É também o fundo da caixa'] },
-      { id: 'calco', nome: `Calço ${P.calco.espessura} mm sob os mancais`, cor: '#d9b47a', criar: criaCalco, explode: [0, 70, 0],
+      { id: 'calco', nome: `Calço ${P.calco.espessura} mm sob os mancais`, cor: '#222326', criar: criaCalco, explode: [0, 70, 0],
         medidas: g => [`${P.calco.largura} × ${f(g.calco.z1 - g.calco.z0, 0)} × ${P.calco.espessura} mm, Z de ${f(g.calco.z0)} a ${f(g.calco.z1)}`, `Leva o eixo de ${f(g.yTopoBase + P.sk16.alturaCentro, 0)} para ${f(g.yEixo, 0)} mm do tampo = centro do vão interno da caixa (${f((g.caixa.yi0 + g.caixa.yi1) / 2, 0)})`] },
       { id: 'mancais', nome: '2 mancais SK16 + M5', cor: '#b9c0c8', criar: criaMancais, explode: [0, 120, 0],
         medidas: g => { const m = m5Mancal(); return [`SK16 ${P.sk16.largura} × ${P.sk16.altura} × ${P.sk16.espessura} sobre o calço, centro do eixo a Y = ${f(g.yEixo, 0)}`, `Mancal 1: Z de ${f(g.zMancal1 - P.sk16.espessura / 2)} a ${f(g.zMancal1 + P.sk16.espessura / 2)} (${f(g.folgaMancal1)} mm atrás do motor); mancal 2: Z de ${f(g.zMancal2 - P.sk16.espessura / 2)} a ${f(g.zMancal2 + P.sk16.espessura / 2)} (vão ${f(g.vaoMancais)} mm)`, `Parafusos M5 × ${m.L ?? '?'} passantes (sapata + calço + base), porca no rebaixo da base`]; } },
@@ -1904,7 +1946,7 @@
         medidas: g => [`Ø${P.motor.diametro} × ${P.motor.altura}, pendurado à frente da mesa: Z de +${f(g.zTrasMotor, 0)} a +${f(g.zFaceMotor, 0)}, eixo a Y = ${f(g.yEixo, 0)}`, `Desce até Y = ${f(g.yMotorBaixo, 0)} (abaixo da face de cima do tampo)`, `Tampa: só os 6 furos de fábrica no Ø${P.motor.circulo70} (laranja), usados pelo cubo; central Ø${P.motor.furoCentral}`, `Traseira do motor ${f(g.zTrasMotor, 0)} mm à frente da caixa; Ø${P.motor.diametro} cobre a frente aberta de ${f(2 * g.caixa.xe, 0)} mm`] },
       { id: 'cubo', nome: 'Kit encoder: disco no motor (gira)', cor: '#9aa3ad', criar: criaCubo, explode: [0, 160, 140],
         medidas: g => [`PRD0092, PETG/ABS, disco Ø${P.cubo.diametro} × ${P.cubo.espessura}, furo do meio Ø${P.cubo.furoCentro} (A MEDIR)`, `6 M5 no Ø${P.motor.circulo70} para a tampa do motor, porca autotravante por dentro`, `6 furos M5 no Ø${P.cubo.furacaoVol} (azul) para o Lotse, FURAR no disco e na tampa, defasados ${P.cubo.defasagem}°`] },
-      { id: 'caixa', nome: 'Caixa de madeira 12 × 12', cor: '#c8a165', criar: criaCaixa, explode: [0, 260, -40],
+      { id: 'caixa', nome: 'Caixa de madeira 12 × 12', cor: '#222326', criar: criaCaixa, explode: [0, 260, -40],
         medidas: g => [`Por fora ${f(2 * g.caixa.xe, 0)} × ${f(g.caixa.ye1, 0)} (com a base) × ${f(-g.caixa.ze0, 0)} mm; por dentro ${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} × ${P.caixa.fundoInterno}`, `2 laterais ${f(-g.caixa.ze0, 0)} × ${P.caixa.vaoInterno} + parede de trás ${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} com furo Ø${P.ventoinha.furo}`, `Teto: ventoinha ${P.ventoinha.lado} (na frente) + filete ${f(2 * g.caixa.xe, 0)} × ${P.caixa.filete} × 20 atrás, entre as 2 ventoinhas`, 'Frente aberta: a traseira do motor fecha (o ar também sai por ali)', `Furos da lateral direita: passa-cabo Ø${g.passaCabo.d} em Y ${f(g.passaCabo.y, 0)}, Z ${f(g.passaCabo.z, 0)} (só + e − do 24 V, com passa-fio de borracha); Ø${g.furoUsb.d} do USB da ODESC em Y ${f(g.furoUsb.y)}, Z ${f(g.furoUsb.z)} (alinhado com o conector; sobram ${f(g.furoUsb.y - g.furoUsb.d / 2 - g.caixa.yi0)} mm até a base)`, 'Nenhum fio de rede (127/220 V) entra na caixa; a chave gangorra saiu (08/12)', 'Fios de potência entram nos bornes da ODESC por trás, fazendo a curva no rebaixo do furo Ø76 (20 mm de madeira)'] },
       { id: 'ventoinha', nome: 'Ventoinha 12 cm (por fora)', cor: '#2a2d33', criar: criaVentoinha, explode: [0, 0, -160],
         medidas: g => [`${P.ventoinha.lado} × ${P.ventoinha.lado} × ${P.ventoinha.esp}, presa por fora da parede de trás (Z ${f(g.ventoinha.z0, 0)} a ${f(g.ventoinha.z1, 0)})`, 'Puxa o ar de dentro para fora (exaustão)', 'Ventoinha 12 V: alimentada pelo LM2596 (24 → 12 V, na lateral esquerda por dentro); o par passa pela borda do furo Ø76'] },
@@ -1922,6 +1964,8 @@
         medidas: g => [`Ø${P.volante.diametro}, aro Ø${P.volante.secaoAro} (A MEDIR), plano do aro em Z = ${f(g.zPlanoAro)} (${P.volante.profundidade} mm à frente da chapa)`, `Parafusado na frente do cubo Lowv (chapa em Z = +${f(g.zMontVol, 0)}): 6 M5 no Ø${P.volante.furacao} (CONFERIR se o Lotse é 70); chapa Ø${P.volante.chapaDiam}; raios ${P.volante.raioEsp} mm às 3h/6h/9h`] },
       { id: 'pico', nome: 'Raspberry Pi Pico (gira)', cor: '#1f7a3a', criar: criaPico, explode: [0, 160, 160],
         medidas: g => [`${P.pico.c} × ${P.pico.l} × ${P.pico.a} atrás do raio das 6h`] },
+      { id: 'fiosVol', nome: 'Fios dos botões → Pico (giram)', cor: '#facc15', criar: criaFiosVolante, explode: [0, 0, 0], cabo: true,
+        medidas: g => ['Cada botão tem 2 terminais: um vai a um GPIO da Pico e o outro ao GND (pull-up interno, sem resistor)', 'Botão das 3h (direita): amarelo → GP0 (pino 1); botão das 9h (esquerda): verde → GP1 (pino 2)', 'Os 2 pretos (GND) na mesma ilha: GND (pino 3). São as 3 primeiras ilhas do lado do micro-USB; conferir pela serigrafia da Pico', 'Fio fino 24–26 AWG (cabo de rede serve); correm por trás dos raios laterais, contornam o cubo e descem por trás do raio das 6h', 'Prender com fita ou abraçadeira a cada ~5 cm e deixar folga no botão; nada pode passar para a frente da chapa'] },
       { id: 'usb', nome: 'Cabo USB espiral', cor: '#111827', criar: criaUSB, explode: [0, 0, 0], cabo: true,
         medidas: g => ['Do Pico (gira) até um grampo na base; acompanha o giro'] },
       { id: 'fonte', nome: 'Fonte 24 V 20 A', cor: '#aeb4bb', criar: criaFonte, explode: [120, 0, 0],
@@ -1947,7 +1991,7 @@
           'Ligar pelo NOME impresso na placa, nunca pela cor do fio',
           'Versão 24 V: trabalha de 8 a 24 V → regular o trimpot da fonte para no máximo 24,0 V',
           'Diagrama oficial: ffbeast.github.io/assets/images/wiring/ODESC42.jpg']; } },
-      { id: 'grampos', nome: 'Grampos em "C" de madeira', cor: '#a87c45', criar: criaGrampos, explode: [0, -60, 120],
+      { id: 'grampos', nome: 'Grampos em "C" de madeira', cor: '#2b2b2f', criar: criaGrampos, explode: [0, -60, 120],
         medidas: g => [`2 grampos, cada um com 2 camadas de 20 mm coladas (${P.fix.esp} mm), em |X| de ${f(g.xC0, 0)} a ${f(g.xC1, 0)} (${P.fix.folgaMotor} mm do motor)`,
           `Perfil ${f(g.zEsp1 - g.zTrasBase, 0)} × ${f(g.yTopoC - g.yJ0, 0)} mm: braço sobre a base (topo a ${f(g.yTopoC, 0)} do tampo), espinha ${P.fix.espinha} à frente da borda, mandíbula entra ${P.fix.garganta} sob o tampo`,
           `Vão entre o tampo e a mandíbula: ${P.fix.abertura} mm; presos na base por 2 parafusos de madeira por baixo + cola`] },
@@ -1972,7 +2016,7 @@
           'USB (preto) da ODESC → furo Ø14 da lateral direita → corredor até o grampo → PC', 'Ligar pelo nome impresso na placa, nunca pela cor do fio'] },
     ];
     const parte = id => PARTES.find(p => p.id === id);
-    const GIRAM = ['motor', 'cubo', 'lowv', 'encGira', 'volante', 'pico'];
+    const GIRAM = ['motor', 'cubo', 'lowv', 'encGira', 'volante', 'pico', 'fiosVol'];
 
     // =====================================================================
     // CONFERÊNCIAS

@@ -17,7 +17,7 @@ Status (05/12/2026): peças e 3D de viabilidade definidos, **nada comprado**. Fa
 | Controladora | **ODESC V4.2** (clone ODrive 3.6) com firmware **FFBeast** | Caminho barato com documentação; grava por USB (DFU), sem ST-Link |
 | Encoder | **MT6701** em modo A/B | Recomendado pelo FFBeast |
 | Fonte | 24 V 20 A, chapa lisa, **200 × 110 × 50** (anúncio; conferir ao chegar), **fora da caixa**, na mesa à direita, 9 bornes virados para o piloto | FFBeast: 240–250 W já dá força média |
-| Estrutura | Madeira de **20 mm** + 2 mancais **SK16** sobre calço de 13 mm, dentro de uma **caixa 12 × 12** | Furadeira e tico-tico bastam |
+| Estrutura | Madeira de **20 mm** + 2 mancais **SK16** sobre calço de 13 mm, dentro de uma **caixa 12 × 12** | Furadeira e tico-tico bastam; **toda a madeira pintada de preto** (08/12) |
 | Ventilação | 2 ventoinhas de PC **12 cm**: uma no teto soprando para dentro, outra por fora da parede de trás puxando o ar | 12 V pelo **LM2596** (já comprado) ligado nos bornes + e − da ODESC, na lateral esquerda por dentro |
 | Fixação na mesa | **2 grampos em "C" de madeira** (2 camadas de 20 mm coladas), um de cada lado do motor, com manípulo estrela M8 + porca-garra + sapata com borracha | Sem furar a mesa; substitui barras M8, sarrafos e tocos (07/12) |
 | Engate do volante | Disco do kit do encoder nos 6 furos de fábrica (Ø70) da tampa + **cubo curto do Vectra** (formato do Lowv curto, Ø82 × 45, já furado **6 × 64**) preso por 6 M5 no Ø67; Lotse direto na frente do cubo, como no carro | Furar o miolo estriado do cubo em Ø48 (suporte do ímã Ø44) e 6 furos Ø5,5 no Ø67 do fundo. Medir o fundo antes de furar |
@@ -69,6 +69,8 @@ Fonte: [diagrama oficial do FFBeast para a ODESC V4.2](https://ffbeast.github.io
 | Ventoinhas 12 V | 2 pares vermelho / preto | OUT+ / OUT− do LM2596 | Ventoinha do teto e ventoinha de trás | 22–24 AWG |
 | Rede | cinza (marrom, azul, verde) | Régua com chave | Bornes 1 (L), 2 (N) e 3 (terra) da fonte | PP 3 × 1,0 mm² |
 | USB | preto | ODESC (furo Ø14 da lateral direita) | PC | Cabo de dados de marca boa, ≥ 2 m |
+| Botão das 3h do Lotse | amarelo + preto | 2 terminais do botão | Pico: GP0 (pino 1) e GND (pino 3) | 24–26 AWG (cabo de rede serve) |
+| Botão das 9h do Lotse | verde + preto | 2 terminais do botão | Pico: GP1 (pino 2) e GND (pino 3) | 24–26 AWG |
 
 ## Visualizador
 
