@@ -41,15 +41,18 @@ furações (ou imprimir/usar o cubo do Lotse do Vectra só como gabarito).
 - Cola de madeira (PVA) para as 2 camadas de cada grampo.
 - Borracha ou EVA de 3 mm, um retalho, para as sapatas.
 - Lixa 80 e 120.
+- Broca chata (pá) de 14 mm ou serra-copo Ø14: furo do USB da ODESC (e do passa-cabo do 24 V) na lateral direita da caixa.
 
 ## Elétrica (loja de eletrônica)
 
 | Qtd | Item | Para quê |
 | :-: | --- | --- |
 | 1 m + 1 m | Fio de silicone 14 AWG vermelho e preto | Fonte → ODESC (XT60) e resistor |
-| 1 m | Fio 22–24 AWG, 2 cores (ou sobra de cabo de rede) | LM2596 → ventoinha |
+| 1 m | Fio 22–24 AWG, 2 cores (ou sobra de cabo de rede) | Bornes + e − da ODESC → LM2596 → 2 ventoinhas |
 | ~1,5 m | Cabo do encoder, 4 vias, **fino o bastante para o eixo** (blindado se couber; senão cabo de rede, par trançado) | MT6701 → ODESC |
-| 1,5–2 m | Cabo PP 3 × 1,0 mm² + plugue macho 10 A | Tomada → gangorra → fonte |
+| 1,5–2 m | Cabo PP 3 × 1,0 mm² + plugue macho 10 A | Régua com chave → fonte (fase no L, neutro no N, terra no terra) |
+| 1 | Régua (filtro de linha) com chave, **só se não tiver** | Liga/desliga tudo fora da caixa (a chave gangorra saiu do projeto em 08/12) |
+| 1 | Cabo USB **de dados**, de marca boa, ≥ 2 m (conector A CONFERIR na placa: o diagrama do FFBeast mostra USB-C) | ODESC → PC, sai pelo furo Ø14 da lateral direita |
 | 1 | Kit de termorretrátil variado | Todas as emendas |
 | 1 | Estanho 1 mm com fluxo (+ pasta de solda) | Solda |
 | 1 | Kit de jumpers dupont fêmea-fêmea | Testes do encoder na bancada |

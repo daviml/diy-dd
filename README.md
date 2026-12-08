@@ -16,16 +16,16 @@ Status (05/12/2026): peças e 3D de viabilidade definidos, **nada comprado**. Fa
 | Motor | Hoverboard 6,5" pronto da **A Chave Virou** (Ø 136 × 55–58 mm, eixo fixo Ø 16 furado, tampa furada 6 × 70 mm) | 10–15 Nm de pico; eixo já furado para o encoder |
 | Controladora | **ODESC V4.2** (clone ODrive 3.6) com firmware **FFBeast** | Caminho barato com documentação; grava por USB (DFU), sem ST-Link |
 | Encoder | **MT6701** em modo A/B | Recomendado pelo FFBeast |
-| Fonte | 24 V 20 A (colmeia), **fora da caixa**, na mesa à direita | FFBeast: 240–250 W já dá força média |
+| Fonte | 24 V 20 A, chapa lisa, **200 × 110 × 50** (anúncio; conferir ao chegar), **fora da caixa**, na mesa à direita, 9 bornes virados para o piloto | FFBeast: 240–250 W já dá força média |
 | Estrutura | Madeira de **20 mm** + 2 mancais **SK16** sobre calço de 13 mm, dentro de uma **caixa 12 × 12** | Furadeira e tico-tico bastam |
-| Ventilação | 2 ventoinhas de PC **12 cm**: uma no teto soprando para dentro, outra por fora da parede de trás puxando o ar | 12 V: precisa de step-down 24 → 12 V (ou ventoinha de 24 V) |
+| Ventilação | 2 ventoinhas de PC **12 cm**: uma no teto soprando para dentro, outra por fora da parede de trás puxando o ar | 12 V pelo **LM2596** (já comprado) ligado nos bornes + e − da ODESC, na lateral esquerda por dentro |
 | Fixação na mesa | **2 grampos em "C" de madeira** (2 camadas de 20 mm coladas), um de cada lado do motor, com manípulo estrela M8 + porca-garra + sapata com borracha | Sem furar a mesa; substitui barras M8, sarrafos e tocos (07/12) |
 | Engate do volante | Disco do kit do encoder nos 6 furos de fábrica (Ø70) da tampa + **cubo curto do Vectra** (formato do Lowv curto, Ø82 × 45, já furado **6 × 64**) preso por 6 M5 no Ø67; Lotse direto na frente do cubo, como no carro | Furar o miolo estriado do cubo em Ø48 (suporte do ímã Ø44) e 6 furos Ø5,5 no Ø67 do fundo. Medir o fundo antes de furar |
 | Botões do Lotse | Raspberry Pi Pico + cabo USB espiral | A mesma Pico vai para o AMR |
 
 Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverboard, VESC e B-G431B-ESC1 + SimpleFOC.
 
-## Montagem (como está no 3D, 07/12/2026)
+## Montagem (como está no 3D, 08/12/2026)
 
 1. Base de madeira 236 × 140, retângulo que termina na borda da mesa. A base é o fundo da caixa e leva os 2 grampos nas pontas.
 2. **Calço de 13 mm** sob os 2 SK16: o eixo fica a 60 mm do tampo, no centro da caixa, e o motor fica pendurado à frente da borda.
@@ -33,18 +33,42 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
    teto = ventoinha de 12 cm rente à frente (lado do motor) + 1 filete de 2 × 2 cm atrás, entre as 2 ventoinhas (sem tampa
    inteira; a ventoinha apoia no topo das laterais e sopra para dentro). Ventoinhas de 12 cm × 20 mm. A frente fica aberta e o próprio motor (Ø136) a cobre. Ventoinha de 12 cm por fora da parede de trás, puxando.
 4. O **eixo fica parado** nos mancais; a **carcaça gira** e leva o cubo adaptador e o volante.
-5. Encoder atrás: haste Ø 5 dentro do eixo furado Ø 6, girando com a tampa e levando o ímã; o MT6701 fica parado.
-6. ODESC deitada no fundo da caixa, atrás do calço. Resistor de frenagem **dentro da caixa** (08/12), de lado numa chapa de
-   alumínio 50 × 36 × 3 na lateral direita, com espaçadores de 8 mm, acima da ODESC. Fonte fora, na mesa à direita; + e − entram
-   pela lateral direita. Chave gangorra mini (KCD1) na lateral direita, por fora, alinhada com o passa-cabo
-   (furo 19 × 13 + rebaixo por dentro deixando 3 mm de pele). Ela corta a **fase da tomada** antes da fonte: o cabo de força
-   chega na fonte, neutro e terra vão direto nos bornes, a fase vai até a chave pelo passa-cabo e volta no borne L. Desliga tudo
-   (motor, ODESC e ventoinhas). Aguenta ~6 A em 250 V AC (a fonte puxa ~2,5 A em 220 V); não serve para os 24 V / 20 A. Sem botão de emergência (removido do projeto em 08/12).
+5. Encoder na **ponta da frente** do eixo (kit da A Chave Virou): o MT6701 fica parado numa bucha encaixada no furo Ø6 do eixo,
+   e o ímã gira junto, num suporte Ø44 parafusado no disco do kit. Os 4 fios do MT6701 (5 V, GND, A, B) voltam por dentro do eixo
+   e saem pela **ponta de trás** do eixo, de onde o cabo desce ao JST da ODESC. As 3 fases (e os 5 fios Hall, que ficam isolados) saem no vão entre os mancais.
+6. **ODESC** (63 × 58 × 30 pela ficha) deitada no fundo da caixa, centrada, 2 mm atrás do calço, com a **borda dos 5 bornes
+   (A, C, B, +, −) para trás**. Sobram só ~4 mm até a parede de trás: os fios entram por trás nos bornes fazendo a curva dentro do
+   furo Ø76 da parede (20 mm de madeira); os 5 bornes caem dentro da corda do furo com ~6 mm de sobra (conferência 13). AUX
+   (resistor) na borda esquerda, no canto de trás; JST do encoder na borda da frente, canto esquerdo; USB na borda direita, perto da
+   frente, saindo por um **furo Ø14** na lateral direita. Resistor de frenagem **dentro da caixa** (08/12), de lado numa chapa de
+   alumínio 50 × 36 × 3 na lateral direita, com espaçadores de 8 mm, logo acima da ODESC (Y 50 a 100: encosta no plano da
+   ventoinha do teto, sem folga). **LM2596** na lateral esquerda por dentro, acima das fases, alimentando as 2 ventoinhas.
+   Fonte (200 × 110 × 50, comprimento para trás) fora, na mesa à direita, com os 9 bornes na face curta da frente; + e − passam por um **par XT60** na mesa, por cima do grampo direito e pelo passa-cabo da lateral
+   direita (Y 60, Z −108). Liga/desliga numa **régua (filtro de linha) com chave** atrás da fonte: a chave gangorra saiu do projeto
+   (08/12) porque a tomada de 220 V daqui é fase + fase (chave de 1 polo não desenergiza), o terminal dela ficava a ~3 mm da chapa
+   do resistor, e assim nenhum fio de rede entra na caixa de madeira. Sem botão de emergência (removido do projeto em 08/12).
 7. Fixação: 2 grampos em "C" (|X| de 78 a 118, 10 mm do motor), perfil 175 × 150: braço sobre a base (topo a 60 mm do tampo),
    espinha de 40 mm à frente da borda, mandíbula entrando 90 mm sob o tampo com 25 mm de vão. Porca-garra M8 na mandíbula, manípulo
    estrela com fuso M8 (≥ 70 mm) 60 mm atrás da borda, sapata Ø32 de madeira + borracha. Cada grampo: 2 camadas cortadas no
    tico-tico, coladas, presas na base por 2 parafusos de madeira por baixo. Madeira a ~6 MPa com 600 N de aperto (conferência 7).
    O vão serve para tampo de até 41 mm. Parafusos dos mancais M5 × 45.
+
+## Fiação
+
+Fonte: [diagrama oficial do FFBeast para a ODESC V4.2](https://ffbeast.github.io/assets/images/wiring/ODESC42.jpg).
+**Ligar pelo nome impresso na placa, nunca pela cor do fio.**
+
+| Fio | Cor no 3D | De | Para | Bitola |
+| --- | --- | --- | --- | --- |
+| Fases A, C, B | azul, verde, amarelo | Motor (saem do eixo entre os mancais) | Bornes A, C, B da ODESC, por trás | Fios do próprio motor |
+| Hall (5 fios finos) | toco com capa preta | Motor | **Nada**: isolar um a um com termorretrátil | — |
+| Encoder (GND, A, B, 5V) | preto (GND), verde (A), laranja (B), vermelho (5 V) | MT6701 (por dentro do eixo) | JST do encoder da ODESC (GND, A, B, Z, 5V; Z solto) | Cabo 4 vias fino, blindado se couber |
+| +24 V / 0 V | vermelho / preto | Bornes 7 (+V) e 6 (−V) da fonte | Par XT60 → passa-cabo → bornes + e − da ODESC | 14 AWG |
+| Resistor de frenagem | 2 brancos | Terminais do resistor | AUX da ODESC (sem polaridade) | 14 AWG |
+| Entrada do LM2596 | vermelho / preto finos | Bornes + e − da ODESC (junto com o 24 V) | IN+ / IN− do LM2596 | 22–24 AWG |
+| Ventoinhas 12 V | 2 pares vermelho / preto | OUT+ / OUT− do LM2596 | Ventoinha do teto e ventoinha de trás | 22–24 AWG |
+| Rede | cinza (marrom, azul, verde) | Régua com chave | Bornes 1 (L), 2 (N) e 3 (terra) da fonte | PP 3 × 1,0 mm² |
+| USB | preto | ODESC (furo Ø14 da lateral direita) | PC | Cabo de dados de marca boa, ≥ 2 m |
 
 ## Visualizador
 
@@ -55,19 +79,26 @@ folga, esforço e encaixe aparecem na tela e em `window.CONFERENCIAS`.
 
 - **Altura do volante:** o aro fica ~85 mm abaixo da face de baixo do tampo (supondo tampo de 25 mm). Medir tampo e coxa.
 - **Furos de fábrica da tampa (Ø70):** roscados ou passantes? Se passantes, as porcas do cubo ficam do lado de dentro, perto do estator.
-- **ODESC:** medir (no 3D, 75 × 50 × 25); com mais de 80 de comprimento não cabe deitada na caixa.
+- **ODESC:** a ficha diz 63 × 58 × 30 (com dissipador e bornes); medir, e conferir o passo dos 5 bornes (no 3D, 9 mm) e o
+  conector USB (o diagrama desenha USB-C). Com 30 de altura, o resistor fica sem folga embaixo da ventoinha do teto.
 - **1º mancal:** só 1 mm de sobra no eixo.
-- **Resistor de frenagem:** 2 Ω (vem com a placa) × 12 Ω; a documentação do FFBeast não diz.
+- **Resistor de frenagem:** 2 Ω (vem com a placa) × 12 Ω. O diagrama do FFBeast para a ODESC desenha o de 50 W 2 Ω que vem
+  com a placa, mas é desenho, não recomendação escrita.
 - Perguntar à A Chave Virou: preço, rosca e número de furos em 70 mm, espessura da tampa, eixo livre, faces planas,
   se fazem os furos de 64 mm, saída dos fios.
 
 ## Cuidados (não negociáveis)
 
 - **Sem botão de emergência** (decisão de 08/12): encoder com mau contato faz a base disparar com torque total, então deixe a
-  tomada da fonte ao alcance da mão nos primeiros testes.
+  chave da régua ao alcance da mão nos primeiros testes.
+- Acertar o **seletor 110/220** da fonte (chavinha vermelha na lateral direita) antes de ligar. Regular o trimpot da fonte
+  (ao lado do LED verde) para **no máximo 24,0 V** (a ODESC de 24 V
+  trabalha de 8 a 24 V) e o do LM2596 para **12 V antes** de ligar as ventoinhas.
+- Isolar os **5 fios Hall** do motor um a um (não são ligados). Ligar tudo pelo nome impresso na placa, nunca pela cor do fio;
+  a fonte do Davi tem 9 bornes: L, N, terra, 3 × −V, 3 × +V.
 - **Primeiro teste sem o volante**, torque baixo, longe do monitor.
 - Resistor de frenagem parafusado em metal (chapa de alumínio dentro da caixa, sem encostar na madeira). Se o freio travar
   ligado, 24 V em 2 Ω dá ~288 W e ele passa de 150 °C: conferir a temperatura nas primeiras sessões.
-- Nada além da controladora ligado na fonte do motor.
+- Nada além da controladora ligado na fonte do motor (exceção: o LM2596 das ventoinhas, que aguenta até 40 V na entrada).
 - Trava-rosca ou porca autotravante em tudo que gira.
 - O Lotse tem 340 mm e é pesado: começar com o torque limitado.
