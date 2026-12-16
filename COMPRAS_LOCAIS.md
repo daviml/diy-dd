@@ -1,48 +1,47 @@
 # Miudeza para comprar em Uberlândia (base DD + Lotse)
 
-> Montada em 08/12/2026 a partir do 3D (`viewer/index.html`), do README e do pedido da A Chave Virou.
+> Atualizada em 16/12/2026 a partir do 3D monobloco (`viewer/index.html`) e do `plano-corte-madeira.png`.
 > As peças principais já estão compradas (motor, encoder, SK16, ODESC, fonte, Pico, resistor, LM2596, XT60, botões).
 > Preços são estimativa de loja física, sem pesquisa.
 
 ## Antes de ir: medir
 
-- [ ] **Furação do Lotse** (círculo 64 ou 67 mm? diâmetro dos furos, furo central) → define o adaptador e os parafusos do volante.
-- [ ] **Furos de 70 mm da tampa do motor:** roscados ou passantes, rosca (M5?), espessura da tampa, espaço atrás dela.
-- [ ] **Tampo da mesa:** espessura e se tem saia/travessa sob a borda (o grampo aceita até 41 mm).
-- [ ] **Furo do eixo (Ø6):** ver quanto sobra depois das 3 fases, para saber a grossura do cabo do encoder.
-- [ ] Ver se você já tem: ferro de solda, multímetro, cola de madeira, broca escalonada.
+- [ ] **Furação e oco do cubo curto do Vectra / Lotse:** confirmar Ø interno do oco do cubo e círculo dos 6 furos (64 ou 67 mm) antes de furar qualquer peça.
+- [ ] **Furos de 70 mm da tampa do motor:** roscados ou passantes, rosca (M5?), espessura da tampa, espaço atrás dela (se passantes, passar 6 parafusos M5 de dentro para fora como prisioneiros antes de fechar o motor).
+- [ ] **Tampo da mesa:** boca dos grampos ajustada para **65 mm** (aceita tampos de até **5 cm / 50 mm** com sapata de 9 mm); conferir apenas se há saia/travessa sob a borda.
+- [ ] **Saída dos fios do motor e furo Ø6 do eixo:** conferir se as 3 fases saem pela ponta traseira ou por rasgo lateral (vão entre os SK16 = 17 mm) e usar 4 fios finos trançados (26–30 AWG sem capa grossa) para o encoder dentro do eixo.
+- [ ] Ver se você já tem: ferro de solda, multímetro, cola de madeira, broca escalonada, soquete canhão 8 mm (1/4" parede fina).
 
 ## Ferragens (casa de parafusos)
 
 | Qtd | Item | Para quê |
 | :-: | --- | --- |
-| 4 | Parafuso M5 × 45 + porca autotravante + 8 arruelas | 2 mancais SK16 na base (passando pelo calço) |
-| 6 | Parafuso M5 (comprimento depois de medir a tampa) + porca autotravante + arruelas | Adaptador 70 → Lotse na tampa do motor |
-| 6 | Parafuso M5 cabeça baixa (comprimento depois de medir o Lotse) + porca autotravante | Lotse no adaptador |
-| 2 | Manípulo estrela com fuso M8, ≥ 70 mm | Aperto dos 2 grampos em "C" |
-| 2 | Porca-garra M8 | Rosca do manípulo na mandíbula do grampo |
-| 4 | Parafuso de madeira 4,0 × 40 | Grampos na base, por baixo |
-| ~16 | Parafuso de madeira 3,5 × 40 | Montar a caixa (laterais, tampa, parede de trás) |
-| 4 | Parafuso de madeira 3,5 × 30 (ou os da própria ventoinha) | Ventoinha 12 cm na parede de trás |
-| 4 + 4 | Parafuso M3 × 10 + espaçador M3 de 10 mm (latão ou nylon) | ODESC no fundo da caixa |
-| 2 + 2 | Parafuso M3 + espaçador M3 | LM2596 |
-| 2 | Parafuso M4 × 10 + porca + arruela | Resistor de frenagem na cantoneira |
-| 1 | Cantoneira de alumínio ou aço, ~10 cm | Dissipar o resistor (fica fora da caixa) |
+| 4 | Parafuso M5 × 45 + porca autotravante (Nyloc) + 8 arruelas | 2 mancais SK16 na base (rebaixo Ø14 × **12 mm** por baixo) |
+| 6 | Parafuso M5 cabeça baixa + porca autotravante (comprimento após medir motor/cubo) | Prisioneiros no Ø70 da tampa do motor / fixação do disco e cubo |
+| 6 | Parafuso Allen M5 × 16–20 cabeça abaulada | Lotse na frente do cubo (conferir se o cubo já tem rosca M5) |
+| 2 | Manípulo estrela com fuso **M8 × 100 mm** | Aperto dos 2 grampos em "C" (cobre tampos de 15 mm até 50 mm) |
+| 2 | Porca-garra M8 (**furo Ø10 mm**) | Rosca do manípulo na mandíbula do grampo |
+| 6 | Parafuso de madeira **4,0 × 50** | Prender os 2 Grampos Internos (20 mm) nas laterais da Base (desviar de Z +31 e −2) |
+| 12 | Parafuso de madeira **3,5 × 35** | Colar/travar os 2 Grampos Externos nos Internos (incluir 2 na mandíbula ao lado do fuso M8) |
+| 8 | Parafuso de madeira **3,5 × 30** (ou 3,5 × 35) | Fixar as **2 ventoinhas 12 cm** (traseira + teto; fazer pré-furo Ø2 mm) |
+| 2 | Parafuso de madeira **3,5 × 45** | Travar o filete do teto (120 × 20 × 20) pelas laterais externas |
+| 4 | Parafuso soberbo fino **2,9 × 13** (ou 2,5 × 12) + arruelas de nylon | ODESC no fundo da caixa (**sem espaçador de 10 mm**, para alinhar o USB) |
+| 2 + 2 | Parafuso madeira/plástico **2,5 × 16** + espaçador M3 de **5 mm** | LM2596 no nicho direito |
+| 4 + 4 | Parafuso **M3 × 8** + porca M3 (**M4 não passa!**) | Resistor 50 W (deitado) na chapa de alumínio |
+| 4 + 4 | Parafuso de madeira **3,0 × 20** + espaçador M3 de **8 mm** | Chapa de alumínio (58 × 36 × 3 mm) no nicho esquerdo |
+| 1 | Chapa/retalho de alumínio **58 × 36 × 3 mm** | Dissipador do resistor deitado no nicho esquerdo |
+| 1 | Grade metálica (grelha / finger guard) **120 mm** | Face interna da ventoinha traseira (protege os cabos da ODESC das pás) |
 | 1 | Trava-rosca média (azul, tipo Loctite 243) | Tudo que gira |
-
-O **adaptador 70 → Lotse** (Ø90 × 12 no 3D) não é miudeza: depois de medir o Lotse, levar a um torneiro com as duas
-furações (ou imprimir/usar o cubo do Lotse do Vectra só como gabarito).
 
 ## Madeira (madeireira)
 
-- Tábua de **20 mm**, ~**30 cm × 1 m** (cambará ou o que estiver barato). O 3D usa ~0,11 m², mas os grampos são
-  recortados no tico-tico e sobra bastante. Peças: base 236 × 135, 2 laterais, tampa e parede de trás da caixa,
-  4 camadas dos grampos (perfil 175 × 150), 2 sapatas Ø32 e o calço de 13 mm dos mancais.
+- Tábua de **20 mm**, **30 cm × 0,90 m** (cambará, pinus tratado ou similar — com a boca de 65 mm para tampos até 5 cm, o grampo externo tem 225 × 160 mm e **não cabe mais em tábua de 20 cm**; em 30 cm permite cruzar o veio entre as 2 camadas, ver `plano-corte-madeira.png`).
+- Retalho de compensado **12 mm** (ou sobra rebaixada) para o calço `60 × 56 × 13 mm` e as 2 sapatas `Ø32 × 6 mm`.
 - Cola de madeira (PVA) para as 2 camadas de cada grampo.
 - Borracha ou EVA de 3 mm, um retalho, para as sapatas.
-- Lixa 80 e 120.
-- Tinta preta fosca (spray ou esmalte à base d'água, ~1 lata/¼ de galão) para toda a madeira; pintar antes de montar a eletrônica.
-- Broca chata (pá) de 14 mm ou serra-copo Ø14: furo do USB da ODESC (e do passa-cabo do 24 V) na lateral direita da caixa.
+- Lixa 80 e 120 (lixar ~0,5 mm no vão interno antes de pintar para as ventoinhas de 120 mm entrarem livres).
+- Tinta preta fosca (spray ou esmalte à base d'água) para toda a madeira; pintar antes de montar a eletrônica.
+- Brocas: **Ø8 mm** (acesso chave Allen do Mancal 1), **Ø10 mm** (porca-garra M8), **chata Ø14 mm** (passa-cabo 24 V em `Z = -74` e rebaixos M5) e **chata Ø16 mm** (furo USB da ODESC).
 
 ## Elétrica (loja de eletrônica)
 
