@@ -46,9 +46,9 @@
 
 | Qtd | Item | Para quê |
 | :-: | --- | --- |
-| 1 m + 1 m | Fio de silicone 14 AWG vermelho e preto | Fonte → ODESC (XT60) e resistor |
-| 1 m | Fio 22–24 AWG, 2 cores (ou sobra de cabo de rede) | Bornes + e − da ODESC → LM2596 → 2 ventoinhas |
-| 1,5–2 m | Cabo PP 3 × 1,0 mm² + plugue macho 10 A | Régua com chave → fonte (fase no L, neutro no N, terra no terra) |
+| — | **Já tem (19/12):** ~4 m de fio de silicone de ~5 mm externo (≈ 12 AWG, mais grosso que o 14 AWG pedido). Usa ~2,5 m | Fonte → XT60 → ODESC e resistor → AUX. Se for de uma cor só, marcar o + com fita vermelha nas duas pontas |
+| — | **Já tem (19/12):** ~2 m de fio de ~2 mm externo. Usa ~1,5 m | Bornes + e − da ODESC → LM2596 → 2 ventoinhas |
+| 1,5–2 m | Cabo PP 3 × 1,0 mm² + plugue macho 10 A (ou um cabo de força de PC velho, cortado na ponta da fonte) | Régua com chave → fonte (fase no L, neutro no N, terra no terra) |
 | 1 | Régua (filtro de linha) com chave, **só se não tiver** | Liga/desliga tudo fora da caixa (a chave gangorra saiu do projeto em 08/12) |
 | 1 | Cabo USB **de dados**, de marca boa, ≥ 2 m, **só se o que veio com a ODESC for curto** | ODESC → PC, sai pelo furo Ø16 da lateral direita |
 | 1 | Kit de termorretrátil variado | Todas as emendas |
@@ -64,7 +64,7 @@
 | :-: | --- | --- |
 | 1 | Cabo USB longo ou espiral (micro-USB na ponta da Pico) | Pico → PC (no ML tem espiral de 1,5 m por R$ 35,92) |
 | 1 | Broca escalonada 4–20 mm | Furo de 16 mm dos 2 botões push no raio |
-| ~2 m | Fio fino (o cabo de rede da lista acima serve) | Botões → Pico |
+| ~2 m | Fio fino (sobra de cabo de rede serve; o fio de 2 mm não sobra para isso) | Botões → Pico |
 | 1 | Fita dupla face espessa (tipo VHB) ou 4 parafusos M2 | Fixar a Pico no Lotse |
 
 ## Estimativa
