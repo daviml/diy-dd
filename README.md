@@ -3,7 +3,7 @@
 Base Direct Drive caseira, **a mais barata possível, só para jogar**. Começa com o volante **Lotse R-GT** (provisório);
 o volante AMR do repo [diy-wheel](https://github.com/daviml/diy-wheel) entra depois, na mesma base.
 
-Status (05/12/2026): peças e 3D de viabilidade definidos, **nada comprado**. Falta confirmar o motor com a loja.
+Status (19/12/2026): **todas as peças chegaram** e foram medidas; o 3D (monobloco de 160 mm, 10–16/12) está com as medidas reais. Falta a miudeza local ([COMPRAS_LOCAIS.md](COMPRAS_LOCAIS.md)), a madeira e medir o cubo do Vectra, o Lotse e o tampo. As seções abaixo ainda descrevem a caixa de 08/12 em alguns pontos: o 3D é a referência.
 
 - Custo: [ORCAMENTO.md](ORCAMENTO.md) (≈ R$ 960 com o motor, sem ferragens e madeira)
 - Cotações: [COTACAO_BRASIL.md](COTACAO_BRASIL.md) e [COTACAO_ALIEXPRESS.md](COTACAO_ALIEXPRESS.md)
@@ -17,10 +17,10 @@ Status (05/12/2026): peças e 3D de viabilidade definidos, **nada comprado**. Fa
 | Controladora | **ODESC V4.2** (clone ODrive 3.6) com firmware **FFBeast** | Caminho barato com documentação; grava por USB (DFU), sem ST-Link |
 | Encoder | **MT6701** em modo A/B | Recomendado pelo FFBeast |
 | Fonte | 24 V 20 A, chapa lisa, **200 × 110 × 50** (anúncio; conferir ao chegar), **fora da caixa**, na mesa à direita, 9 bornes virados para o piloto | FFBeast: 240–250 W já dá força média |
-| Estrutura | Madeira de **20 mm** + 2 mancais **SK16** sobre calço de 13 mm, dentro de uma **caixa 12 × 12** | Furadeira e tico-tico bastam; **toda a madeira pintada de preto** (08/12) |
+| Estrutura | Madeira de **20 mm** + 2 mancais **SK16** sobre calço de 15 mm, dentro de uma **caixa 12 × 12** | Furadeira e tico-tico bastam; **toda a madeira pintada de preto** (08/12) |
 | Ventilação | 2 ventoinhas de PC **12 cm**: uma no teto soprando para dentro, outra por fora da parede de trás puxando o ar | 12 V pelo **LM2596** (já comprado) ligado nos bornes + e − da ODESC, na lateral esquerda por dentro |
 | Fixação na mesa | **2 grampos em "C" de madeira** (2 camadas de 20 mm coladas), um de cada lado do motor, com manípulo estrela M8 + porca-garra + sapata com borracha | Sem furar a mesa; substitui barras M8, sarrafos e tocos (07/12) |
-| Engate do volante | Disco do kit do encoder nos 6 furos de fábrica (Ø70) da tampa + **cubo curto do Vectra** (formato do Lowv curto, Ø82 × 45, já furado **6 × 64**) preso por 6 M5 no Ø67; Lotse direto na frente do cubo, como no carro | Furar o miolo estriado do cubo em Ø48 (suporte do ímã Ø44) e 6 furos Ø5,5 no Ø67 do fundo. Medir o fundo antes de furar |
+| Engate do volante | Disco do kit do encoder nos 6 furos de fábrica (Ø70) da tampa + **cubo curto do Vectra** (formato do Lowv curto, Ø82 × 45, já furado **6 × 64**) preso com porcas nos **6 parafusos M5 que já saem 10 mm do disco** (Ø70, vieram montados no motor); Lotse direto na frente do cubo, como no carro | Furar o miolo estriado do cubo em Ø48 (suporte do ímã Ø44) e 6 furos Ø5,5 no Ø70 do fundo. Fundo até 5 mm: porca autotravante; ~6 mm: porca comum + trava-rosca; mais que isso: rebaixo Ø10 |
 | Botões do Lotse | Raspberry Pi Pico + cabo USB espiral | A mesma Pico vai para o AMR |
 
 Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverboard, VESC e B-G431B-ESC1 + SimpleFOC.
@@ -28,7 +28,7 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
 ## Montagem (como está no 3D, 08/12/2026)
 
 1. Base de madeira 236 × 140, retângulo que termina na borda da mesa. A base é o fundo da caixa e leva os 2 grampos nas pontas.
-2. **Calço de 13 mm** sob os 2 SK16: o eixo fica a 60 mm do tampo, no centro da caixa, e o motor fica pendurado à frente da borda.
+2. **Calço de 15 mm** sob os 2 SK16 (mancal medido: centro do furo a 25 mm, pé de 45 × 6, furos a 36 mm): o eixo fica a 60 mm do tampo, no centro da caixa, e o motor fica pendurado à frente da borda.
 3. **Caixa 120 × 120 × 140** (80 × 80 × 120 por dentro; laterais de 14 cm, 08/12): 2 laterais, parede de trás com furo Ø76 e
    teto = ventoinha de 12 cm rente à frente (lado do motor) + 1 filete de 2 × 2 cm atrás, entre as 2 ventoinhas (sem tampa
    inteira; a ventoinha apoia no topo das laterais e sopra para dentro). Ventoinhas de 12 cm × 20 mm. A frente fica aberta e o próprio motor (Ø136) a cobre. Ventoinha de 12 cm por fora da parede de trás, puxando.
@@ -51,7 +51,7 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
    espinha de 40 mm à frente da borda, mandíbula entrando 90 mm sob o tampo com 25 mm de vão. Porca-garra M8 na mandíbula, manípulo
    estrela com fuso M8 (≥ 70 mm) 60 mm atrás da borda, sapata Ø32 de madeira + borracha. Cada grampo: 2 camadas cortadas no
    tico-tico, coladas, presas na base por 2 parafusos de madeira por baixo. Madeira a ~6 MPa com 600 N de aperto (conferência 7).
-   O vão serve para tampo de até 41 mm. Parafusos dos mancais M5 × 45.
+   O vão serve para tampo de até 41 mm. Parafusos dos mancais M5 × 40.
 
 ## Fiação
 
@@ -80,10 +80,10 @@ folga, esforço e encaixe aparecem na tela e em `window.CONFERENCIAS`.
 ## Pontos em aberto
 
 - **Altura do volante:** o aro fica ~85 mm abaixo da face de baixo do tampo (supondo tampo de 25 mm). Medir tampo e coxa.
-- **Furos de fábrica da tampa (Ø70):** roscados ou passantes? Se passantes, as porcas do cubo ficam do lado de dentro, perto do estator.
+- **Fundo do cubo do Vectra:** medir a espessura (os parafusos do motor só saem 10 mm) e o oco.
 - **ODESC:** a ficha diz 63 × 58 × 30 (com dissipador e bornes); medir, e conferir o passo dos 5 bornes (no 3D, 9 mm) e o
   conector USB (o diagrama desenha USB-C). Com 30 de altura, o resistor fica sem folga embaixo da ventoinha do teto.
-- **1º mancal:** só 1 mm de sobra no eixo.
+- **1º mancal:** só 1 mm de sobra de madeira sob o pé; eixo medido 50 mm (precisa de 48).
 - **Resistor de frenagem:** 2 Ω (vem com a placa) × 12 Ω. O diagrama do FFBeast para a ODESC desenha o de 50 W 2 Ω que vem
   com a placa, mas é desenho, não recomendação escrita.
 - Perguntar à A Chave Virou: preço, rosca e número de furos em 70 mm, espessura da tampa, eixo livre, faces planas,

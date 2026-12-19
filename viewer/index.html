@@ -209,7 +209,7 @@
         folgaRecorte: 10,   // decidido aqui: folga por lado entre o motor e o recorte em "U" da frente da base (se houver recorte)
       },
       calco: {
-        espessura: 13,      // decidido (07/12): leva o eixo ao centro da caixa (compensado de 12 ou 15 também serve)
+        espessura: 15,      // 19/12: mancal real tem o centro a 25 (não 27) → calço de 15 (compensado de 15) mantém o eixo a 60 do tampo
         largura: 60,        // decidido aqui: uma peça só sob os 2 mancais
         sobra: 6,           // decidido aqui: madeira além das sapatas em Z (frente e trás)
       },
@@ -230,24 +230,25 @@
       // do resistor, e assim não entra tensão de rede na caixa de madeira
       regua: { x: 270, z: 50, y: 38, afastamento: 30 }, // ficha típica de régua de 4 tomadas com chave (A MEDIR a sua); afastamento = atrás da fonte
       xt60: { c: 33, l: 16, a: 8 },                     // ficha (par XT60 macho + fêmea encaixados); em linha no + e − do 24 V, na mesa entre o grampo direito e a fonte
-      lm2596: { c: 43, l: 21, a: 14, espacador: 5, yBaixo: 62, zTras: -60 }, // ficha do módulo (já comprado); pedido (10/12): trocado com o resistor para o nicho em "U" da lateral direita (Z −64..0)
+      lm2596: { c: 43, l: 21, a: 10, espacador: 5, yBaixo: 62, zTras: -60 }, // ficha do módulo (já comprado); pedido (10/12): trocado com o resistor para o nicho em "U" da lateral direita (Z −64..0)
       chapaRes: { esp: 3, alt: 36, larg: 58, espacador: 8, yBaixo: 54 }, // corrigido (16/12): resistor DEITADO na horizontal no nicho esquerdo (Z −61..−3, Y 54..90 → 10–14 mm livre abaixo da ventoinha do teto, comporta corpo 50 mm + terminais 62 mm)
       cubo: {               // disco do KIT Suporte Fixação Encoder MT6701 Direto no Eixo (A Chave Virou PRD0092, R$ 47,76 Pix) (07/12)
         diametro: 83,       // ficha (disco Ø83 × 11)
         espessura: 11,      // ficha
         furoCentro: 34,     // A MEDIR: furo do meio do disco, onde fica a bucha com o sensor (estimado: passar 22 × 20)
-        furacaoVol: 67,     // informado (07/12): 6 furos do Lotse — CONFERIR (a ficha antiga dizia 64)
-        defasagem: 30,      // decidido (graus entre os furos de 70 e os de 67 no cubo)
+        furacaoVol: 70,     // medido (19/12): o motor veio com 6 parafusos M5 saindo 10 mm do disco, nos furos de fábrica; o cubo do Vectra prende neles com porcas
+        defasagem: 0,       // 19/12: o cubo usa os mesmos 6 parafusos do disco (não há 2º círculo de furos)
+        sobraParafuso: 10,  // medido (19/12): quanto os 6 parafusos saem para fora do disco
       },
       sk16: {
-        largura: 48,        // ficha
-        altura: 50,         // ficha
+        largura: 45,        // medido (19/12, régua): pé de 45 × 6
+        altura: 43,         // medido (19/12)
         espessura: 16,      // ficha
-        alturaCentro: 27,   // ficha (centro do furo até a base do mancal)
+        alturaCentro: 25,   // medido (19/12, "mais ou menos"; ficha do SK16 diz 27)
         furoDiam: 5.5,      // ficha
-        furoEntre: 38,      // ficha (entre centros)
-        sapata: 14,         // A MEDIR (altura da sapata onde ficam os furos)
-        larguraCorpo: 26,   // A MEDIR (corpo acima da sapata)
+        furoEntre: 36,      // medido (19/12; ficha diz 38) — marcar os furos pela própria peça
+        sapata: 6,          // medido (19/12)
+        larguraCorpo: 23,   // medido (19/12)
         folgaMotor: 6,      // decidido (1º mancal a 6 mm da traseira do motor; aumenta sozinho se a sapata ficar no ar)
       },
       m5: {
@@ -260,7 +261,7 @@
       },
       motor: {
         diametro: 136,      // ficha
-        altura: 57,         // ficha dá 55-58 -> A MEDIR (adotado 57)
+        altura: 55,         // medido (19/12): 75 até o suporte do ímã − disco 11 − suporte 9
         folgaMesa: 45,      // teste (10/12): traseira do motor 5 mm à frente da espinha/caixa em Z +40 (era 5)
         furoCentral: 16,    // decidido
         circulo70: 70,      // ficha (6 furos de fábrica na tampa)
@@ -270,7 +271,7 @@
       },
       eixo: {
         diametro: 16,       // ficha
-        comprimento: 55,    // ficha (altura total 110-113 com eixo) -> A MEDIR
+        comprimento: 50,    // medido (19/12)
         furo: 6,            // decidido (furo passante para a haste do encoder)
       },
       lowv: {              // cubo curto do Vectra do Davi (08/12; formato do Lowv curto, já furado 6 × 64 para o Lotse), entre o disco do kit e o Lotse
@@ -310,14 +311,14 @@
         chapaEsp: 4,        // A MEDIR
         botaoDiam: 16,      // ficha (botões vermelhos)
       },
-      pico: { c: 51, l: 21, a: 4 },               // ficha (Raspberry Pi Pico)
+      pico: { c: 52, l: 20, a: 4 },               // medido (19/12)
       // informado pelo anúncio (08/12): 200 × 110 × 50, conferir ao chegar. Mesma posição na mesa (canto X 158, frente em Z −40);
       // a face dos bornes continua virada para o piloto (+Z) e é a curta (110), então o comprimento de 200 vai em Z
       fonte: { x: 110, z: 200, y: 50, afastamento: 40, zFrente: -40, recuo: 14 },   // recuo = vão dos bornes sob a tampa (A MEDIR)
       // ficha (Flipsky/Sequre, 08/12): 63 × 58 × 30 (30 com dissipador e bornes), PCB preta -> A MEDIR. Deitada no fundo da caixa,
       // centrada em X, 2 mm atrás do calço, borda dos 5 bornes (A, C, B, +, −) para TRÁS: os fios entram pelo rebaixo do furo Ø76
-      odesc: { x: 63, z: 58, y: 30, folgaEnc: 2, passo: 9 },   // passo = entre os bornes grandes (A MEDIR)
-      resistor: { c: 50, l: 28, a: 15 },          // informado (50 W alumínio) -> A MEDIR
+      odesc: { x: 60, z: 58, y: 30, folgaEnc: 2, passo: 9 },   // medido (19/12): 58 × 60 × 30;   // passo = entre os bornes grandes (A MEDIR)
+      resistor: { c: 50, l: 28, a: 15 },          // medido (19/12): corpo 50 × 15, 2 abinhas em diagonal; largura 28 da ficha
       fix: {               // grampo em "C" de madeira, um de cada lado da caixa (opção B, 07/12)
         folgaMotor: 10,     // decidido aqui: grampo ↔ motor em X (o motor gira com Ø136)
         esp: 40,            // decidido aqui: 2 camadas de 20 mm coladas (cortadas no tico-tico com o mesmo molde)
@@ -1994,7 +1995,7 @@
       { id: 'motor', nome: 'Motor de hoverboard (gira)', cor: '#6b7280', criar: criaMotor, explode: [0, 160, 80],
         medidas: g => [`Ø${P.motor.diametro} × ${P.motor.altura}, pendurado à frente da mesa: Z de +${f(g.zTrasMotor, 0)} a +${f(g.zFaceMotor, 0)}, eixo a Y = ${f(g.yEixo, 0)}`, `Desce até Y = ${f(g.yMotorBaixo, 0)} (abaixo da face de cima do tampo)`, `Tampa: só os 6 furos de fábrica no Ø${P.motor.circulo70} (laranja), usados pelo cubo; central Ø${P.motor.furoCentral}`, `Traseira do motor ${f(g.zTrasMotor, 0)} mm à frente da caixa; Ø${P.motor.diametro} cobre a frente aberta de ${f(2 * g.caixa.xe, 0)} mm`] },
       { id: 'cubo', nome: 'Kit encoder: disco no motor (gira)', cor: '#9aa3ad', criar: criaCubo, explode: [0, 160, 140],
-        medidas: g => [`PRD0092, PETG/ABS, disco Ø${P.cubo.diametro} × ${P.cubo.espessura}, furo do meio Ø${P.cubo.furoCentro} (A MEDIR)`, `6 M5 no Ø${P.motor.circulo70} para a tampa do motor, porca autotravante por dentro`, `6 furos M5 no Ø${P.cubo.furacaoVol} (azul) para o Lotse, FURAR no disco e na tampa, defasados ${P.cubo.defasagem}°`] },
+        medidas: g => [`PRD0092, PETG/ABS, disco Ø${P.cubo.diametro} × ${P.cubo.espessura}, furo do meio Ø${P.cubo.furoCentro} (A MEDIR)`, `6 M5 no Ø${P.motor.circulo70} para a tampa do motor, porca autotravante por dentro`, `os 6 parafusos saem ${P.cubo.sobraParafuso} mm do disco: o cubo do Vectra prende neles com porcas M5`] },
       { id: 'caixa', nome: 'Filete 2 × 2 do teto (trava ventoinha)', cor: '#222326', criar: criaCaixa, explode: [0, 260, -40],
         medidas: g => [`Filete único de ${f(2 * g.caixa.xe, 0)} × ${P.caixa.filete} × ${P.caixa.parede} mm (entre as 2 ventoinhas, Y ${f(g.caixa.yi1, 0)}–${f(g.caixa.ye1, 0)}, Z ${f(g.caixa.ze0, 0)}–${f(g.caixa.zi0, 0)})`, 'Recebe os 2 parafusos de cima da ventoinha traseira (os 2 de baixo pegam nas laterais-grampo internas)', 'Sem parede de trás: abre 24 mm livres atrás dos bornes da ODESC e elimina o furo Ø76'] },
       { id: 'ventoinha', nome: 'Ventoinha 12 cm (por fora)', cor: '#2a2d33', criar: criaVentoinha, explode: [0, 0, -160],
@@ -2008,7 +2009,7 @@
       { id: 'encSensor', nome: 'Kit encoder: bucha + MT6701 (parado)', cor: '#1e40af', criar: criaEncSensor, explode: [0, 160, 300],
         medidas: g => [`Bucha ${P.enc.buchaL} × ${P.enc.buchaC} × ${P.enc.buchaAlt}: pino Ø6,15 entra ${P.enc.buchaPino} mm no furo Ø6 do eixo (lixar até entrar justo)`, `MT6701 ${P.enc.placaL} × ${P.enc.placaC} parafusado na bucha, face em Z = +${f(g.zPlacaFrente)}`, 'Os 4 fios (5 V, GND, A, B) voltam por dentro do eixo e saem pela ponta de trás (soldar deitados na placa: o suporte do ímã gira a 1,5 mm)'] },
       { id: 'lowv', nome: 'Cubo curto do Vectra (gira)', cor: '#c3c8ce', criar: criaLowv, explode: [0, 160, 175],
-        medidas: g => [`Ø${P.lowv.diametro} (aba) × ${P.lowv.comprimento}, corpo Ø${P.lowv.corpoDiam} (A MEDIR), alumínio fundido ~${f(P.lowv.peso * 1000, 0)} g; o mesmo do Vectra (formato do Lowv curto)`, `Z de +${f(g.zFaceCubo)} a +${f(g.zFrenteLowv)}: fundo encostado no disco do kit, Lotse na frente`, `Frente: já furado 6 × ${P.lowv.furacaoFrente}, o Lotse parafusa direto (como no carro)`, `Fundo: FURAR o miolo estriado em Ø${P.lowv.miolo} (passa o suporte do ímã Ø${P.enc.suporteDiam}) e 6 furos Ø5,5 no Ø${P.cubo.furacaoVol}, alinhados com os do disco (defasados ${P.cubo.defasagem}° dos Ø70 da tampa); M5 por dentro do cubo, porca dentro da tampa do motor`, 'A MEDIR: Ø do corpo, espessura do fundo e se a cabeça do M5 cabe nos bolsões de dentro'] },
+        medidas: g => [`Ø${P.lowv.diametro} (aba) × ${P.lowv.comprimento}, corpo Ø${P.lowv.corpoDiam} (A MEDIR), alumínio fundido ~${f(P.lowv.peso * 1000, 0)} g; o mesmo do Vectra (formato do Lowv curto)`, `Z de +${f(g.zFaceCubo)} a +${f(g.zFrenteLowv)}: fundo encostado no disco do kit, Lotse na frente`, `Frente: já furado 6 × ${P.lowv.furacaoFrente}, o Lotse parafusa direto (como no carro)`, `Fundo: FURAR o miolo estriado em Ø${P.lowv.miolo} (passa o suporte do ímã Ø${P.enc.suporteDiam}) e 6 furos Ø5,5 no Ø${P.cubo.furacaoVol}, para os 6 parafusos que já saem ${P.cubo.sobraParafuso} mm do disco; porca M5 por dentro do cubo`, 'A MEDIR: Ø do corpo, espessura do fundo e se a cabeça do M5 cabe nos bolsões de dentro'] },
       { id: 'volante', nome: 'Volante Lotse R-GT (gira)', cor: '#1d1f24', criar: criaVolante, explode: [0, 160, 250],
         medidas: g => [`Ø${P.volante.diametro}, aro Ø${P.volante.secaoAro} (A MEDIR), plano do aro em Z = ${f(g.zPlanoAro)} (${P.volante.profundidade} mm à frente da chapa)`, `Parafusado na frente do cubo Lowv (chapa em Z = +${f(g.zMontVol, 0)}): 6 M5 no Ø${P.volante.furacao} (CONFERIR se o Lotse é 70); chapa Ø${P.volante.chapaDiam}; raios ${P.volante.raioEsp} mm às 3h/6h/9h`] },
       { id: 'pico', nome: 'Raspberry Pi Pico (gira)', cor: '#1f7a3a', criar: criaPico, explode: [0, 160, 160],
@@ -2139,19 +2140,14 @@
              `eixo de Z = +${f(g.zTrasMotor)} até Z = ${f(g.zFimEixo)}, por cima da base\n` +
              `sobra ${f(P.eixo.comprimento - nec)} mm; vão real entre mancais = ${f(g.vaoMancais)} mm (centro a centro ${f(g.zMancal1 - g.zMancal2)} mm — vão curto)` });
 
-      // (3) cubo adaptador: parede entre os furos de 70 (motor) e de 67 (Lotse)
+      // (3) cubo do Vectra nos 6 parafusos que já saem do disco (19/12): rosca que sobra para a porca
       const MT = P.motor, CB = P.cubo;
-      const r1 = MT.circulo70 / 2, r2 = CB.furacaoVol / 2, th = THREE.MathUtils.degToRad(CB.defasagem);
-      const dc = Math.sqrt(r1 * r1 + r2 * r2 - 2 * r1 * r2 * Math.cos(th));
-      const parede = dc - MT.furoM5, livreCab = dc - (P.m5.cabecaDiam + 1) / 2 - MT.furoM5 / 2;
-      const bordaCubo = CB.diametro / 2 - (Math.max(r1, r2) + P.m5.cabecaDiam / 2 + 0.5);
-      C.push({ n: 3, tit: `Disco do kit: parede entre furos Ø${MT.circulo70} e Ø${CB.furacaoVol}`, val: `${f(parede, 2)} mm`, ok: parede >= lim.paredeMin && livreCab >= lim.paredeMin && bordaCubo >= lim.paredeMin,
-        det: `6 M5 no Ø${MT.circulo70} prendem o disco do kit do encoder na tampa do motor (furos de fábrica); 6 furos no Ø${CB.furacaoVol} (furar no disco e na tampa) recebem o Lotse, defasados ${CB.defasagem}°\n` +
-             `d = √(${r1}² + ${r2}² − 2·${r1}·${r2}·cos ${CB.defasagem}°) = ${f(dc, 2)} mm entre centros\n` +
-             `parede = ${f(dc, 2)} − ${f(MT.furoM5)} = ${f(parede, 2)} mm (mín. ${lim.paredeMin}); entre o escareado (Ø${f(P.m5.cabecaDiam + 1)}) e o furo roscado: ${f(livreCab, 2)} mm\n` +
-             `borda do cubo Ø${CB.diametro} além da cabeça mais de fora: ${f(bordaCubo, 2)} mm\n` +
-             `a chapa Ø${P.volante.chapaDiam} do volante cobre as cabeças escareadas do Ø${MT.circulo70}\n` +
-             `CONFERIR: o círculo do Lotse (${CB.furacaoVol}; a ficha antiga dizia 64) e se os furos de fábrica da tampa são roscados ou passantes (se passantes, porca do lado de dentro, perto do estator)` });
+      const roscaLivre = CB.sobraParafuso - P.lowv.fundoEsp, bordaCubo = CB.diametro / 2 - (MT.circulo70 / 2 + P.m5.cabecaDiam / 2 + 0.5);
+      C.push({ n: 3, tit: `Cubo do Vectra nos 6 parafusos do motor: rosca para a porca`, val: `${f(roscaLivre)} mm`, ok: roscaLivre >= 4,
+        det: `o motor veio com 6 parafusos M5 passando de dentro pela tampa e pelo disco do kit (Ø${MT.circulo70}), saindo ${CB.sobraParafuso} mm (medido 19/12)\n` +
+             `fundo do cubo ${P.lowv.fundoEsp} mm (A MEDIR) → sobram ${f(roscaLivre)} mm: porca comum M5 pede 4 (com trava-rosca), autotravante pede 5\n` +
+             `se o fundo tiver 7 ou mais: rebaixo Ø10 em cada furo do cubo para a porca descer\n` +
+             `furar no fundo do cubo: 6 × Ø5,5 no Ø${MT.circulo70} e o miolo em Ø${P.lowv.miolo}; borda do disco além dos parafusos: ${f(bordaCubo, 2)} mm` });
 
       // (4) espaço para os dedos
       const dedos = g.zAroTras - g.zFaceMotor;
@@ -2370,7 +2366,7 @@
         A base (${P.base.largura} × ${P.base.profundidade}) termina na borda da mesa; nas pontas dela vão os <b>2 grampos em "C" de madeira</b>, um de cada lado do motor.</p>
         <p style="margin-top:6px"><b>Volante e encoder:</b> o <b>kit do MT6701 direto no eixo</b> da A Chave Virou: o disco Ø${P.cubo.diametro} × ${P.cubo.espessura} vai preso nos 6 furos de fábrica da tampa (Ø${P.motor.circulo70}, laranja),
         o MT6701 fica parado numa bucha encaixada na ponta da frente do eixo e o ímã gira junto, num suporte Ø${P.enc.suporteDiam} parafusado no disco. Os fios do encoder voltam por dentro do eixo, saem pela ponta de trás e descem ao JST da ODESC.
-        Na frente do disco vai o <b>cubo curto do Vectra</b> (Ø${P.lowv.diametro} × ${P.lowv.comprimento}), preso por 6 M5 no Ø${P.cubo.furacaoVol} furados no fundo dele, no disco e na tampa (defasados ${P.cubo.defasagem}°), com o miolo furado em Ø${P.lowv.miolo} para o suporte do ímã. O Lotse (6 × ${P.volante.furacao}) parafusa na frente do cubo, nos furos que ele já tem, como no carro.
+        Na frente do disco vai o <b>cubo curto do Vectra</b> (Ø${P.lowv.diametro} × ${P.lowv.comprimento}), preso com porcas nos 6 parafusos M5 que já saem ${P.cubo.sobraParafuso} mm do disco (Ø${P.cubo.furacaoVol}; furar só o fundo do cubo), com o miolo furado em Ø${P.lowv.miolo} para o suporte do ímã. O Lotse (6 × ${P.volante.furacao}) parafusa na frente do cubo, nos furos que ele já tem, como no carro.
         Chapa do volante em Z = +${f(g.zMontVol, 0)}, plano do aro em Z = +${f(g.zPlanoAro, 0)}. <b>Medir o fundo do cubo antes de furar.</b></p>
         <p style="margin-top:6px"><b>Fiação (diagrama do FFBeast para a ODESC V4.2):</b> a ODESC (${P.odesc.x} × ${P.odesc.z}) fica centrada, com os 5 bornes <b>A, C, B, +, −</b> virados para trás;
         os fios entram por trás, fazendo a curva no rebaixo do furo Ø${P.ventoinha.furo}. Fases rente à lateral esquerda por cima da placa; 24 V da fonte por um <b>XT60</b> na mesa e pelo passa-cabo da lateral direita;
