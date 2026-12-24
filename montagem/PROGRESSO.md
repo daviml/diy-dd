@@ -18,10 +18,51 @@ Fonte, LM2596, ventoinhas e ODESC (em 10 V) já funcionam; encoder e motor ainda
 | ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos | Tensão de fuga, USB, depois os 20 V |
 | XT60 | — | Identificar as metades e soldar |
 
-**Para continuar:** no notebook HP (Linux), na bateria e sem outros cabos; **não usar o desktop**, que fica na tomada sem terra.
-Rodar `ferramentas/preparar-notebook.sh` se ainda não rodou. Com a ODESC em 10 V, medir a tensão de fuga entre o − da ODESC e o metal
-do USB do notebook (ACV 250, depois 50, depois 10; até uns 2 V está bom). Só então ligar o USB e ler o encoder.
+**Para continuar:** passo 34, em "Próximos passos", logo abaixo.
 O multímetro foi conferido nos 5 V e 3,3 V da ODESC, então os 20 V da fonte são confiáveis.
+
+## Próximos passos
+
+A numeração segue a conversa de 24/12 na bancada; os passos 1 a 33 estão feitos. Entre parênteses, o passo do [index.html](index.html).
+Passar ao Davi **um passo de cada vez** e esperar o resultado.
+
+### Passo 34: preparar o notebook
+
+Base fora da tomada, nada ligado no USB. Usar o notebook HP (Linux), não o desktop, que fica na tomada sem terra.
+
+1. Carregar a bateria. Nos testes, o notebook fica **fora do carregador e sem outros cabos** (HDMI, rede, dock).
+2. Na pasta `REPOS/diy-dd`, rodar uma vez: `sudo bash ferramentas/preparar-notebook.sh`
+
+Certo: termina com "Pronto" e a versão do `dfu-util`.
+
+### Passo 35: medir a tensão de fuga
+
+Cabo USB ainda fora. A ODESC está nos 10 V do LM2596, com o encoder encaixado e sem motor.
+
+1. Fonte fora da tomada: ponta preta do multímetro presa no **−** da ODESC. Chave em **ACV 250**.
+2. Ligar a fonte. Encostar a vermelha no metal da entrada USB do notebook, por fora.
+3. Menos de 40: afastar a ponta, passar para **ACV 50** e repetir. Menos de 8: o mesmo em **ACV 10**.
+4. Desligar a régua e puxar o plugue.
+
+Certo: em ACV 10, até uns 2 V. Se ficar alto em qualquer escala, não ligar o USB.
+
+### Passo 36: USB e leitura do encoder (11)
+
+1. Tudo desligado: encaixar o cabo USB-C na ODESC e no notebook. Marcar uma posição do motor com fita.
+2. Ligar a fonte. O Claude roda `python3 ferramentas/dd.py achar`, depois `odrive info` e `odrive encoder`.
+3. O Davi dá uma volta inteira devagar, depois umas rápidas, e para na mesma marca.
+
+Certo: 4096 contagens por volta, e a marca volta ao mesmo número. Nunca soltar o − da placa com o USB ligado.
+
+### Depois
+
+- Passo 37: fiação de potência (12), com a fonte em **20 V**, não nos 23 V do roteiro.
+- Passo 38: primeiro giro do motor (13).
+- Passo 39: gravar o FFBeast (14).
+- Passo 40: montar na caixa (15).
+- Passo 41: volante e jogo (16).
+
+## Como ficou ligado
 
 **Cabo de força:** 3 x 0,75 mm², plugue de 2 pinos. Preto no borne 8, branco no 9; azul não vai ao plugue, fica isolado. Borne 7 vazio.
 
