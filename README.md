@@ -56,21 +56,31 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
 ## Fiação
 
 Fonte: [diagrama oficial do FFBeast para a ODESC V4.2](https://ffbeast.github.io/assets/images/wiring/ODESC42.jpg).
-**Ligar pelo nome impresso na placa, nunca pela cor do fio.**
+**Ligar pelo nome impresso na placa, nunca pela cor do fio.** Passo a passo com testes: [montagem/index.html](montagem/index.html). Onde paramos: [montagem/PROGRESSO.md](montagem/PROGRESSO.md).
+
+> **Corrigido em 23/12/2026 pelas fotos das peças reais.** Bornes da fonte, de frente e com o LED verde à esquerda:
+> **1, 2, 3 = +V · 4, 5, 6 = −V · 7 = terra · 8 = N · 9 = L** (igual ao gravado na chapa e aos números da tampinha). A versão
+> anterior trazia a ordem do anúncio, que é a inversa: seguir aquela ordem poria a rede elétrica na saída de 24 V.
 
 | Fio | Cor no 3D | De | Para | Bitola |
 | --- | --- | --- | --- | --- |
 | Fases A, C, B | azul, verde, amarelo | Motor (saem do eixo entre os mancais) | Bornes A, C, B da ODESC, por trás | Fios do próprio motor |
 | Hall (5 fios finos) | toco com capa preta | Motor | **Nada**: isolar um a um com termorretrátil | — |
-| Encoder (GND, A, B, 5V) | preto (GND), verde (A), laranja (B), vermelho (5 V) | MT6701 (por dentro do eixo) | JST do encoder da ODESC (GND, A, B, Z, 5V; Z solto) | Cabo 4 vias fino, blindado se couber |
-| +24 V / 0 V | vermelho / preto | Bornes 7 (+V) e 6 (−V) da fonte | Par XT60 → passa-cabo → bornes + e − da ODESC | 14 AWG |
+| Encoder (GND, A, B, 5V) | **marrom (GND), verde (A), cinza (B), laranja (5 V)**, amarelo (Z, isolado) — etiqueta do cabo | MT6701 (por dentro do eixo) | Cabinho de 5 vias da ODESC com conector nas 2 pontas: **preto (GND), azul (A), verde (B), amarelo (Z), vermelho (5V)** | Fios do próprio encoder + cabinho SH1.0 |
+| +24 V / 0 V | vermelho / preto | Bornes 3 (+V) e 4 (−V) da fonte | Par XT60 → passa-cabo → bornes + e − da ODESC | 14 AWG |
 | Resistor de frenagem | 2 brancos | Terminais do resistor | AUX da ODESC (sem polaridade) | 14 AWG |
 | Entrada do LM2596 | vermelho / preto finos | Bornes + e − da ODESC (junto com o 24 V) | IN+ / IN− do LM2596 | 22–24 AWG |
 | Ventoinhas 12 V | 2 pares vermelho / preto | OUT+ / OUT− do LM2596 | Ventoinha do teto e ventoinha de trás | 22–24 AWG |
-| Rede | cinza (marrom, azul, verde) | Régua com chave | Bornes 1 (L), 2 (N) e 3 (terra) da fonte | PP 3 × 1,0 mm² |
+| Rede | cinza (marrom, azul, verde) | Régua com chave | Bornes 9 (L), 8 (N) e 7 (terra) da fonte | PP 3 × 1,0 mm² |
 | USB | preto | ODESC (furo Ø14 da lateral direita) | PC | Cabo de dados de marca boa, ≥ 2 m |
 | Botão das 3h do Lotse | amarelo + preto | 2 terminais do botão | Pico: GP0 (pino 1) e GND (pino 3) | 24–26 AWG (cabo de rede serve) |
 | Botão das 9h do Lotse | verde + preto | 2 terminais do botão | Pico: GP1 (pino 2) e GND (pino 3) | 24–26 AWG |
+
+## Falar com a ODESC pelo notebook (Linux)
+
+`ferramentas/dd.py` acha a placa no USB, lê o encoder, copia o programa original, grava e configura o FFBeast. Rodar antes, uma vez:
+`sudo bash ferramentas/preparar-notebook.sh`. O arquivo do FFBeast (RC.26.1.1, do site oficial) fica em `ferramentas/firmware/`,
+fora do git. Em 23/12/2026 a ferramenta só foi testada sem a placa.
 
 ## Visualizador
 
@@ -84,7 +94,7 @@ folga, esforço e encaixe aparecem na tela e em `window.CONFERENCIAS`.
 - **ODESC:** a ficha diz 63 × 58 × 30 (com dissipador e bornes); medir, e conferir o passo dos 5 bornes (no 3D, 9 mm) e o
   conector USB (o diagrama desenha USB-C). Com 30 de altura, o resistor fica sem folga embaixo da ventoinha do teto.
 - **1º mancal:** só 1 mm de sobra de madeira sob o pé; eixo medido 50 mm (precisa de 48).
-- **Resistor de frenagem:** 2 Ω (vem com a placa) × 12 Ω. O diagrama do FFBeast para a ODESC desenha o de 50 W 2 Ω que vem
+- **Resistor de frenagem:** decidido em 24/12, começar com o de 2 Ω ([motivo](montagem/PROGRESSO.md)). O diagrama do FFBeast para a ODESC desenha o de 50 W 2 Ω que vem
   com a placa, mas é desenho, não recomendação escrita.
 - Perguntar à A Chave Virou: preço, rosca e número de furos em 70 mm, espessura da tampa, eixo livre, faces planas,
   se fazem os furos de 64 mm, saída dos fios.
@@ -97,7 +107,7 @@ folga, esforço e encaixe aparecem na tela e em `window.CONFERENCIAS`.
   (ao lado do LED verde) para **no máximo 24,0 V** (a ODESC de 24 V
   trabalha de 8 a 24 V) e o do LM2596 para **12 V antes** de ligar as ventoinhas.
 - Isolar os **5 fios Hall** do motor um a um (não são ligados). Ligar tudo pelo nome impresso na placa, nunca pela cor do fio;
-  a fonte do Davi tem 9 bornes: L, N, terra, 3 × −V, 3 × +V.
+  a fonte do Davi tem 9 bornes, com o LED à esquerda: 3 × +V, 3 × −V, terra, N, L.
 - **Primeiro teste sem o volante**, torque baixo, longe do monitor.
 - Resistor de frenagem parafusado em metal (chapa de alumínio dentro da caixa, sem encostar na madeira). Se o freio travar
   ligado, 24 V em 2 Ω dá ~288 W e ele passa de 150 °C: conferir a temperatura nas primeiras sessões.

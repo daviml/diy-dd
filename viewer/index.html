@@ -481,11 +481,11 @@
       const xExtDir = Math.max(g.xBase, (grampoIntegrado ? g.caixa.xi : g.zTrasMotor >= P.fix.espinha ? g.caixa.xe : g.rMotor + P.fix.folgaMotor) + P.fix.esp);
       const fx0 = xExtDir + P.fonte.afastamento, fz1 = P.fonte.zFrente;
       const fo = g.fonte = { x0: fx0, x1: fx0 + P.fonte.x, y0: 0, y1: P.fonte.y, z0: fz1 - P.fonte.z, z1: fz1 };
-      // régua de 9 bornes na face da frente (curta), recuada: L, N, terra, −V, −V, −V, +V, +V, +V da esquerda para a direita;
+      // régua de 9 bornes na face da frente (curta), recuada: +V, +V, +V, −V, −V, −V, terra, N, L da esquerda para a direita (foto da fonte real, 23/12);
       // à esquerda dela, na placa, o LED e o trimpot. Ponto de cada borne = entrada do fio (embaixo do parafuso)
       fo.recuo = P.fonte.recuo; fo.zBornes = fo.z1 - P.fonte.recuo + 7;
       fo.tx0 = fo.x0 + 22; fo.tx1 = fo.x1 - 4; fo.pasBorne = (fo.tx1 - fo.tx0) / 9;
-      fo.nomes = ['L', 'N', 'T', '−V', '−V', '−V', '+V', '+V', '+V'];
+      fo.nomes = ['+V', '+V', '+V', '−V', '−V', '−V', 'T', 'N', 'L'];
       fo.borne = fo.nomes.map((n, i) => [fo.tx0 + fo.pasBorne * (i + 0.5), fo.y0 + 8, fo.zBornes]);
       fo.grade = [(fo.x0 + fo.x1) / 2, fo.z0 + 40];      // centro da grade da ventoinha interna (Ø50), na ponta oposta aos bornes
       fo.zRasgos = fo.z1 - 40;                            // 2 grupos de 5 rasgos perto da ponta dos bornes
@@ -1212,13 +1212,14 @@
         grp.add(new THREE.Mesh(geo, mat('#ffffff', { rough: 0.82, map: tex, ...o })));
         grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), matLinha()));
       }
-      // passa-cabo (24 V) e furo Ø16 do USB na lateral direita: face interna (K.xi) e face externa (g.xC1 se integrado/colado)
+      // furo único Ø16 (USB + 24 V) e furo Ø8 da chave Allen na lateral direita: face interna e face externa
       const mBor = mat('#1a1c1f', { rough: 0.8 }), mFuro = mat('#060607', { rough: 1 });
       const xPcExt = g.grampoIntegrado ? g.xC1 + 0.3 : g.caixa.xe + 0.3;
       const xUsbExt = g.xC0 <= g.caixa.xe + 0.01 ? g.xC1 + 0.3 : g.caixa.xe + 0.3;
       const xUsbInt = g.grampoIntegrado && g.furoUsb.z >= g.nichoU.z0 && g.furoUsb.z <= g.nichoU.z1 && g.furoUsb.y >= g.nichoU.y0 ? g.caixa.xe - 0.3 : g.caixa.xi - 0.3;
-      for (const [x, y, z, d, m] of [[xPcExt, g.passaCabo.y, g.passaCabo.z, g.passaCabo.d, mBor], [g.caixa.xi - 0.3, g.passaCabo.y, g.passaCabo.z, g.passaCabo.d, mBor],
-        [xUsbExt, g.furoUsb.y, g.furoUsb.z, g.furoUsb.d, mFuro], [xUsbInt, g.furoUsb.y, g.furoUsb.z, g.furoUsb.d, mFuro],
+      for (const [x, y, z, d, m] of [
+        [xUsbExt, g.furoUsb.y, g.furoUsb.z, g.furoUsb.d + 3, mBor], [xUsbInt, g.furoUsb.y, g.furoUsb.z, g.furoUsb.d + 3, mBor],
+        [xUsbExt + 0.15, g.furoUsb.y, g.furoUsb.z, g.furoUsb.d, mFuro], [xUsbInt - 0.15, g.furoUsb.y, g.furoUsb.z, g.furoUsb.d, mFuro],
         [xPcExt, g.furoAllen.y, g.furoAllen.z, g.furoAllen.d, mFuro], [g.caixa.xi - 0.3, g.furoAllen.y, g.furoAllen.z, g.furoAllen.d, mFuro]]) {
         const gl = new THREE.CylinderGeometry(d / 2, d / 2, 0.6, 24); gl.rotateZ(Math.PI / 2);
         const me = new THREE.Mesh(gl, m); me.position.set(x, y, z); grp.add(me);
@@ -1900,7 +1901,7 @@
         cabo(grp, [[-6, g.yEixo + 7, zMeio + d * 0.4], [-22, 72, zMeio + 2 + d * 0.6], [xH + d * 0.5, 78, zH + d * 0.5], [xH + d * 0.3, 86, zH + d * 0.3]], 0.55, cor);
       });
       cilY(grp, 2.6, 84, 92, xH, zH, mat('#111214', { rough: 0.6 }), 16);
-      // encoder (08/12): 4 fios finos soldados nas ilhas do MT6701 (5 V vermelho, GND preto, A verde, B laranja; ligar pelo
+      // encoder (08/12): 4 fios finos soldados nas ilhas do MT6701 (cores da etiqueta, 23/12: 5 V laranja, GND marrom, A verde, B cinza; ligar pelo
       // nome impresso na placa) passam por baixo da bucha, entram no furo Ø6 do eixo (canal da bucha, A CONFERIR no kit),
       // atravessam o eixo e saem pela ponta de TRÁS (Z = zFimEixo); dali descem ao JST da borda da frente da ODESC
       const [ex, ey, ez] = T.enc;
@@ -1908,7 +1909,7 @@
       // pedido (08/12): os 4 fios desenhados SEPARADOS do MT6701 até o JST, para dar para ver qual vai em qual pino (na prática
       // é um cabo de 4 vias). JST de 5 pinos: GND, A, B, Z, 5V, com o GND do lado direito (+X) nesta posição da placa; Z vazio.
       // [cor, ilha no MT6701, pino no JST (0 = GND ... 4 = 5V), posição no feixe (dx, dy)]
-      [['#1f1f1f', -2, 0, 0.9, 0.9], ['#22c55e', -1, 1, 0.9, -0.9], ['#f59e0b', 0, 2, -0.9, -0.9], ['#ef4444', 1, 4, -0.9, 0.9]].forEach(([cor, i, pino, dx, dy]) => {
+      [['#7a4a24', -2, 0, 0.9, 0.9], ['#22c55e', -1, 1, 0.9, -0.9], ['#9aa0a6', 0, 2, -0.9, -0.9], ['#f97316', 1, 4, -0.9, 0.9]].forEach(([cor, i, pino, dx, dy]) => {
         const px = i * 2.54 + 1.27, jx = ex + (2 - pino) * 2.4;
         cabo(grp, [[px, yE - 7.1, zPl + 0.2], [px, yE - 9.5, zPl + 0.5], [px * 0.7, yJunta - 0.5, zPl - 2], [px * 0.3 + dx * 0.3, yJunta, zJunta],
           [dx, yE - 6 + dy, g.zFrenteEixo + 1], [dx, yE + dy, g.zFrenteEixo - 6], [dx, yE + dy, 0], [dx, yE + dy, g.zFimEixo],
@@ -1916,18 +1917,23 @@
       });
       caixa(grp, { x0: ex - 6, x1: ex + 6, y0: ey, y1: ey + 3, z0: ez - 2.5, z1: ez + 2.5 }, mat('#efeee8', { rough: 0.5 }));   // plugue JST
 
-      // régua de 9 bornes da fonte (anúncio, 08/12): L, N, terra, −V, −V, −V, +V, +V, +V; usados: 1 L, 2 N, 3 terra, 6 −V, 7 +V
+      // régua de 9 bornes da fonte (foto da fonte real, 23/12): +V, +V, +V, −V, −V, −V, terra, N, L; usados: 3 +V, 4 −V, 7 terra, 8 N, 9 L
       const zB = fo.zBornes, borne = i => fo.borne[i];
-      // 24 V: +V (vermelho) e −V (preto) -> par XT60 na mesa -> por cima do grampo direito -> passa-cabo -> bornes + e − por trás
-      const xtc = (xt.x0 + xt.x1) / 2;
-      for (const [bi, dx, dzPc, zRun, cor, n] of [[6, -3.5, 1.8, fo.z1 + 9, '#ef4444', 'pos'], [5, 3.5, -1.8, fo.z1 + 4, '#1f1f1f', 'neg']]) {
+      // 24 V: +V (vermelho) e −V (preto) -> par XT60 na mesa -> seguem pela lateral direita e entram pelo MESMO furo Ø16 do USB -> bornes + e − por trás
+      const xtc = (xt.x0 + xt.x1) / 2, fu = g.furoUsb;
+      const xSaiExt = g.xC0 <= K.xe + 0.01 ? g.xC1 : K.xe;
+      for (const [bi, dx, dzFu, zRun, cor, n] of [[2, -3.5, -2.3, fo.z1 + 9, '#ef4444', 'pos'], [3, 3.5, 2.3, fo.z1 + 4, '#1f1f1f', 'neg']]) {
         const bb = borne(bi), x = xtc + dx;   // sai do vão por baixo da tampa laranja e, na frente da fonte, passa por cima dos fios de rede (Y 12)
         cabo(grp, [bb, [bb[0], bb[1], zB + 5], [bb[0] - 2, 12, zRun], [bb[0] - 30, 12, zRun], [fo.x0 - 4, 10, zRun], [x, 4, fo.z1 + 2], [x, 4, xt.z1 + 2], [x, 4, xt.z1 - 2]], 2, cor);
-        const zp = pc.z + dzPc, yp = pc.y + 1.2, yAlto = Math.max(g.yTopoC + 7, yp);
-        cabo(grp, g.grampoIntegrado
-          ? [[x, 4, xt.z0 + 2], [x, 4, xt.z0 - 4], [x - 4, 16, zp + 4], [g.xC1 + 10, 44, zp], [g.xC1 + 6, yp - 4, zp], [g.xC1 + 1, yp, zp], [K.xi - 4, yp, zp], [K.xi - 14, yp - 3, zp - 6], ...entraPorTras(T[n][0], 54)]
-          : [[x, 4, xt.z0 + 2], [x, 4, xt.z0 - 4], [x - 4, 12, zp + 4], [g.xC1 + 8, 30, zp], [g.xC1 + 6, yAlto - 8, zp], [g.xC1 + 2, yAlto, zp], [g.xC1 - 8, yAlto, zp],
-            [g.xC0 + 6, yAlto, zp], [K.xe + 5, yp + 1, zp], [K.xe, yp, zp], [K.xi - 4, yp, zp], [K.xi - 14, yp - 3, zp - 6], ...entraPorTras(T[n][0], 54)], 2, cor);
+        const zu = fu.z + dzFu, yu = fu.y + 4.0, xCor = xSaiExt + 6 + (n === 'pos' ? 0 : 3);
+        cabo(grp, [
+          [x, 4, xt.z0 + 2], [x, 4, xt.z0 - 5],
+          [xCor + 3, 6, xt.z0 - 3], [xCor, 14, (xt.z0 + zu) / 2],
+          [xSaiExt + 8, yu - 3, zu - 6], [xSaiExt + 4, yu, zu],
+          [xSaiExt, yu, zu], [K.xe - 4, yu, zu],
+          [K.xi + 8, yu + 8, zu - 10], [K.xi + 2, 46, o.z0 + 10],
+          [K.xi - 6, 48, o.z0 - 2], ...entraPorTras(T[n][0], 48),
+        ], 2, cor);
       }
       // par XT60 (amarelo) em linha, deitado na mesa
       const mXt = mat('#f2c230', { rough: 0.45 });
@@ -1935,7 +1941,7 @@
       caixa(grp, { ...xt, z0: (xt.z0 + xt.z1) / 2 + 0.3 }, mXt, true);
 
       // rede: régua com chave -> cabo de força cinza -> fonte; fase (marrom), neutro (azul) e terra (verde) direto nos bornes L, N e terra
-      const [bL, bN, bT] = [borne(0), borne(1), borne(2)];
+      const [bL, bN, bT] = [borne(8), borne(7), borne(6)];
       const rzc = (rg.z0 + rg.z1) / 2, xPlug = rg.x0 + 70 + 3 * 55;
       cilY(grp, 14, rg.y1, rg.y1 + 24, xPlug, rzc, mat('#1d1f23', { rough: 0.55 }), 32);   // plugue da fonte na 4ª tomada
       const ponta = [bT[0] + 14, 4, zB + 30];                       // fim da capa do cabo de força
@@ -1943,7 +1949,7 @@
         [fo.x1 + 15, 5, fo.z1 - 40], [fo.x1 + 12, 4, zB + 10], [fo.x1 - 3, 4, zB + 26], ponta], 3.2, '#8b9097');
       cabo(grp, [ponta, [bN[0] + 2, 5, zB + 20], [bN[0], 6, zB + 8], bN], 1.3, '#2563eb');            // neutro
       cabo(grp, [ponta, [bT[0] + 2, 6, zB + 18], [bT[0], 7, zB + 8], bT], 1.3, '#9acd32');            // terra
-      cabo(grp, [ponta, [ponta[0] - 10, 6, zB + 24], [bL[0] + 4, 6, zB + 16], [bL[0], 6, zB + 8], bL], 1.4, '#7c4a1e');   // fase
+      cabo(grp, [ponta, [bL[0] + 1, 6, zB + 18], [bL[0], 6, zB + 8], bL], 1.4, '#7c4a1e');   // fase
       // cabo da própria régua até a tomada da parede (sai pela direita da mesa)
       cabo(grp, [[rg.x1 - 2, 14, rzc], [rg.x1 + 6, 6, rzc - 2], [P.mesa.largura / 2 - 3, 3, rzc - 25], [P.mesa.largura / 2 + 25, -35, rzc - 45]], 2.8, '#2a2c30');
 
@@ -2021,8 +2027,8 @@
       { id: 'fonte', nome: 'Fonte 24 V 20 A', cor: '#aeb4bb', criar: criaFonte, explode: [120, 0, 0],
         medidas: g => { const b = g.fonte; return [`${P.fonte.z} × ${P.fonte.x} × ${P.fonte.y} (anúncio, 08/12; conferir ao chegar), chapa lisa prateada; fora da caixa, na mesa à direita da base`,
           `X ${f(b.x0, 0)} a ${f(b.x1, 0)}, Z ${f(b.z0, 0)} a ${f(b.z1, 0)}: comprimento em Z, face curta dos bornes virada para o piloto`,
-          `9 bornes (da esquerda para a direita, de frente): L, N, terra, −V, −V, −V, +V, +V, +V; recuados ${P.fonte.recuo} mm sob a tampa, com tampa basculante laranja`,
-          `Usados: L (1) fase marrom, N (2) neutro azul, terra (3) verde, −V no 6 (preto) e +V no 7 (vermelho), vizinhos do meio (X ${f(b.borne[5][0])} e ${f(b.borne[6][0])})`,
+          `9 bornes (de frente, LED à esquerda): +V, +V, +V, −V, −V, −V, terra, N, L; recuados ${P.fonte.recuo} mm sob a tampa, com tampa basculante laranja`,
+          `Usados: +V no 3 (vermelho) e −V no 4 (preto), vizinhos do meio (X ${f(b.borne[2][0])} e ${f(b.borne[3][0])}); terra no 7 (verde), N no 8 (azul) e L no 9 (marrom)`,
           'Na tomada de 220 V fase + fase, o fio do N também é fase',
           'Seletor 110/220 V: chavinha VERMELHA na lateral da direita, no meio do comprimento, perto do topo: acertar ANTES de ligar',
           'Trimpot ao lado do LED verde, à esquerda da régua: regular para no máximo 24,0 V (a ODESC 24 V vai de 8 a 24 V)',
@@ -2059,11 +2065,11 @@
           'Regular o trimpot para 12 V ANTES de ligar as ventoinhas', 'Aguenta até 40 V na entrada', 'Única carga além da ODESC na fonte do motor'] },
       { id: 'cabos', nome: 'Cabos', cor: '#2f6bff', criar: criaCabos, explode: [0, 0, 0], cabo: true,
         medidas: g => ['Fases (azul/verde/amarelo, fios do próprio motor) saem do eixo entre os mancais, rente à lateral esquerda por cima da placa → bornes A, C, B por trás',
-          '5 fios Hall: NÃO ligados; toco curto com capa termorretrátil (isolar um a um)', 'Encoder: 4 fios (preto GND, verde A, laranja B, vermelho 5 V; na prática um cabo de 4 vias fino/blindado) das ilhas do MT6701 → por dentro do eixo → saem pela ponta de trás → JST da borda da frente da ODESC (GND, A, B, 5V; Z solto)',
-          'Fonte +V (vermelho, borne 7) e −V (preto, borne 6), 14 AWG → par XT60 na mesa → por cima do grampo direito → passa-cabo → bornes + e − por trás',
-          'Rede (PP 3 × 1,0 mm², cinza): régua com chave → fonte; fase (marrom) no borne 1 (L), neutro (azul) no 2 (N), terra (verde) no 3. Nada de rede dentro da caixa',
+          '5 fios Hall: NÃO ligados; toco curto com capa termorretrátil (isolar um a um)', 'Encoder: marrom GND, verde A, cinza B, laranja 5 V (amarelo Z isolado; cores da etiqueta do cabo) das ilhas do MT6701 → por dentro do eixo → saem pela ponta de trás → JST da borda da frente da ODESC (GND, A, B, 5V; Z solto)',
+          'Fonte +V (vermelho, borne 3) e −V (preto, borne 4), 14 AWG → par XT60 na mesa → entram pelo mesmo furo Ø16 do USB na lateral direita → bornes + e − por trás',
+          'Rede (PP 3 × 1,0 mm², cinza): régua com chave → fonte; fase (marrom) no borne 9 (L), neutro (azul) no 8 (N), terra (verde) no 7. Nada de rede dentro da caixa',
           'Resistor (2 brancos) → AUX da ODESC, por cima dos capacitores', 'LM2596: entrada nos bornes + e − da ODESC; 2 pares de saída (22–24 AWG) para as ventoinhas',
-          'USB (preto) da ODESC → furo Ø14 da lateral direita → corredor até o grampo → PC', 'Ligar pelo nome impresso na placa, nunca pela cor do fio'] },
+          'USB (preto) da ODESC → mesmo furo Ø16 da lateral direita (junto com os 24 V) → corredor até o PC', 'Ligar pelo nome impresso na placa, nunca pela cor do fio'] },
     ];
     const parte = id => PARTES.find(p => p.id === id);
     const GIRAM = ['motor', 'cubo', 'lowv', 'encGira', 'volante', 'pico', 'fiosVol'];
@@ -2369,8 +2375,8 @@
         Na frente do disco vai o <b>cubo curto do Vectra</b> (Ø${P.lowv.diametro} × ${P.lowv.comprimento}), preso com porcas nos 6 parafusos M5 que já saem ${P.cubo.sobraParafuso} mm do disco (Ø${P.cubo.furacaoVol}; furar só o fundo do cubo), com o miolo furado em Ø${P.lowv.miolo} para o suporte do ímã. O Lotse (6 × ${P.volante.furacao}) parafusa na frente do cubo, nos furos que ele já tem, como no carro.
         Chapa do volante em Z = +${f(g.zMontVol, 0)}, plano do aro em Z = +${f(g.zPlanoAro, 0)}. <b>Medir o fundo do cubo antes de furar.</b></p>
         <p style="margin-top:6px"><b>Fiação (diagrama do FFBeast para a ODESC V4.2):</b> a ODESC (${P.odesc.x} × ${P.odesc.z}) fica centrada, com os 5 bornes <b>A, C, B, +, −</b> virados para trás;
-        os fios entram por trás, fazendo a curva no rebaixo do furo Ø${P.ventoinha.furo}. Fases rente à lateral esquerda por cima da placa; 24 V da fonte por um <b>XT60</b> na mesa e pelo passa-cabo da lateral direita;
-        resistor no AUX (canto esquerdo de trás); encoder no JST da borda da frente (GND, A, B, 5V; Z solto); USB pelo furo Ø${P.caixa.furoUsb} da lateral direita. Os 5 fios Hall do motor ficam isolados, sem ligar.
+        os fios entram por trás, fazendo a curva no rebaixo do furo Ø${P.ventoinha.furo}. Fases rente à lateral esquerda por cima da placa; 24 V da fonte (via <b>XT60</b> na mesa) e USB passam juntos pelo mesmo furo Ø${P.caixa.furoUsb} da lateral direita;
+        resistor no AUX (canto esquerdo de trás); encoder no JST da borda da frente (GND, A, B, 5V; Z solto). Os 5 fios Hall do motor ficam isolados, sem ligar.
         <b>Ligar pelo nome impresso na placa, nunca pela cor do fio.</b></p>
         <p style="margin-top:6px"><b>Grampo em "C" (como Fanatec/Moza):</b> cada grampo são 2 camadas de 20 mm coladas (${P.fix.esp} mm), cortadas no tico-tico com o mesmo molde.
         O braço de cima fica sobre a base (parafusado por baixo + cola), a espinha desce ${P.fix.espinha} mm à frente da borda e a mandíbula entra ${P.fix.garganta} mm sob o tampo,

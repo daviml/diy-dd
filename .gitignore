@@ -3,3 +3,5 @@ __pycache__/
 *.webm
 .DS_Store
 Thumbs.db
+# programas da placa (FFBeast baixado do site oficial e cópia do original)
+ferramentas/firmware/

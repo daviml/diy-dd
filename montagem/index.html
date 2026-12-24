@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montagem da base DD</title>
+<meta name="claude:search" content="Roteiro de bancada para montar e testar, uma peça por vez, uma base de volante direct drive com motor de hoverboard. Mostra o mapa da fiação, os bornes da fonte, as posições do multímetro analógico e uma lista de testes para marcar em cada passo. Também serve como guia de montagem, checklist de eletrônica e passo a passo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--soft:light-dark(#4c525d,#aeb5c0);--line:light-dark(#d3d8df,#2c323c);--red:light-dark(#c1121f,#ff7a82);--blue:light-dark(#0b4f8a,#86bdec);--wash:light-dark(#edf3f9,#17212c);--warn:light-dark(#fdeced,#2c1619)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h2{font-size:clamp(25px,3.4vw,34px)}
+h3{font-size:17px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+a{color:var(--blue)}
+b{font-weight:600}
+.top{display:grid;gap:28px;align-items:center}
+.lead{font-size:19px;color:var(--soft);margin-top:14px}
+.big{font-size:20px;margin:18px 0 0}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--blue);color:var(--bg);text-decoration:none;font-weight:600;margin-top:16px}
+a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+figure{margin:0;background:#fff;color:#10131a;border:1px solid var(--line);padding:12px}
+figure svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+figure svg text{font-family:Literata,Georgia,serif;fill:#10131a}
+figcaption{font-size:14px;line-height:1.4;color:#3b414c;padding-top:8px;max-width:62ch;margin:0 auto}
+nav{border-block:1px solid var(--line);background:var(--bg)}
+nav .row{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1290px;margin:0 auto}
+nav a{flex:none;display:grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+nav a.ok{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+nav a.now{border:2px solid var(--red)}
+.rules{background:var(--warn)}
+.rules ol{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:14px 36px}
+.rules li b{display:block}
+.two{display:grid;gap:28px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--soft)}
+.passo{border-top:1px solid var(--line)}
+.passo.feito h2{color:var(--soft)}
+.hd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:18px}
+.hd span{font-size:15px;padding:2px 10px;background:var(--wash);color:var(--blue);font-weight:600}
+.hd span.v{background:var(--red);color:var(--bg)}
+.hd i{font-style:normal;color:var(--soft);font-size:26px;font-weight:600;min-width:1.4em}
+.chk{list-style:none;margin:0;padding:0}
+.chk label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:10px 0;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--blue)}
+.chk input:checked+span{color:var(--soft)}
+.box{padding:14px 16px;margin-top:16px}
+.box p:last-child{margin:0}
+.ok{background:var(--wash)}.st{background:var(--warn)}
+.st h3{color:var(--red)}
+.ok h3{color:var(--blue)}
+.manda{margin-top:16px;font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+.tick{opacity:0}.on .tick{opacity:1}.on .blk{fill:#dbe9f6}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rules ol{grid-template-columns:repeat(2,minmax(0,1fr))}nav{position:sticky;top:0;z-index:2}html{scroll-padding-top:80px}}
+@media(max-width:899px){.lado{display:contents}.lado figure{order:1}.corpo{order:2}.lado .box{order:3;margin:0}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft)}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="in top">
+<div>
+<h1>Montagem da base DD</h1>
+<p class="lead">Uma peça por vez, primeiro sem energia, depois com pouca, e só no fim com os 24 V. Só passe para a próxima quando o teste da atual der certo.</p>
+<p class="big" id="conta">0 de 16 passos prontos</p>
+<a class="go" id="ir" href="#p1">Ir para o passo 1</a>
+</div>
+<figure>
+<svg viewBox="0 0 400 560" role="img" aria-label="Mapa da fiação: a régua alimenta a fonte, a fonte alimenta a ODESC e o LM2596, a ODESC liga motor, encoder, resistor e notebook">
+<g fill="none" stroke-width="3">
+<path d="M122 26H172" stroke="#7a4a24"/><path d="M122 36H172" stroke="#1d5fc4"/><path d="M122 46H172" stroke="#3f9b46"/>
+<path d="M300 66V170" stroke="#d01c26"/><path d="M316 66V170" stroke="#1b1d22"/>
+<path d="M200 66V120H112" stroke="#d01c26" stroke-width="2"/><path d="M210 66V130H112" stroke="#1b1d22" stroke-width="2"/>
+<path d="M50 144V186" stroke="#d01c26" stroke-width="2"/><path d="M60 144V186" stroke="#1b1d22" stroke-width="2"/>
+<path d="M112 276H150M112 290H150" stroke="#1b1d22"/>
+<path d="M172 300V396H112" stroke="#777e89"/>
+<path d="M206 300V462H262" stroke="#7a4a24" stroke-width="2"/><path d="M213 300V455H262" stroke="#2f9e44" stroke-width="2"/><path d="M220 300V448H262" stroke="#9aa0a6" stroke-width="2"/><path d="M227 300V441H262" stroke="#f0730f" stroke-width="2"/>
+<path d="M300 300V380" stroke="#1d5fc4"/><path d="M322 300V376" stroke="#2f9e44"/><path d="M344 300V382" stroke="#e0b100"/>
+</g>
+<g font-size="13" text-anchor="middle">
+<g data-p="1"><rect class="blk" x="8" y="10" width="114" height="52" fill="#fff" stroke="#10131a" stroke-width="1.5"/><text x="65" y="33">Régua com</text><text x="65" y="49">chave</text><path class="tick" d="M104 18l4 4 8-9" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="4"><rect class="blk" x="172" y="10" width="220" height="56" fill="#fff" stroke="#10131a" stroke-width="1.5"/><text x="282" y="34" font-size="15" font-weight="600">Fonte 24 V</text><text x="282" y="52">ajustada em 23 V</text><path class="tick" d="M372 18l4 4 8-9" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="12"><rect class="blk" x="288" y="100" width="40" height="28" fill="#ffd84d" stroke="#10131a" stroke-width="1.5"/><text x="356" y="119">XT60</text><path class="tick" d="M300 113l5 5 9-10" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="5"><rect class="blk" x="8" y="104" width="104" height="40" fill="#fff" stroke="#10131a" stroke-width="1.5"/><text x="60" y="121" font-weight="600">LM2596</text><text x="60" y="137">24 para 12 V</text><path class="tick" d="M94 110l4 4 8-9" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="6"><rect class="blk" x="8" y="186" width="48" height="48" fill="#fff" stroke="#10131a" stroke-width="1.5"/><rect class="blk" x="64" y="186" width="48" height="48" fill="#fff" stroke="#10131a" stroke-width="1.5"/><circle cx="32" cy="210" r="19" fill="none" stroke="#10131a"/><circle cx="88" cy="210" r="19" fill="none" stroke="#10131a"/><circle cx="32" cy="210" r="6"/><circle cx="88" cy="210" r="6"/><text x="60" y="250">Ventoinhas</text><path class="tick" d="M100 176l4 4 8-9" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="7"><rect class="blk" x="8" y="266" width="104" height="34" fill="#fff" stroke="#10131a" stroke-width="1.5"/><text x="60" y="288">Resistor 2 Ω</text><path class="tick" d="M94 258l4 4 8-9" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="10"><rect class="blk" x="150" y="170" width="242" height="130" fill="#fff" stroke="#10131a" stroke-width="1.5"/><text x="271" y="238" font-size="17" font-weight="600">ODESC V4.2</text><text x="300" y="186">+</text><text x="316" y="186">−</text><text x="168" y="287">AUX</text><text x="216" y="272">ABZ</text><text x="300" y="293">A</text><text x="322" y="293">C</text><text x="344" y="293">B</text><path class="tick" d="M368 180l5 5 10-11" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="11"><rect class="blk" x="8" y="372" width="104" height="48" fill="#fff" stroke="#10131a" stroke-width="1.5"/><text x="60" y="393">Notebook</text><text x="60" y="410">USB-C</text><path class="tick" d="M94 380l4 4 8-9" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="13"><circle class="blk" cx="322" cy="452" r="76" fill="#fff" stroke="#10131a" stroke-width="1.5"/><circle cx="322" cy="452" r="60" fill="none" stroke="#10131a"/><text x="322" y="416" font-weight="600">Motor</text><path class="tick" d="M360 404l5 5 10-11" fill="none" stroke="#0b4f8a" stroke-width="3"/></g>
+<g data-p="9"><circle class="blk" cx="292" cy="452" r="30" fill="#fff" stroke="#10131a" stroke-width="1.5"/><text x="292" y="456" font-size="12">Encoder</text></g>
+<text x="200" y="550" font-size="12">Cada peça ganha um visto quando o passo dela termina</text>
+</g></svg>
+</figure>
+</div></header>
+
+<nav aria-label="Passos"><div class="row" id="nav"></div></nav>
+
+<section class="band rules"><div class="in">
+<h2>Regras que evitam queimar peça e tomar choque</h2>
+<ol>
+<li><b>Fonte em cima da mesa ou de madeira seca.</b>Nunca no colo nem no chão, e com calçado nos pés.</li>
+<li><b>Vai mexer em fio? Puxe o plugue.</b>Na tomada de 220 V os dois pinos são fase, e a chave da régua pode cortar só um.</li>
+<li><b>Depois de tirar da tomada, espere.</b>LED verde apagado e mais um minuto antes de tocar nos bornes.</li>
+<li><b>Primeiro a chave do multímetro, depois as pontas.</b>Em Ω, BUZZER ou mA, encostar em algo ligado queima o aparelho.</li>
+<li><b>Confira + e − na ponta do fio antes de ligar na placa.</b>Invertido, a ODESC e o LM2596 queimam na hora.</li>
+<li><b>Notebook fora do carregador com o USB na ODESC.</b>E nunca solte o − da placa com o USB ligado.</li>
+<li><b>Ligue pelo nome do pino, nunca pela cor.</b>Os fios do encoder e os do cabinho têm cores diferentes para a mesma função.</li>
+<li><b>Cheiro, estalo ou algo esquentando: puxe o plugue.</b>Depois a gente descobre o motivo.</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Onde pôr a chave do seu multímetro</h2>
+<p style="margin-top:12px">Sunwa YX-360TRE-B, de ponteiro. Ponta preta no N, vermelha no P, como já está na sua foto.</p>
+<div class="two">
+<figure><svg viewBox="0 0 400 330" id="dial" role="img" aria-label="Chave do multímetro com as sete posições usadas em destaque"></svg>
+<figcaption>Só as sete posições em vermelho entram na montagem. A X10K fica de fora: ela usa a bateria de 9 V e pode danificar a placa e o encoder.</figcaption></figure>
+<div>
+<table class="stack"><thead><tr><th>Medir</th><th>Chave</th><th>Ler em</th></tr></thead><tbody>
+<tr><td data-l="Medir">Tomada</td><td data-l="Chave">ACV 250</td><td data-l="Ler em">números 0 a 250</td></tr>
+<tr><td data-l="Medir">24 V e 12 V</td><td data-l="Chave">DCV 50</td><td data-l="Ler em">números 0 a 50, 1 V por risco</td></tr>
+<tr><td data-l="Medir">5 V e 3,3 V</td><td data-l="Chave">DCV 10</td><td data-l="Ler em">números 0 a 10</td></tr>
+<tr><td data-l="Medir">Motor girado na mão</td><td data-l="Chave">ACV 10</td><td data-l="Ler em">números vermelhos AC10V</td></tr>
+<tr><td data-l="Medir">Fio inteiro ou curto</td><td data-l="Chave">BUZZER</td><td data-l="Ler em">apita ou não</td></tr>
+<tr><td data-l="Medir">Resistor e motor</td><td data-l="Chave">Ω X1</td><td data-l="Ler em">escala Ω, a de cima</td></tr>
+<tr><td data-l="Medir">Placa e encoder</td><td data-l="Chave">Ω X1K</td><td data-l="Ler em">escala Ω, a de cima</td></tr>
+</tbody></table>
+<div class="box ok"><h3>Na escala Ω tudo é ao contrário</h3><p>Ponteiro parado à esquerda é circuito aberto. Ponteiro no canto direito é zero, contato direto. Antes de medir em Ω, encoste as duas pontas e acerte o zero no botão 0Ω ADJ, a cada troca de faixa.</p></div>
+</div></div>
+</div></section>
+
+<main id="passos"></main>
+
+<footer class="band"><div class="in"><p>Montado a partir das fotos das peças, do folheto da ODESC V4.2 e da <a href="https://ffbeast.github.io/docs/en/connection_odrive.html">documentação do FFBeast</a>. As marcações ficam salvas só neste aparelho. O volante com a Pico fica para outra etapa.</p></div></footer>
+
+<script>
+{
+const W='#fff',K='#10131a';
+// bornes da fonte, na ordem da foto
+const B=[['+V','#d01c26'],['+V','#d01c26'],['+V','#d01c26'],['−V','#1b1d22'],['−V','#1b1d22'],['−V','#1b1d22'],['terra','#3f9b46'],['N','#1d5fc4'],['L','#7a4a24']];
+const figFonte=`<figure><svg viewBox="0 0 400 236" role="img" aria-label="Bornes da fonte da esquerda para a direita: três +V, três −V, terra, N e L">
+<rect x="6" y="6" width="388" height="58" fill="#d9dde2" stroke="${K}"/>
+<g font-size="15" text-anchor="middle"><text x="42" y="42">adj</text><text x="110" y="42">+V</text><text x="222" y="42">−V</text><text x="299" y="42">⏚</text><text x="337" y="42">N</text><text x="374" y="42">L</text></g>
+<path d="M166 18V54M280 18V54M318 18V54M356 18V54" stroke="${K}"/>
+<circle cx="18" cy="96" r="8" fill="#2fae4e" stroke="${K}"/><rect x="31" y="86" width="16" height="18" fill="#f5a623" stroke="${K}"/>
+<g font-size="12" text-anchor="middle"><text x="18" y="122">LED</text><text x="40" y="137">ajuste</text></g>
+<rect x="54" y="72" width="342" height="52" fill="#23262c"/>
+${B.map(([n,c],i)=>{const x=73+i*38;return `<circle cx="${x}" cy="98" r="12" fill="#cfd5dc"/><path d="M${x-6} 98h12M${x} 92v12" stroke="#5a616c" stroke-width="2"/><rect x="${x-15}" y="124" width="30" height="24" fill="${c}"/><text x="${x}" y="141" style="fill:#fff" font-size="14" font-weight="600" text-anchor="middle">${i+1}</text>`}).join('')}
+<g font-size="13" text-anchor="middle"><path d="M58 158H164M172 158H278" stroke="${K}" fill="none"/><path d="M286 158H392" stroke="#c1121f" stroke-width="3"/><text x="111" y="176">+ da saída</text><text x="225" y="176">− da saída</text><text x="339" y="176" style="fill:#c1121f" font-weight="600">rede elétrica</text><text x="339" y="193" font-size="12">terra · N · L</text></g>
+<text x="200" y="222" font-size="13" text-anchor="middle">Bornes virados para você, LED verde à esquerda</text>
+</svg><figcaption>A gravação na chapa manda. Os números da tampinha laranja seguem a mesma ordem, de 1 a 9 a partir do LED.</figcaption></figure>`;
+const figLm=`<figure><svg viewBox="0 0 400 250" role="img" aria-label="LM2596: entrada em cima, saída embaixo, trimpot à direita">
+<rect x="130" y="16" width="140" height="218" fill="#1c5fb0" stroke="${K}"/>
+<circle cx="200" cy="46" r="24" fill="#d6dbe1" stroke="${K}"/><circle cx="200" cy="204" r="24" fill="#d6dbe1" stroke="${K}"/><rect x="190" y="76" width="62" height="40" fill="#33373e"/><rect x="140" y="124" width="66" height="54" fill="#3f444c"/><rect x="230" y="126" width="28" height="58" fill="#2f7fe0" stroke="${W}"/><circle cx="250" cy="136" r="7" fill="#e2b84a" stroke="${K}"/>
+${[[142,28,'IN−','preto do borne 4','end',118,'#1b1d22'],[258,28,'IN+','vermelho do borne 3','start',282,'#d01c26'],[142,222,'OUT−','− das ventoinhas','end',118,'#1b1d22'],[258,222,'OUT+','+12 V','start',282,'#d01c26']].map(([x,y,a,b,t,tx,c])=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#e8ebef" stroke="${K}"/><path d="M${x+(t=='end'?-7:7)} ${y}H${tx+(t=='end'?4:-4)}" stroke="${c}" stroke-width="3"/><text x="${tx}" y="${y+1}" font-size="15" font-weight="600" text-anchor="${t}">${a}</text><text x="${tx}" y="${y+(y>100?-16:18)}" font-size="12" text-anchor="${t}">${b}</text>`).join('')}
+<path d="M258 136H282" stroke="${K}"/><text x="286" y="134" font-size="13">parafuso do</text><text x="286" y="150" font-size="13">ajuste de 12 V</text>
+</svg><figcaption>Mesma posição da sua foto: entrada em cima, saída embaixo.</figcaption></figure>`;
+const E=[['marrom','#7a4a24','preto','#1b1d22','GND'],['verde','#2f9e44','azul','#1d5fc4','A'],['cinza','#9aa0a6','verde','#2f9e44','B'],['amarelo','#e0b100','amarelo','#e0b100','Z'],['laranja','#f0730f','vermelho','#d01c26','5V']];
+const figEnc=`<figure><svg viewBox="0 0 400 262" role="img" aria-label="Emendas do encoder: marrom com preto GND, verde com azul A, cinza com verde B, laranja com vermelho 5V, amarelos isolados">
+<g font-size="13" text-anchor="middle"><text x="62" y="20" font-weight="600">Fio do encoder</text><text x="258" y="20" font-weight="600">Cabinho</text><text x="358" y="20" font-weight="600">Pino</text></g>
+${E.map(([a,ca,b,cb,p],i)=>{const y=52+i*42,z=p=='Z';return `<text x="62" y="${y-7}" font-size="14" text-anchor="middle">${a}</text><path d="M12 ${y}H${z?128:160}" stroke="${ca}" stroke-width="7"/><text x="258" y="${y-7}" font-size="14" text-anchor="middle">${b}</text><path d="M${z?196:160} ${y}H330" stroke="${cb}" stroke-width="7"/>${z?`<text x="162" y="${y+5}" font-size="12" text-anchor="middle">isolar</text>`:`<circle cx="160" cy="${y}" r="7" fill="#cfd5dc" stroke="${K}"/>`}<rect x="330" y="${y-13}" width="56" height="26" fill="${z?'#fff':'#dbe9f6'}" stroke="${K}"/><text x="358" y="${y+5}" font-size="14" font-weight="600" text-anchor="middle">${p}</text>`}).join('')}
+<text x="200" y="252" font-size="13" text-anchor="middle">Verde com verde está errado</text>
+</svg><figcaption>Cores do encoder pela sua etiqueta. Cores do cabinho pelo folheto da ODESC.</figcaption></figure>`;
+const T=[['A','#1d5fc4'],['C','#2f9e44'],['B','#e0b100'],['+','#d01c26'],['−','#1b1d22']];
+const figOd=`<figure><svg viewBox="0 0 400 330" role="img" aria-label="ODESC com os bornes A, C, B, mais e menos em cima, AUX à esquerda, conectores embaixo e USB à direita">
+<rect x="60" y="70" width="280" height="206" fill="#1a1c20"/>
+${T.map(([n,c],i)=>{const x=112+i*48;return `<path d="M${x} 22V44" stroke="${c}" stroke-width="7"/><rect x="${x-24}" y="44" width="48" height="42" fill="#4d9a3f" stroke="${K}"/><circle cx="${x}" cy="62" r="12" fill="#cfd5dc" stroke="${K}"/><text x="${x}" y="106" font-size="16" font-weight="600" text-anchor="middle" style="fill:#fff">${n}</text>`}).join('')}
+<text x="160" y="15" font-size="13" text-anchor="middle">fases do motor</text><text x="280" y="15" font-size="13" text-anchor="middle">alimentação</text>
+<rect x="46" y="92" width="26" height="44" fill="#4d9a3f" stroke="${K}"/><text x="42" y="110" font-size="13" text-anchor="end">AUX</text><text x="42" y="126" font-size="12" text-anchor="end">2 Ω</text>
+<text x="200" y="148" font-size="17" font-weight="600" text-anchor="middle" style="fill:#fff">ODESC V4.2</text>
+${[['RESET',150],['BOOT',222]].map(([n,x])=>`<rect x="${x}" y="176" width="24" height="18" fill="#cfd5dc"/><text x="${x+12}" y="210" font-size="12" text-anchor="middle" style="fill:#fff">${n}</text>`).join('')}
+${[[132,'5V'],[196,'3.3V'],[262,'GND']].map(([x,n])=>`<circle cx="${x}" cy="236" r="6" fill="#d9a441"/><text x="${x}" y="226" font-size="11" text-anchor="middle" style="fill:#fff">${n}</text>`).join('')}
+${[['ABZ',74,46],['SWD',142,46],['GPIO',206,50],['SPI',274,50]].map(([n,x,w],i)=>`<rect x="${x}" y="248" width="${w}" height="30" fill="${i?'#efeadd':'#ffd84d'}" stroke="${K}"/><text x="${x+w/2}" y="268" font-size="13" text-anchor="middle">${n}</text>`).join('')}
+<rect x="330" y="196" width="20" height="44" rx="8" fill="#cfd5dc" stroke="${K}"/><text x="356" y="222" font-size="13">USB</text>
+<path d="M97 280V296" stroke="${K}"/><text x="60" y="311" font-size="13">encoder: GND, A, B, Z, 5V</text><text x="60" y="326" font-size="12">é o conector ao lado do CAN</text>
+</svg><figcaption>Mesma posição do folheto: bornes verdes em cima, conectores brancos embaixo.</figcaption></figure>`;
+
+const P=[
+{t:'Medir a tomada',v:1,s:'Rede elétrica',c:['Chave em <b>ACV 250</b>. Só depois encoste as pontas, segurando no plástico.','Uma ponta em cada furo de fora da tomada. Leia nos números 0 a 250.','Meça também cada furo de fora com o furo do meio, que é o terra.'],
+ ok:'<b>Perto de 127</b>: um furo de fora dá uns 127 com o terra e o outro quase 0.<br><b>Perto de 220</b>: os dois furos dão uns 127 com o terra, porque são duas fases.',
+ st:'Os dois furos deram 0 com o terra: a tomada está sem aterramento e a carcaça da fonte pode dar choque. O recomendado é um DR de 30 mA antes de ligar.',m:'os três valores.'},
+{t:'Achar os bornes da fonte',s:'Tudo desligado',f:figFonte,c:['Fonte sem nenhum fio, fora da tomada, bornes virados para você e LED verde à esquerda.','<b>BUZZER</b>: borne 7 com um parafuso da carcaça. Tem que apitar. É o terra.','<b>BUZZER</b>: 1, 2 e 3 apitam entre si, são o mesmo +V. 4, 5 e 6 apitam entre si, são o mesmo −V.','<b>BUZZER</b>: 3 com 4 dá no máximo um bipe curto e para.','<b>Ω X1K</b>: 8 com 7 e 9 com 7, ponteiro parado. 8 com 4 e 9 com 4, ponteiro parado.','<b>Ω X1K</b>: 8 com 9 pode mexer e voltar devagar. Não pode ficar parado no zero.','Ache a chavinha 110/220 na lateral. Empurre para os dois lados, veja o número que aparece em cada um e deixe no da sua tomada.'],
+ ok:'Todos os testes bateram com o desenho e a chavinha está na tensão certa.',
+ st:'Algum borne não bateu com o desenho. Não ligue: o teste vale mais que o desenho. Chavinha em 110 numa tomada de 220 V estoura a fonte.',m:'foto da chavinha 110/220 e da etiqueta da fonte.'},
+{t:'Prender o cabo de força',s:'Tudo desligado',f:figFonte,c:['Cabo fora da tomada. <b>BUZZER</b>: descubra qual fio apita com o pino do meio do plugue. Esse é o terra, quase sempre verde ou verde e amarelo.','Desencape uns 8 mm e torça bem, sem fiapo solto. Terminal garfo é melhor ainda.','Terra no <b>7</b>. Os outros dois no <b>8</b> e no <b>9</b>. Em 127 V, azul no 8 e marrom ou preto no 9. Em 220 V a ordem dos dois não importa.','Prenda também um fio vermelho de uns 20 cm no <b>3</b> e um preto no <b>4</b>. As pontas ficam separadas, coladas com fita na mesa. É nelas que você vai medir.','Aperte, puxe cada fio e feche a tampinha laranja.','<b>Ω X1K</b> no plugue: os dois pinos de fora podem mexer e voltar devagar, sem ficar no zero. Cada pino de fora com o do meio, ponteiro parado.','<b>BUZZER</b>: pino do meio com a carcaça da fonte apita.'],
+ ok:'Nenhum fio sai puxando, nenhum fiapo aparece e o plugue não tem curto.',
+ st:'O cabo só tem 2 fios. Esta fonte é de metal e precisa do terra.',m:'foto dos fios nos bornes antes de ligar na tomada.'},
+{t:'Primeira ligada da fonte',v:1,s:'Rede elétrica',f:figFonte,c:['Fonte na mesa, nada na saída além dos dois fios de medir. Régua com a chave desligada, plugue na régua.','<b>DCV 50</b>: vermelha na ponta do fio vermelho, preta na ponta do preto.','Ligue a chave. O LED verde acende e o ponteiro sobe para perto de 24.','Para ajustar, puxe o plugue, espere o LED apagar e mais um minuto. Gire um pouco o ajuste laranja para o lado do −, ligue e meça. Repita até dar <b>23</b>.','Deixe ligada 2 minutos. Depois desligue, puxe o plugue e espere o LED apagar.'],
+ ok:'23 V firmes, sem cheiro nem estalo. Por que 23: a sua ODESC é a versão de 24 V e não pode passar disso, e o ponteiro erra até 1 V nessa escala.',
+ st:'LED apagado, ponteiro para a esquerda do zero, estalo ou cheiro. Puxe o plugue.',m:'a tensão que apareceu antes e depois do ajuste.'},
+{t:'LM2596 em 12 V',s:'24 V',f:figLm,c:['Solde fio fino vermelho em IN+ e OUT+, preto em IN− e OUT−. Deixe as pontas da saída separadas.','Fonte fora da tomada: vermelho do borne 3 no IN+, preto do borne 4 no IN−. Confira duas vezes.','Ligue. <b>DCV 50</b> na saída: vermelha em OUT+, preta em OUT−.','Puxe o plugue, espere o LED apagar, gire o parafuso dourado, ligue e meça. Repita até <b>12 V</b>. Ele dá muitas voltas e pode demorar a reagir. Quase sempre, anti-horário baixa.','Desligue, puxe o plugue e pingue esmalte no parafuso para ele não sair do lugar.'],
+ ok:'Entre 11,5 e 12,5 V na saída.',st:'A saída não muda depois de umas 30 voltas, ou o módulo esquenta sem nada ligado.',m:'o valor final.'},
+{t:'Ventoinhas',s:'12 V',c:['Nas suas Rise com conector Molex, o fio <b>preto liso é o +12 V</b> (pino 1) e o <b>preto com faixa cinza é o −</b> (pino 2). Marque o + com fita.','Fonte desligada: ligue uma ventoinha na saída do LM2596. Ligue a fonte, ela gira.','Repita com a segunda. Depois ligue as duas juntas e meça: continua em 12 V.','Marque com fita para onde cada uma sopra. O ar costuma sair pelo lado da etiqueta.'],
+ ok:'As duas giram lisas e a tensão não cai.',st:'Ventoinha parada: desligue logo. Pode ser + e − trocados.',m:'se as duas giraram.'},
+{t:'Resistor de frenagem',s:'Tudo desligado',c:['<b>Ω X1</b>. Encoste as pontas e acerte o zero no 0Ω ADJ.','O <b>50W 2RJ</b> lê perto de 2. O <b>50W 12ΩJ</b> lê perto de 12.','<b>Ω X1K</b>: um terminal com o corpo dourado, ponteiro parado.','Separe o de <b>2 Ω</b> para a placa e guarde o de 12 Ω como reserva.'],
+ ok:'Os dois leem o valor impresso e o corpo está isolado. O de 2 Ω é o que veio com a ODESC e o que aparece no folheto dela e no diagrama do FFBeast.',st:'O corpo dourado tem contato com o terminal.',m:'os dois valores.'},
+{t:'Motor sem energia',s:'Tudo desligado',c:['As três pontas grossas, verde, amarela e azul, soltas e separadas.','<b>Ω X1</b>: verde com amarelo, amarelo com azul, azul com verde. Os três quase no zero e iguais.','<b>Ω X1K</b>: cada fio com o metal do eixo. Ponteiro parado nos três.','Gire com a mão: leve. Junte duas pontas e gire: fica pesado. Os três pares têm que pesar igual.','<b>ACV 10</b>, uma volta por segundo: o ponteiro sobe igual nos três pares.'],
+ ok:'Três pares iguais e nenhum contato com o eixo: bobinas inteiras.',st:'Um par diferente dos outros, ou algum fio com contato no eixo. Isso queimaria a ODESC.',m:'se os três pares ficaram iguais.'},
+{t:'Cabinho do encoder',s:'Tudo desligado',f:figEnc,c:['Pegue o cabinho de 5 vias com <b>conector nas duas pontas</b>: preto, azul, verde, amarelo, vermelho. O de pontas soltas é do SWD e tem outra ordem: nele o vermelho cairia no GND.','Encaixe um lado no conector ABZ da ODESC, o que fica ao lado do CAN. Só entra de um jeito, sem forçar.','<b>Ω X1K</b>, na outra ponta: contato do fio preto com a bolinha GND da placa, ponteiro no zero. Contato do vermelho com a bolinha 5V, zero.','Solte apertando a trava, sem puxar pelos fios. Corte o conector do lado do motor.','Teste do encoder, <b>Ω X1K</b>: ponta <b>preta</b> do multímetro no fio marrom, vermelha em cada um dos outros quatro. O ponteiro mexe em todos.','Ponha o termorretrátil antes, solde as quatro emendas do desenho e isole uma por uma. Os dois amarelos ficam isolados, sem emendar.','<b>Ω X1K</b>: nenhuma emenda tem contato com a vizinha.'],
+ ok:'Quatro emendas isoladas e nenhum curto entre elas.',st:'Laranja e marrom trocados queimam o encoder. Laranja é 5 V e vai no vermelho. Marrom é GND e vai no preto.',m:'foto das emendas antes de fechar o termorretrátil.'},
+{t:'Primeira energia na ODESC',s:'12 V',f:figOd,c:['Placa sobre madeira ou papelão, sem motor, sem encoder e sem USB.','<b>Ω X1K</b> entre + e −: o ponteiro pula para perto do zero e volta devagar, em até um minuto. São os capacitores. Não pode ficar parado no zero.','<b>Ω X1K</b>, uma ponta fixa no −: A, C e B dão leituras iguais. Repita com a ponta fixa no +.','Tire as ventoinhas. A saída de 12 V do LM2596 vai alimentar a placa. Confirme + e − na ponta dos fios com o <b>DCV 50</b>.','Plugue fora da tomada: ligue os dois fios no + e no − da ODESC e aperte.','Ligue. Acende um LED na placa e nada esquenta.','<b>DCV 10</b>, preta na bolinha GND: a bolinha 5V lê 5 e a 3.3V lê 3,3. Mão firme, sem escorregar.'],
+ ok:'5 V e 3,3 V certos por 1 minuto. Por que começar por aqui: o LM2596 entrega uns 3 A, então um erro custa pouco. A fonte direta entrega 20 A.',
+ st:'Fase com leitura diferente das outras, ponteiro parado no zero, 5 V errado ou placa quente.',m:'os dois valores e uma foto da placa ligada.'},
+{t:'Encoder e notebook',s:'12 V e USB',f:figOd,c:['Em tomada sem terra, me chame antes de ligar o USB: primeiro medimos a tensão de fuga. Tudo desligado, encaixe o cabinho do encoder e o cabo USB-C. Notebook fora do carregador.','Ligue a fonte e meça a bolinha 5V de novo. Continua em 5.','Cole uma fita no motor para marcar uma posição.','Avise o Claude. Ele encontra a placa pelo USB e lê o encoder enquanto você dá uma volta inteira, devagar.','Depois dê umas voltas mais rápidas e pare na mesma marca.'],
+ ok:'Uma volta dá 4096 contagens, e a marca volta sempre ao mesmo número.',st:'O 5 V caiu quando o encoder entrou. Desligue: tem emenda trocada ou em curto.',m:'“liguei”, e o resto o Claude lê sozinho.'},
+{t:'Fiação de potência',s:'Tudo desligado',f:figOd,c:['XT60: a metade com os contatos escondidos fica do lado da fonte. Vermelho no +, preto no −, como está marcado no plástico.','Fio grosso de silicone: vermelho no borne 3 da fonte, preto no 4.','<b>BUZZER</b> com o XT60 encaixado: vermelho com vermelho apita, vermelho com preto não.','Ligue a fonte ainda sem a ODESC. <b>DCV 50</b> na ponta que vai para a placa: 23 V, com o vermelho positivo. Puxe o plugue e espere o ponteiro cair a zero.','Vermelho no + e preto no − da ODESC. Aperte e puxe.','Resistor de 2 Ω nos dois bornes AUX, sem polaridade. Apoie em metal, longe de fio e de madeira.','Motor: azul no A, verde no C, amarelo no B. Se trocar, não queima, só muda o sentido.','O LM2596 volta a alimentar as ventoinhas.'],
+ ok:'Todos os fios firmes e o + e o − conferidos na ponta antes de entrar na placa.',st:'Dúvida em qualquer fio. É o último ponto antes dos 24 V na placa.',m:'foto de cima, com tudo ligado, antes de pôr na tomada.'},
+{t:'Primeiro giro do motor',v:1,s:'24 V e USB',c:['Base presa na mesa, sem volante, fios longe do motor e ninguém encostando nele.','Uma mão na chave da régua. Se o motor disparar, desligue.','Ligue a fonte e avise o Claude. Ele mede as bobinas, alinha o encoder e gira devagar, com corrente baixa.','Depois de uns minutos, desligue e aproxime a mão da placa, do motor e do resistor.'],
+ ok:'Gira liso nos dois sentidos, sem tranco, e as peças ficam no máximo mornas.',st:'Tranco, vibração forte, zumbido alto ou disparo. Corte a energia.',m:'“pronto, mão na chave”.'},
+{t:'Gravar o FFBeast',s:'USB',f:figOd,c:['Desligue e solte os três fios do motor da ODESC.','USB ligado. Segure o botão <b>BOOT</b>, ligue a fonte, conte até 3 e solte.','O Claude guarda uma cópia do programa original, grava o FFBeast e confere a gravação.','Aperte <b>RESET</b>. O Claude configura encoder em 4096, 15 pares de polos, força em 10% e frenagem baixa.','Desligue, religue os fios do motor, deixe no centro e ligue. Ele se mexe um pouco ao acordar: é a calibração.'],
+ ok:'O notebook enxerga um volante e a posição acompanha o giro.',st:'A placa some do USB depois da calibração. Desligue e avise.',m:'“está em BOOT”.'},
+{t:'Montar na caixa',s:'Tudo desligado',c:['Fonte fora da tomada o tempo todo.','ODESC no fundo, bornes verdes para trás e USB para a direita.','Resistor parafusado na chapa de alumínio, no nicho esquerdo. LM2596 no nicho direito, com espaçador.','Fases pelo lado esquerdo. Os 24 V e o USB entram juntos pelo furo da direita.','Ventoinha do teto soprando para dentro, a de trás puxando para fora, com a grade entre as pás e os fios.','Abraçadeira nos fios: nenhum encosta no motor, nas pás ou no resistor.','Repita os testes frios: + com − não apita, fases com o eixo não apitam, carcaça da fonte com o terra apita.'],
+ ok:'Dá para girar o motor inteiro com a mão sem encostar em nada.',st:'Fio raspando no motor ou perto do resistor.',m:'foto por trás e por cima antes de fechar.'},
+{t:'Volante e jogo',v:1,s:'24 V e PC do jogo',c:['Volante preso com trava-rosca ou porca autotravante.','No Windows, abra os controladores de jogo e confira se o eixo segue o volante.','Gire até o batente com força baixa: ele tem que empurrar de volta para o centro.','No LMU, comece com a força em 20% e suba aos poucos, vendo a temperatura.','Reaperte os bornes depois do primeiro dia.'],
+ ok:'O volante pesa na curva e volta para o centro.',st:'O volante puxa para fora no batente ou na curva. Pare: a força está invertida, e isso se resolve no programa.',m:'como ficou a primeira volta.'}
+];
+
+const $=i=>document.getElementById(i),key='base-dd-passos-v1';
+let d={};try{d=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+$('passos').innerHTML=P.map((p,i)=>{const n=i+1,corpo=`<div class="corpo"><ul class="chk">${p.c.map((c,j)=>`<li><label><input type="checkbox" id="p${n}-${j+1}"${d[`p${n}-${j+1}`]?' checked':''}><span>${c}</span></label></li>`).join('')}</ul><p class="manda">Me mande: ${p.m}</p></div>`,
+ lado=`<div class="lado">${p.f||''}<div class="box ok"${p.f?'':' style="margin-top:0"'}><h3>Deu certo se</h3><p>${p.ok}</p></div><div class="box st"><h3>Pare e me chame se</h3><p>${p.st}</p></div></div>`;
+ return `<section class="band passo" id="p${n}"><div class="in"><div class="hd"><i>${n}</i><h2>${p.t}</h2><span${p.v?' class="v"':''}>${p.s}</span></div><div class="two">${p.f?lado+corpo:corpo+lado}</div></div></section>`}).join('');
+$('nav').innerHTML=P.map((p,i)=>`<a href="#p${i+1}" title="${p.t}" aria-label="Passo ${i+1}: ${p.t}">${i+1}</a>`).join('');
+function pinta(){
+ const f=P.map((p,i)=>p.c.every((_,j)=>$(`p${i+1}-${j+1}`).checked)),k=f.filter(Boolean).length,a=f.indexOf(false);
+ $('conta').textContent=`${k} de ${P.length} passos prontos`;
+ $('ir').textContent=a<0?'Rever do começo':`Ir para o passo ${a+1}: ${P[a].t.toLowerCase().replace('lm2596','LM2596').replace('odesc','ODESC').replace('ffbeast','FFBeast')}`;
+ $('ir').href=`#p${a<0?1:a+1}`;
+ [...$('nav').children].forEach((x,i)=>{x.className=(f[i]?'ok':'')+(i==a?' now':'')});
+ f.forEach((v,i)=>{$(`p${i+1}`).classList.toggle('feito',v)});
+ document.querySelectorAll('[data-p]').forEach(g=>g.classList.toggle('on',f[g.dataset.p-1]));
+}
+$('passos').addEventListener('change',e=>{d[e.target.id]=e.target.checked;try{localStorage.setItem(key,JSON.stringify(d))}catch(x){}pinta()});
+pinta();
+
+// chave do multímetro: 20 posições, sentido horário a partir do OFF
+const D=['OFF','ACV 1000','ACV 250','ACV 50','ACV 10','BUZZER','X10K','X1K','X10','X1','250 mA','25 mA','2,5 mA','100 µA','DCV 0,5','DCV 2,5','DCV 10','DCV 50','DCV 250','DCV 1000'],U=['ACV 250','ACV 10','BUZZER','X1K','X1','DCV 10','DCV 50'];
+$('dial').innerHTML=`<circle cx="200" cy="165" r="78" fill="#23262c"/><rect x="192" y="96" width="16" height="138" rx="4" fill="#3a3f48"/><path d="M200 100V124" stroke="#fff" stroke-width="4"/>`+D.map((n,i)=>{const r=i*Math.PI/10,x=Math.sin(r),y=-Math.cos(r),u=U.includes(n),t=Math.abs(x)<.12?'middle':x>0?'start':'end';
+ return `<circle cx="${200+x*92}" cy="${165+y*92}" r="${u?7:4}" fill="${u?'#c1121f':'#aeb5c0'}"/><text x="${200+x*(u?106:102)}" y="${165+y*(Math.abs(x)<.12?112:108)+5}" font-size="${u?14:11.5}" ${u?'font-weight="600"':'style="fill:#6a717c"'} text-anchor="${t}">${n}</text>`}).join('');
+}
+</script>
+</body>
+</html>
