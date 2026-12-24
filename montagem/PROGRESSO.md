@@ -9,17 +9,29 @@ Fonte, LM2596, ventoinhas, ODESC, encoder e motor já funcionam, com o Odrive-Wh
 
 | Peça | Feito | Falta |
 | --- | --- | --- |
-| Tomada | Medida de novo em 24/12: 220 V, **sem terra**. O Davi decidiu seguir sem terra | DR de 30 mA continua recomendado |
+| Tomada | A primeira medida em 24/12 deu 220 V, **sem terra**. A régua do desktop, medida depois, provavelmente **tem terra** e a fonte foi aterrada nela (passo 40) | DR de 30 mA continua recomendado |
 | Fonte ROMAZ 24 V 20 A | Testes frios passaram em 24/12 (8 e 9 isolados da carcaça e do 4; 7 na carcaça; sem curto em 3-4 e 8-9); chavinha em 220. Ligada e regulada em 20 V. **Hoje está em 18 V**, porque o Davi mexeu de leve na regulagem sem querer; decidido deixar assim | Travar com esmalte. Subir só se faltar velocidade |
 | LM2596 | 4 fios soldados: vermelhos em IN+ e OUT+, pretos em IN− e OUT−. Regulado em **10 V** (o Davi não quer as ventoinhas no máximo) | Travar o parafuso com esmalte |
 | Ventoinhas Rise RM-BK-01-FB, 12 V | Polaridade achada pelo Molex (foto). As duas giram juntas em 10 V, sem a tensão cair | Emendas definitivas na caixa |
-| Motor | Pesa igual com qualquer par de fios juntos; ACV 10 parecido nos 3 pares (~2 V). Ligado na ODESC e girou nos dois sentidos; fez força com o Odrive-Wheel. **Azul A, verde C, amarelo B: não trocar, a calibração depende disso** | Foto e etiqueta nos fios |
+| Motor | Pesa igual com qualquer par de fios juntos; ACV 10 parecido nos 3 pares (~2 V). Ligado na ODESC e girou nos dois sentidos; fez força com o Odrive-Wheel. **Azul A, verde C, amarelo B: não trocar, a calibração depende disso** | O Davi preferiu não etiquetar: consultar as cores aqui |
 | Encoder | 5 emendas soldadas (com o Z) e isoladas; cores conferidas e sem curto entre elas. Encaixado na ODESC: os 5 V se mantiveram | Pronto: 4096 por volta, lido pelo USB |
 | Resistores | O de 2 Ω mede 2 e está isolado do corpo | O de 12 Ω (reserva) não foi medido |
-| ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos. Depois direto na fonte, sem erros; Odrive-Wheel gravado e calibrado | Partida automática |
+| ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos. Depois direto na fonte, sem erros; Odrive-Wheel gravado e calibrado | Partida automática, centro e mola salvos e testados. Faltam as ventoinhas |
 | XT60 | Descartado em 24/12: o Davi não conseguiu soldar nele | Fio direto, sem emenda, do borne 3 ao + e do 4 ao − da ODESC |
 
-**Para continuar:** passo 39, em "Próximos passos", logo abaixo.
+## Onde paramos (24/12/2026, noite)
+
+A base está no case, no USB do desktop, com volante, centro e força do LMU **no sentido certo**. Detalhes nos passos 40 e 41, abaixo.
+
+- **Salvo na placa:** partida automática, centro (`zeroofs` 269.473), mola 180, amortecedor 100, 5 Nm, corrente em 5 A (~2,6 Nm), corte acima
+  de 3,6 volta/s. Ao ligar, ela gira sozinha, arma e volta ao reto: **mãos fora**, com o volante quase reto antes.
+- **LMU:** inversão ligada **no jogo**. O arquivo ficou em **25%, testado com 2 Nm**. Com os 5 Nm de agora, **baixar para 10% antes de jogar**.
+- **O motor ficou solto** no fim da sessão; ele arma sozinho quando a base for religada.
+
+**Próximo:** religar, pôr o LMU em 10%, ligar `ow_vigia_windows.ps1` antes da pista e subir de 5 em 5%. O corte da vigia nunca foi testado de
+verdade, e uma batida com a força já corrigida também não. Faltam as ventoinhas, **antes de subir a força**, o esmalte nas regulagens da fonte e
+do LM2596, pedais (hoje no controle) e confirmar se o dissipador de alumínio da ODESC foi tirado.
+
 O multímetro foi conferido nos 5 V e 3,3 V da ODESC, então os 20 V da fonte são confiáveis.
 
 ## Próximos passos
@@ -86,11 +98,72 @@ Certo: 4096 contagens por volta, e a marca volta ao mesmo número. Nunca soltar 
   **Primeira força em 24/12:** mola de centro de ~0,8 Nm (maxtorque 5, idlespring 180, axisdamper 20, não salvos) puxou para o lado certo e
   parou a 1 a 6° do centro; pico de 2,1 A, placa a 36 °C, sem erros. Falta: impressão do Davi sobre o cogging e testar a compensação.
 - Passo 40: montar na caixa (15).
+  **Medidas antes de montar (24/12, no desktop):** fonte sem a placa, 19 V em DCV 50. Tensão de fuga entre o − da ODESC e o metal do USB do
+  desktop ligado: 50 em ACV 250 (escala entendida pela conversa) e 20 em ACV 50. Caiu ao trocar de escala: indica fuga fraca, de alta
+  impedância. Isso era com a fonte **sem** terra.
+  O Davi vai montar primeiro com o case aberto e sem ventoinhas.
+  **Decisões do Davi (24/12):** não vai comprar isolador USB nem etiquetar os fios do motor (consultar as cores no registro, seção 1).
+  **Régua do desktop, medida em ACV 250:** ~220 entre os furos de fora e ~127 de cada um ao do meio: provavelmente tem terra (a qualidade
+  não foi testada; as notas anteriores diziam tomada sem terra). Usar sempre esta régua.
+  **Fonte aterrada em 24/12:** plugue de 3 pinos, azul do borne 7 ao pino do meio; os 4 testes de continuidade passaram. Com a fonte e o PC na
+  mesma régua, a fuga caiu para ~1 V em ACV 10. **USB do desktop liberado**, encaixando e tirando o cabo só com tudo fora da tomada.
+  **USB no desktop testado em 24/12:** só a ODESC na fonte, sem motor, encoder e resistor. O Windows reconheceu sem driver extra (controle de
+  jogo e serial COM7). Lido: 18,4 V, sem erros, 36,9 °C, calibração salva intacta, partida automática desligada.
+  **No case, tudo ligado (24/12), USB no desktop:** 18,4 V, sem erros, 33 °C, motor solto. Girado à mão 4 voltas e de volta: índice Z achado na
+  primeira volta (a contagem zera nele), ~4 voltas medidas e retorno perto da marca. LM2596 e ventoinhas fora.
+  **Motor armado no case por 20 s (24/12), pelo Windows** com `ferramentas/bancada/ow_mola_windows.ps1` (move o motor; não salva nada): sem erros,
+  18,3 a 18,4 V, placa a 36,7 °C. Ninguém puxou o motor, então a mola ainda não foi sentida no case.
+  **Mola no case por 40 s (24/12), com o Davi puxando:** de −91° a +122°, voltou para 2 a 6° do centro, pico de 2,4 A e 2,3 volta/s, 18,3 a
+  18,4 V, placa a 37,7 °C, sem erros nem corte. Mola não salva, motor solto no fim. O Davi sentiu **liso**: compensação de cogging deixada de lado. Volante espera o **cubo**, que ainda não está pronto.
+  **Partida automática, lida no código 1.1.4 (antes de testar):** `axis0.config.startup_encoder_index_search=1` e
+  `axis0.config.startup_closed_loop_control=1`, salvos com `ss`. A cada ligada o motor gira sozinho num sentido só, a ~0,4 volta/s e 5 A, até o
+  índice Z (até ~1 volta), e arma. Se não achar o índice, para após ~7 voltas e, pelo código, dá erro ao armar em vez de fazer força.
+  Não centraliza: isso exige `axis.idlespring` maior que 0 (age quando não há força do jogo) e o centro capturado e salvo, já com o volante.
+  **Ensaio passou (24/12)**, com `ferramentas/bancada/ow_partida_windows.ps1`: achou o índice em 1,8 s e 0,31 volta, armou 3 s sem força e
+  sem se mexer, sem erros, placa a 37,4 °C.
+  **SALVA na placa em 24/12:** depois do reinício achou o índice e armou sozinha (estado 8), sem erros; os outros 23 valores conferidos não
+  mudaram. **Ao receber energia o motor gira sozinho, mesmo com o PC desligado:** mãos longe, e plugue fora para mexer na base.
+  Para desfazer: as duas opções em 0 e `ss`. **Religada (24/12, 18:05):** girou, parou e
+  armou sozinha, sem erros, 18,4 V, 38,5 °C. O PC ficou ligado; só a base foi religada. O centro ainda é um ponto qualquer: o Davi marca com o
+  volante reto. Não tirar o plugue da fonte com o USB ligado ao PC em uso: ela perde o terra e a fuga volta; desligar pela chave.
 - Passo 41: volante e jogo (16).
+  **Centro (24/12):** com o volante relatado como reto, a placa leu 27,6° depois do índice Z (contagem 314, `axis.zeroofs` 0). Nada marcado.
+  A busca ao ligar é sempre no sentido negativo: se o volante estiver mais de ~27° para esse lado, acha o índice anterior e o centro sai uma
+  volta errado. Sugerido prender o cubo meia volta girado no motor (furos a cada 60°): fica a ~208° do índice, com folga nos dois lados.
+  **Cubo girado (24/12):** reto na contagem -1030 (-90,5°), igual a 269,5° depois do índice anterior. Parece ter andado 2 furos (ou 4), não 3;
+  serve: folga de ~90° para um lado e ~270° para o outro. Ao ligar perto do reto, a contagem do reto será +3066: por isso gravar
+  `axis.zeroofs=269.473` e `sys.save!`, **não** `zeroenc` nesta posição. **Gravado** (38 escritas, 0 erros); continuou depois de religar.
+  **Conferido com o volante montado:** saindo do reto, a busca andou cerca de 3/4 de volta e parou em -273,5°, então o reto dá -1,6°, sem
+  volta errada.
+  **Voltou sozinho ao centro** com mola 100 e amortecedor 150 (não salvos): de -273,5° a -13,6° em ~2,7 s, até 0,35 volta/s, pico de 0,8 A, sem
+  erros. Parou 13,6° antes: o atrito vence a mola fraca. O amortecedor age também dentro do jogo; a mola, só sem força do jogo.
+  **Teste com mola 180 e amortecedor 100:** de -95,9° a -2,6° em menos de 0,5 s, até 1,09 volta/s medida, pico de 0,6 A, sem passar do ponto
+  nem erros. O reto a olho marca cerca de -2°, então parou praticamente reto.
+  **Mola 180 e amortecedor 100 salvos na placa em 24/12** (38 escritas, 0 erros). Ao ligar, deve girar até o índice, armar e voltar rápido ao
+  reto: mãos fora. **Conferido religando (18:20):** voltou sozinho e parou reto, em -2,2° (contagem 3041, prevista 3066), armado, sem erros,
+  18,4 V, 38,3 °C. Eixo certo no Windows nos dois sentidos; o Davi não sente
+  100% reto (atrito, deixado assim).
+  **Primeiro teste no LMU (24/12), pedais no controle:** direção e força funcionaram; numa batida na parede o volante voltou com tudo e a placa
+  soltou o motor. Lido: `controller.error` 1 = **sobrevelocidade** (corta acima de 3,6 volta/s: `vel_limit` 3 x 1,2), `axis0.error` 576,
+  `error` 0, 18,35 V, 38 °C, calibração e centro intactos. A força
+  do jogo estava em **25%** . `motor.error` 456340275 não decifrado; sumiu ao limpar com `sc` e não voltou. Rearmado sem erros.
+  Sem gravação do momento.
+  **Segundo teste, gravado (`registros/2026-12-24-lmu-teste.csv`): força do jogo INVERTIDA.** Com o volante fora do centro, em 92% das leituras
+  empurrou para fora. Chegou a 3,84 volta/s e a placa soltou de novo por sobrevelocidade, com 18,2 V ou mais e 40 °C.
+  O arquivo do LMU ainda dizia ~25% (2496 de 10000) e `Invert Force Feedback: false`. A porcentagem do jogo **não limitou** a força: pediu até
+  3,8 Nm. Próximo: ligar a inversão **no LMU** (e não também `axis.ffbinvert`), 10%, e limitar a placa a 2 Nm antes de voltar à pista.
+  **Feito em 24/12, por volta das 18:45:** a mudança pela tela do LMU não ficou salva; corrigida com o jogo fechado em `UserData/player/direct input.json` (inverter
+  `true`, força 1000 = 10%), com cópia em `direct input.json.bak-20261224`. Placa com `maxtorque` 2, mola 255 e amortecedor 250, **não salvos**:
+  ao religar voltam 5, 180 e 100. Rearmada sem erros. A mola não puxou (0 Nm a -35°): parece que a placa ainda considera a força do jogo ativa.
+
+  **Sentido resolvido:** o LMU manteve o arquivo e o Davi sentiu puxar para o reto nos dois lados. Gravado em
+  `registros/2026-12-24-lmu-invertido.csv` com `ow_vigia_windows.ps1` (solta o motor se disparar): 0,82 volta/s, 1,07 Nm e 1,3 A no máximo, 41 °C,
+  sem erros nem corte. 10% ficou muito fraco; em **25%** ele sentiu melhor. **Decisão do Davi:** manter 5 Nm na
+  placa e dosar no LMU. Os 2 Nm não foram salvos. 25% com 2 Nm equivale a **10% com 5 Nm**; o motor segue limitado a 5 A (~2,6 Nm). Para tirar: `axis.idlespring=0`, `axis.axisdamper=0` e `sys.save!`.
 
 ## Como ficou ligado
 
-**Cabo de força:** 3 x 0,75 mm², plugue de 2 pinos. Preto no borne 8, branco no 9; azul não vai ao plugue, fica isolado. Borne 7 vazio.
+**Cabo de força:** 3 x 0,75 mm², plugue de 3 pinos. Preto no borne 8 e branco no 9 (as duas fases); **azul no 7 é o terra**, no pino do meio.
 
 **Saída da fonte:** os dois fios de silicone são pretos. **Com fita = + (borne 3)**, sem fita = − (borne 4). Vão direto até a ODESC, sem XT60. O
 LM2596 está **fora**; quando voltar, entra junto no + e no − dela.
@@ -102,11 +175,13 @@ outro lado, ver se aparece 110V ou 115V, e voltar até aparecer 220V. Se não ap
 
 ## Mudanças por causa da tomada sem terra
 
+**Desde 24/12 a fonte está aterrada pela régua do desktop.** O que segue vale se ela for usada em tomada sem terra.
+
 A fonte funciona sem terra, mas a carcaça de metal pode ficar com tensão se algo falhar. Recomendado: DR de 30 mA.
 
 - Fonte sobre madeira seca, tampinha fechada, ninguém encosta na carcaça com o plugue na tomada.
 - Ajustes da fonte e do LM2596 só com o plugue fora: girar um pouco, ligar, medir, repetir.
-- O cabo não tem pino terra, então o borne 7 fica vazio. Nunca ligar o 7 no neutro ou na outra fase.
+- Nunca ligar o borne 7 no neutro ou em uma fase.
 - Antes de ligar o USB no notebook, medir a tensão de fuga entre a fonte e o notebook.
 
 ## Resistor de frenagem: 2 Ω
