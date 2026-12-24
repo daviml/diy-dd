@@ -1,5 +1,6 @@
 # Progresso da montagem
 
+**Leia também o registro completo da sessão de 24/12: [BANCADA-2026-12-24.md](BANCADA-2026-12-24.md)** (medidas, configuração salva, scripts).
 Roteiro com desenhos: [index.html](index.html) (abrir no navegador). Este arquivo diz onde paramos e o que saiu diferente do roteiro.
 
 ## Situação em 24/12/2026
@@ -9,13 +10,13 @@ Fonte, LM2596, ventoinhas, ODESC, encoder e motor já funcionam, com o Odrive-Wh
 | Peça | Feito | Falta |
 | --- | --- | --- |
 | Tomada | Medida de novo em 24/12: 220 V, **sem terra**. O Davi decidiu seguir sem terra | DR de 30 mA continua recomendado |
-| Fonte ROMAZ 24 V 20 A | Testes frios passaram em 24/12 (8 e 9 isolados da carcaça e do 4; 7 na carcaça; sem curto em 3-4 e 8-9); chavinha em 220. Ligada e regulada em **20 V**, firme por 2 min | Subir para 23 V só se faltar velocidade ou o FFBeast reclamar de tensão baixa |
+| Fonte ROMAZ 24 V 20 A | Testes frios passaram em 24/12 (8 e 9 isolados da carcaça e do 4; 7 na carcaça; sem curto em 3-4 e 8-9); chavinha em 220. Ligada e regulada em 20 V. **Hoje está em 18 V**, porque o Davi mexeu de leve na regulagem sem querer; decidido deixar assim | Travar com esmalte. Subir só se faltar velocidade |
 | LM2596 | 4 fios soldados: vermelhos em IN+ e OUT+, pretos em IN− e OUT−. Regulado em **10 V** (o Davi não quer as ventoinhas no máximo) | Travar o parafuso com esmalte |
 | Ventoinhas Rise RM-BK-01-FB, 12 V | Polaridade achada pelo Molex (foto). As duas giram juntas em 10 V, sem a tensão cair | Emendas definitivas na caixa |
-| Motor | Pesa igual com qualquer par de fios juntos; ACV 10 parecido nos 3 pares (~2 V). Ligado na ODESC e girou nos dois sentidos | FFBeast |
-| Encoder | 4 emendas soldadas e isoladas; cores conferidas e sem curto entre elas. Encaixado na ODESC: os 5 V se mantiveram | Pronto: 4096 por volta, lido pelo USB |
+| Motor | Pesa igual com qualquer par de fios juntos; ACV 10 parecido nos 3 pares (~2 V). Ligado na ODESC e girou nos dois sentidos; fez força com o Odrive-Wheel. **Azul A, verde C, amarelo B: não trocar, a calibração depende disso** | Foto e etiqueta nos fios |
+| Encoder | 5 emendas soldadas (com o Z) e isoladas; cores conferidas e sem curto entre elas. Encaixado na ODESC: os 5 V se mantiveram | Pronto: 4096 por volta, lido pelo USB |
 | Resistores | O de 2 Ω mede 2 e está isolado do corpo | O de 12 Ω (reserva) não foi medido |
-| ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos | Os 20 V (USB já funciona) |
+| ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos. Depois direto na fonte, sem erros; Odrive-Wheel gravado e calibrado | Partida automática |
 | XT60 | Descartado em 24/12: o Davi não conseguiu soldar nele | Fio direto, sem emenda, do borne 3 ao + e do 4 ao − da ODESC |
 
 **Para continuar:** passo 39, em "Próximos passos", logo abaixo.
@@ -60,8 +61,8 @@ Certo: 4096 contagens por volta, e a marca volta ao mesmo número. Nunca soltar 
 ### Depois
 
 - Passo 37 (feito em 24/12): fiação de potência (12), **sem XT60**, com a fonte em **20 V**, não nos 23 V do roteiro. ODESC já ligada direto na fonte, sem erros.
-  A regulagem da fonte caiu sozinha de 20 para **18 V** (multímetro 18, ODESC 17,7, firme por 45 s); fica em 18 para o primeiro giro.
-  Travar o parafuso com esmalte e conferir a tensão a cada ligada: se ele oscilar para cima, passa dos 24 V da placa. Entre 3 e 4 da fonte
+  A fonte passou de 20 para **18 V porque o Davi mexeu de leve na "chavinha"** (não foi defeito; ver o registro, seção 2). Multímetro 18, ODESC 17,7, firme por 45 s.
+  Travar o parafuso com esmalte e conferir a tensão a cada ligada: se ele for mexido para cima, passa dos 24 V da placa. Entre 3 e 4 da fonte
   o buzzer apita, mas são ~200 Ω, não curto. Motor e resistor de 2 Ω ligados; falta o LM2596 de volta.
 - Passo 38 (feito em 24/12): primeiro giro (13). Motor: 0,225 Ω e 0,405 mH; 15 pares de polos confirmados; encoder alinhado sem erro.
   Girou a 0,3 volta/s nos dois sentidos com limite de 5 A: média 0,32 e 0,26, oscilando de 0,25 a 0,40 na ida (ganhos baixos, sem ajuste),
@@ -72,8 +73,8 @@ Certo: 4096 contagens por volta, e a marca volta ao mesmo número. Nunca soltar 
   **Entrar no modo de gravação:** com a placa em modo normal, `python3 ferramentas/modo_dfu.py dfu` (chama o enter_dfu_mode do programa de
   fábrica). Funcionou em 24/12; pelo botão BOOT ela nunca apareceu no USB, nem com RESET nem religando a energia.
   Se uma gravação falhar no meio, esse comando deixa de existir: aí o resgate é o SWD, com a Pico como gravador.
-  **Programa original copiado** em `ferramentas/firmware/odesc-original-20261224-052914.bin` (1 MB, fora do git, só no notebook HP).
-  **Odrive-Wheel 1.1.4 baixado e conferido** (sha256 ca0e014f…) em `ferramentas/firmware/odrive-wheel-v1.1.4.bin`, fora do git.
+  **Programa original copiado** no repo privado `Davi`, em `PLANEJAMENTO/volante-dd/firmware/odesc-original-20261224-052914.bin` (1 MB).
+  **Odrive-Wheel 1.1.4 baixado e conferido** (sha256 ca0e014f…) na mesma pasta, `odrive-wheel-v1.1.4.bin`.
   **GRAVADO na placa em 24/12 às 05:42**, conferido byte a byte; aparece no USB como volante com force feedback. `vbusdiv` já em 11 e salvo.
   Para voltar atrás: comando `sd` pela serial põe em modo de gravação, e aí é gravar a cópia do original.
   Ele vem para a placa de 56 V: na primeira ligada, **antes de tudo, `sys.vbusdiv=11`** (ODESC V4.2 de 24 V), salvar, reiniciar e conferir
@@ -91,8 +92,8 @@ Certo: 4096 contagens por volta, e a marca volta ao mesmo número. Nunca soltar 
 
 **Cabo de força:** 3 x 0,75 mm², plugue de 2 pinos. Preto no borne 8, branco no 9; azul não vai ao plugue, fica isolado. Borne 7 vazio.
 
-**Saída da fonte:** os dois fios de silicone são pretos. **Com fita = + (borne 3)**, sem fita = − (borne 4). Vão até a ODESC, e o
-LM2596 entra junto no + e no − dela.
+**Saída da fonte:** os dois fios de silicone são pretos. **Com fita = + (borne 3)**, sem fita = − (borne 4). Vão direto até a ODESC, sem XT60. O
+LM2596 está **fora**; quando voltar, entra junto no + e no − dela.
 
 **Ventoinhas:** preto **liso é o +12 V** (pino 1); preto **com faixa cinza é o −** (pino 2).
 
