@@ -61,7 +61,7 @@ Certo: 4096 contagens por volta, e a marca volta ao mesmo número. Nunca soltar 
 ### Depois
 
 - Passo 37 (feito em 24/12): fiação de potência (12), **sem XT60**, com a fonte em **20 V**, não nos 23 V do roteiro. ODESC já ligada direto na fonte, sem erros.
-  A fonte passou de 20 para **18 V porque o Davi mexeu de leve na "chavinha"** (não foi defeito; ver o registro, seção 2). Multímetro 18, ODESC 17,7, firme por 45 s.
+  A fonte passou de 20 para **18 V porque o Davi mexeu de leve na regulagem** (confirmado por ele; não foi defeito nem a chave 110/220; ver o registro, seção 2). Multímetro 18, ODESC 17,7, firme por 45 s.
   Travar o parafuso com esmalte e conferir a tensão a cada ligada: se ele for mexido para cima, passa dos 24 V da placa. Entre 3 e 4 da fonte
   o buzzer apita, mas são ~200 Ω, não curto. Motor e resistor de 2 Ω ligados; falta o LM2596 de volta.
 - Passo 38 (feito em 24/12): primeiro giro (13). Motor: 0,225 Ω e 0,405 mH; 15 pares de polos confirmados; encoder alinhado sem erro.
