@@ -22,7 +22,7 @@ AQUI = Path(__file__).resolve().parent
 HEX = AQUI / "firmware" / "ffbeast-wheel-odrive-RC.26.1.1.hex"
 HEX_SHA = "d1a8457f3f59575b0982b5b956e11510ea70dbecd8487e36978d2a8c5b494427"
 FLASH = 0x08000000
-ESTADOS = {("1209", "0d3"): "odrive", ("0483", "df11"): "boot", ("045b", "59d7"): "ffbeast"}
+ESTADOS = {("1209", "0d3"): "odrive", ("1209", "0d40"): "odrive-wheel", ("0483", "df11"): "boot", ("045b", "59d7"): "ffbeast"}
 
 
 def usb():
@@ -232,7 +232,7 @@ if __name__ == "__main__":
     if not a or a[0] not in ("achar", "odrive", "backup", "gravar", "ffb"):
         sys.exit(__doc__)
     if a[0] == "achar":
-        nomes = dict(odrive="programa de fábrica (ODrive)", boot="modo de gravação (BOOT)", ffbeast="FFBeast")
+        nomes = {"odrive-wheel": "Odrive-Wheel"} | dict(odrive="programa de fábrica (ODrive)", boot="modo de gravação (BOOT)", ffbeast="FFBeast")
         print("\n".join(f"{nomes[e]}  [{i}] {n}" for e, i, n in usb()) or "Nenhuma ODESC no USB")
     else:
         dict(odrive=odrive, backup=backup, gravar=gravar, ffb=ffb)[a[0]](a[1:])

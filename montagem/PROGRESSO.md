@@ -4,7 +4,7 @@ Roteiro com desenhos: [index.html](index.html) (abrir no navegador). Este arquiv
 
 ## Situação em 24/12/2026
 
-Fonte, LM2596, ventoinhas e ODESC (em 10 V) já funcionam; encoder e motor ainda não receberam energia. "Feito" abaixo é o que o Davi relatou na bancada; as fotos conferidas estão indicadas.
+Fonte, LM2596, ventoinhas, ODESC, encoder e motor já funcionam, com o Odrive-Wheel gravado na placa. "Feito" abaixo é o que o Davi relatou na bancada; as fotos conferidas estão indicadas.
 
 | Peça | Feito | Falta |
 | --- | --- | --- |
@@ -12,21 +12,21 @@ Fonte, LM2596, ventoinhas e ODESC (em 10 V) já funcionam; encoder e motor ainda
 | Fonte ROMAZ 24 V 20 A | Testes frios passaram em 24/12 (8 e 9 isolados da carcaça e do 4; 7 na carcaça; sem curto em 3-4 e 8-9); chavinha em 220. Ligada e regulada em **20 V**, firme por 2 min | Subir para 23 V só se faltar velocidade ou o FFBeast reclamar de tensão baixa |
 | LM2596 | 4 fios soldados: vermelhos em IN+ e OUT+, pretos em IN− e OUT−. Regulado em **10 V** (o Davi não quer as ventoinhas no máximo) | Travar o parafuso com esmalte |
 | Ventoinhas Rise RM-BK-01-FB, 12 V | Polaridade achada pelo Molex (foto). As duas giram juntas em 10 V, sem a tensão cair | Emendas definitivas na caixa |
-| Motor | Pesa igual com qualquer par de fios juntos; ACV 10 parecido nos 3 pares (~2 V) | Ligar na ODESC (fios já testados: isolados do eixo) |
-| Encoder | 4 emendas soldadas e isoladas; cores conferidas e sem curto entre elas. Encaixado na ODESC: os 5 V se mantiveram | Ler a contagem pelo USB |
+| Motor | Pesa igual com qualquer par de fios juntos; ACV 10 parecido nos 3 pares (~2 V). Ligado na ODESC e girou nos dois sentidos | FFBeast |
+| Encoder | 4 emendas soldadas e isoladas; cores conferidas e sem curto entre elas. Encaixado na ODESC: os 5 V se mantiveram | Pronto: 4096 por volta, lido pelo USB |
 | Resistores | O de 2 Ω mede 2 e está isolado do corpo | O de 12 Ω (reserva) não foi medido |
-| ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos | Tensão de fuga, USB, depois os 20 V |
-| XT60 | — | Identificar as metades e soldar |
+| ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos | Os 20 V (USB já funciona) |
+| XT60 | Descartado em 24/12: o Davi não conseguiu soldar nele | Fio direto, sem emenda, do borne 3 ao + e do 4 ao − da ODESC |
 
-**Para continuar:** passo 34, em "Próximos passos", logo abaixo.
+**Para continuar:** passo 39, em "Próximos passos", logo abaixo.
 O multímetro foi conferido nos 5 V e 3,3 V da ODESC, então os 20 V da fonte são confiáveis.
 
 ## Próximos passos
 
-A numeração segue a conversa de 24/12 na bancada; os passos 1 a 33 estão feitos. Entre parênteses, o passo do [index.html](index.html).
+A numeração segue a conversa de 24/12 na bancada; os passos 1 a 38 estão feitos. Entre parênteses, o passo do [index.html](index.html).
 Passar ao Davi **um passo de cada vez** e esperar o resultado.
 
-### Passo 34: preparar o notebook
+### Passo 34: preparar o notebook (feito em 24/12, dfu-util 0.11)
 
 Base fora da tomada, nada ligado no USB. Usar o notebook HP (Linux), não o desktop, que fica na tomada sem terra.
 
@@ -35,7 +35,7 @@ Base fora da tomada, nada ligado no USB. Usar o notebook HP (Linux), não o desk
 
 Certo: termina com "Pronto" e a versão do `dfu-util`.
 
-### Passo 35: medir a tensão de fuga
+### Passo 35: medir a tensão de fuga (feito em 24/12: 1 a 2 V em ACV 10)
 
 Cabo USB ainda fora. A ODESC está nos 10 V do LM2596, com o encoder encaixado e sem motor.
 
@@ -46,7 +46,10 @@ Cabo USB ainda fora. A ODESC está nos 10 V do LM2596, com o encoder encaixado e
 
 Certo: em ACV 10, até uns 2 V. Se ficar alto em qualquer escala, não ligar o USB.
 
-### Passo 36: USB e leitura do encoder (11)
+### Passo 36: USB e leitura do encoder (11) (feito em 24/12)
+
+Volta lenta: 4114 contagens. 5 voltas rápidas e 5 de volta (até ~0,85 volta/s): parou em 4116, sem perder contagem. ODESC no USB como
+ODrive 3.6-24V, 9,3 V na entrada, sem erros. O programa de fábrica está com cpr 8192 e 7 pares de polos: trocar para 4096 e 15 antes do giro.
 
 1. Tudo desligado: encaixar o cabo USB-C na ODESC e no notebook. Marcar uma posição do motor com fita.
 2. Ligar a fonte. O Claude roda `python3 ferramentas/dd.py achar`, depois `odrive info` e `odrive encoder`.
@@ -56,9 +59,31 @@ Certo: 4096 contagens por volta, e a marca volta ao mesmo número. Nunca soltar 
 
 ### Depois
 
-- Passo 37: fiação de potência (12), com a fonte em **20 V**, não nos 23 V do roteiro.
-- Passo 38: primeiro giro do motor (13).
-- Passo 39: gravar o FFBeast (14).
+- Passo 37 (feito em 24/12): fiação de potência (12), **sem XT60**, com a fonte em **20 V**, não nos 23 V do roteiro. ODESC já ligada direto na fonte, sem erros.
+  A regulagem da fonte caiu sozinha de 20 para **18 V** (multímetro 18, ODESC 17,7, firme por 45 s); fica em 18 para o primeiro giro.
+  Travar o parafuso com esmalte e conferir a tensão a cada ligada: se ele oscilar para cima, passa dos 24 V da placa. Entre 3 e 4 da fonte
+  o buzzer apita, mas são ~200 Ω, não curto. Motor e resistor de 2 Ω ligados; falta o LM2596 de volta.
+- Passo 38 (feito em 24/12): primeiro giro (13). Motor: 0,225 Ω e 0,405 mH; 15 pares de polos confirmados; encoder alinhado sem erro.
+  Girou a 0,3 volta/s nos dois sentidos com limite de 5 A: média 0,32 e 0,26, oscilando de 0,25 a 0,40 na ida (ganhos baixos, sem ajuste),
+  ~0,5 A de média e 1 A de pico, 17,7 V firmes, placa a 36 °C. A configuração ficou só na memória da placa, não foi salva.
+- Passo 39: programa do volante (14). O Davi escolheu testar primeiro o **Odrive-Wheel** (github.com/eagabriel/Odrive-Wheel); FFBeast é o plano B.
+  Ordem: copiar o programa original, emendar o fio Z (amarelo com amarelo), gravar **só com o pode do Davi**, testar sem a compensação de
+  cogging e depois com ela.
+  **Entrar no modo de gravação:** com a placa em modo normal, `python3 ferramentas/modo_dfu.py dfu` (chama o enter_dfu_mode do programa de
+  fábrica). Funcionou em 24/12; pelo botão BOOT ela nunca apareceu no USB, nem com RESET nem religando a energia.
+  Se uma gravação falhar no meio, esse comando deixa de existir: aí o resgate é o SWD, com a Pico como gravador.
+  **Programa original copiado** em `ferramentas/firmware/odesc-original-20261224-052914.bin` (1 MB, fora do git, só no notebook HP).
+  **Odrive-Wheel 1.1.4 baixado e conferido** (sha256 ca0e014f…) em `ferramentas/firmware/odrive-wheel-v1.1.4.bin`, fora do git.
+  **GRAVADO na placa em 24/12 às 05:42**, conferido byte a byte; aparece no USB como volante com force feedback. `vbusdiv` já em 11 e salvo.
+  Para voltar atrás: comando `sd` pela serial põe em modo de gravação, e aí é gravar a cópia do original.
+  Ele vem para a placa de 56 V: na primeira ligada, **antes de tudo, `sys.vbusdiv=11`** (ODESC V4.2 de 24 V), salvar, reiniciar e conferir
+  com os ~18 V. Sem isso ele lê ~30,6 V e bloqueia por tensão alta. Depois: resistor 2 Ω, corte em 23 V, 15 pares de polos, 0,517 Nm/A,
+  5 A, encoder incremental de 4096 com índice Z, controle de torque e força baixa.
+  Fio Z emendado (amarelo com amarelo) e **testado**: a placa achou o índice na primeira volta. Motor, resistor e encoder religados.
+  **Calibrado no Odrive-Wheel e salvo na placa:** 0,218 Ω, 0,387 mH, phase_offset 782, sentido -1, 5 A, corte em 23 V. A cada ligada o motor
+  precisa passar pelo índice Z (girar até uma volta) antes de ficar pronto.
+  **Primeira força em 24/12:** mola de centro de ~0,8 Nm (maxtorque 5, idlespring 180, axisdamper 20, não salvos) puxou para o lado certo e
+  parou a 1 a 6° do centro; pico de 2,1 A, placa a 36 °C, sem erros. Falta: impressão do Davi sobre o cogging e testar a compensação.
 - Passo 40: montar na caixa (15).
 - Passo 41: volante e jogo (16).
 
