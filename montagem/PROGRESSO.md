@@ -19,20 +19,62 @@ Fonte, LM2596, ventoinhas, ODESC, encoder e motor já funcionam, com o Odrive-Wh
 | ODESC V4.2 24 V | Testes frios passaram; ligada em 10 V pelo LM2596: LED aceso, nada esquentou, 5 V e 3,3 V certos. Depois direto na fonte, sem erros; Odrive-Wheel gravado e calibrado | Partida automática, centro e mola salvos e testados. Faltam as ventoinhas |
 | XT60 | Descartado em 24/12: o Davi não conseguiu soldar nele | Fio direto, sem emenda, do borne 3 ao + e do 4 ao − da ODESC |
 
-## Onde paramos (24/12/2026, noite)
+## Onde paramos (26/12/2026)
 
-A base está no case, no USB do desktop, com volante, centro e força do LMU **no sentido certo**. Detalhes nos passos 40 e 41, abaixo.
+A base está no case aberto, sem ventoinhas, no USB do desktop (Windows, **COM7**), com o volante montado. O ímã do encoder foi mexido em 26/12;
+encoder recalibrado, centro remarcado e tudo conferido desligando e ligando a régua. **Ninguém andou no LMU depois disso.**
 
-- **Salvo na placa:** partida automática, centro (`zeroofs` 269.473), mola 180, amortecedor 100, 5 Nm, corrente em 5 A (~2,6 Nm), corte acima
-  de 3,6 volta/s. Ao ligar, ela gira sozinha, arma e volta ao reto: **mãos fora**, com o volante quase reto antes.
-- **LMU:** inversão ligada **no jogo**. O arquivo ficou em **25%, testado com 2 Nm**. Com os 5 Nm de agora, **baixar para 10% antes de jogar**.
-- **O motor ficou solto** no fim da sessão; ele arma sozinho quando a base for religada.
+**Estes valores substituem os de 24/12 no resto dos documentos:**
 
-**Próximo:** religar, pôr o LMU em 10%, ligar `ow_vigia_windows.ps1` antes da pista e subir de 5 em 5%. O corte da vigia nunca foi testado de
-verdade, e uma batida com a força já corrigida também não. Faltam as ventoinhas, **antes de subir a força**, o esmalte nas regulagens da fonte e
-do LM2596, pedais (hoje no controle) e confirmar se o dissipador de alumínio da ODESC foi tirado.
+| Salvo na placa | Valor |
+| --- | --- |
+| `encoder.config.phase_offset` | **2133** + 0,975809, sentido -1 (era 782) |
+| `axis.zeroofs` (centro) | **290.654**, contagem 3307 (era 269.473, contagem 3066) |
+| Partida | `startup_encoder_index_search=1` e `startup_closed_loop_control=1` |
+| Mola / amortecedor | `axis.idlespring=180`, `axis.axisdamper=100` |
+| Força | `axis.maxtorque=5`; a corrente em 5 A segura em ~2,6 Nm |
+| Outros | `axis.range=900`, `axis.invert=0`, `axis.ffbinvert=0`; corte acima de 3,6 volta/s |
+
+- **LMU:** `direct input.json` com força em **10%** e inversão **ligada** (só no jogo, nunca também na placa). Os 25% aprovados em 24/12
+  foram com 2 Nm na placa; com 5 Nm equivalem a 10%. O jogo já deixou de salvar essa tela uma vez: conferir o valor.
+- **Ao ligar a régua ela gira quase uma volta, arma e volta ao reto.** Volante quase reto antes e mãos fora. Com ~69° ou mais para um dos
+  lados, o centro pode sair uma volta inteira errado.
+- **Fios:** motor azul A, amarelo B, verde C. Encoder → cabinho: laranja-vermelho (5V), marrom-preto (GND), verde-azul (A), cinza-verde (B),
+  amarelo-amarelo (Z). Não ligar a base com o encoder solto: ela arma sozinha.
+
+### Para continuar, um passo de cada vez
+
+1. O Davi abre o LMU com o volante quase reto, confere 10% e inversão ligada, escolhe treino sem carros e **para no box**.
+2. Ligar a vigia em segundo plano (~9 min), antes de ele sair:
+   `ferramentas/bancada/ow_vigia_windows.ps1 -Csv montagem/registros/<data>-lmu-10.csv`. Para encerrar antes, criar `<csv>.parar`.
+   Enquanto ela roda, a COM7 fica ocupada. Ela solta o motor acima de 2 volta/s, com força para fora do centro ou com a placa acima de 60 °C.
+3. Ele sai devagar e vira para os dois lados: tem que puxar **para o reto**. Se puxar para fora, soltar e desligar a régua.
+4. Duas ou três voltas leves, sem bater. Olhar o resumo e o CSV; se estiver bom, subir de **5 em 5%**, com uma gravação por vez.
+
+**Não testado:** o corte da vigia de verdade (só leitura e parada pelo arquivo, por 8 s) e uma batida com a força já corrigida.
+
+**Falta:** ventoinhas com o LM2596 em 10 V **antes de subir a força**; esmalte nas regulagens da fonte e do LM2596; pedais (hoje no controle);
+confirmar se o dissipador de alumínio da ODESC foi tirado; DR de 30 mA recomendado.
+
+**Se o ímã, o sensor ou o suporte se mexer:** não ligar a base. Desligar a partida automática com os três fios do motor soltos, rodar
+`ow_recalibra_windows.ps1` (move o motor, não salva), salvar com `ss` (reinicia e gira) e remarcar o centro com o volante reto: `zeroofs` = contagem ×
+360 / 4096, depois `sys.save!`. Tudo que move o motor ou salva na placa espera o "pode" do Davi.
+
+**Scripts Windows** em `ferramentas/bancada/`: `ow_vigia` (grava e corta), `ow_recalibra`, `ow_mola` e `ow_partida` (estes três movem o motor).
+O `ow_partida` recusa rodar com a mola e o amortecedor salvos; zerar os dois só na memória antes.
 
 O multímetro foi conferido nos 5 V e 3,3 V da ODESC, então os 20 V da fonte são confiáveis.
+
+### 26/12/2026: o que aconteceu com o ímã
+
+O Davi mexeu no ímã e religou os fios. A base achou o índice e armou sem erros, mas parou a 7,7° do centro, porque a calibração antiga
+ainda rendia ~94%. Recalibrada: resposta 2182 de 2184,5, sem erros. A diferença de `phase_offset` só vale em múltiplos de 24° (um par
+de polos), então sozinha ela **não** diz quanto o ímã girou. Com o volante reto, a posição deu 290,654° do índice, contra ~267,9° antes: o ímã
+girou **~22,7°**, o que bate com a calibração (-1,3° + 24°).
+
+- Depois do `ss`: achou o índice, armou e parou a -1,9° do centro antigo, no máximo 1,19 volta/s, sem erros.
+- Depois do centro novo, religada na régua: parou reto (Davi), a -2,6°, sem erros, 18,4 V e 41 °C.
+- Ímã: no máximo 2 mm do chip e até 0,3 mm desalinhado; recomendado 8 × 2,5 mm (ficha do MT6701). O dele está anotado como 6 × 2 mm.
 
 ## Próximos passos
 
