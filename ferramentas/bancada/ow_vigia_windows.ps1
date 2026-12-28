@@ -1,7 +1,7 @@
 # Grava a base durante o jogo e SOLTA o motor (requested_state 1) se ele disparar ou se a forca empurrar para fora do centro.
 # Para encerrar antes, criar o arquivo <Csv>.parar: grava tudo e sai (o motor continua como esta).
 # Nao faz forca nem salva nada. Nao substitui a mao na chave. Centro: contagem 3307 (zeroofs 290.654, desde 26/12).
-param([string]$Porta='COM7',[string]$Csv='lmu.csv',[double]$Dur=570,[double]$VelMax=2,[double]$ForaNm=0.4,[double]$ForaSeg=0.7,[int]$Centro=3307)
+param([string]$Porta='COM7',[string]$Csv='lmu.csv',[double]$Dur=570,[double]$VelMax=3,[double]$ForaNm=0.4,[double]$ForaSeg=0.7,[int]$Centro=3307)
 $parar="$Csv.parar"; if(Test-Path $parar){ Remove-Item $parar }
 $ci=[Globalization.CultureInfo]::InvariantCulture
 $p=New-Object System.IO.Ports.SerialPort $Porta,115200; $p.DtrEnable=$true; $p.ReadTimeout=300; $p.WriteTimeout=300; $p.NewLine="`n"
@@ -22,7 +22,8 @@ try{
     if($s -eq 8){
       $praFora=[math]::Abs($g) -gt 20 -and $q*$g -gt 0
       if([math]::Abs($g) -gt 20 -and [math]::Abs($q) -gt 0.05){ $total++; if($praFora){$fora++} }
-      if($praFora -and [math]::Abs($q) -gt $ForaNm){ if($null -eq $desde){$desde=$t} } else { $desde=$null }
+      $girando=$q*$w -gt 0 -and [math]::Abs($w) -gt 0.1  # so conta com o volante girando para fora; parado ou freando nao e disparo
+      if($praFora -and $girando -and [math]::Abs($q) -gt $ForaNm){ if($null -eq $desde){$desde=$t} } else { $desde=$null }
       $porque=if([math]::Abs($w) -gt $VelMax){"velocidade $([math]::Round($w,2))"} elseif($null -ne $desde -and $t-$desde -gt $ForaSeg){"forca para fora por $ForaSeg s"} elseif($cT -gt 60){"placa a $cT C"} else {$null}
       if($porque -and -not $cortei){ Stop-Motor; $cortei=$true; $fim="EU SOLTEI aos $([math]::Round($t,1)) s: $porque" }
     } else {

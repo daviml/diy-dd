@@ -21,8 +21,8 @@ Fonte, LM2596, ventoinhas, ODESC, encoder e motor já funcionam, com o Odrive-Wh
 
 ## Onde paramos (26/12/2026)
 
-A base está no case aberto, sem ventoinhas, no USB do desktop (Windows, **COM7**), com o volante montado. O ímã do encoder foi mexido em 26/12;
-encoder recalibrado, centro remarcado e tudo conferido desligando e ligando a régua. **Ninguém andou no LMU depois disso.**
+A base está no case aberto, com as duas ventoinhas (desde 26/12, 18:20), no USB do desktop (Windows, **COM7**), com o volante montado. O ímã do encoder foi mexido em 26/12;
+encoder recalibrado, centro remarcado e tudo conferido desligando e ligando a régua. **Já andou no LMU depois disso** (seções de 26/12 abaixo).
 
 **Estes valores substituem os de 24/12 no resto dos documentos:**
 
@@ -31,11 +31,11 @@ encoder recalibrado, centro remarcado e tudo conferido desligando e ligando a r�
 | `encoder.config.phase_offset` | **2133** + 0,975809, sentido -1 (era 782) |
 | `axis.zeroofs` (centro) | **290.654**, contagem 3307 (era 269.473, contagem 3066) |
 | Partida | `startup_encoder_index_search=1` e `startup_closed_loop_control=1` |
-| Mola / amortecedor | `axis.idlespring=180`, `axis.axisdamper=100` |
-| Força | `axis.maxtorque=5`; a corrente em 5 A segura em ~2,6 Nm |
-| Outros | `axis.range=900`, `axis.invert=0`, `axis.ffbinvert=0`; corte acima de 3,6 volta/s |
+| Mola / amortecedor | `axis.idlespring=180`, `axis.axisdamper=50` (era 100, desde 26/12, 22h30) |
+| Força | `axis.maxtorque=7.5`; corrente em **15 A** (~7,5 Nm) desde 26/12, 23h25 |
+| Outros | `axis.range=900`, `axis.invert=0`, `axis.ffbinvert=0`; corte acima de **3 volta/s** desde 26/12, 22h30 (era 2) |
 
-- **LMU:** `direct input.json` com força em **10%** e inversão **ligada** (só no jogo, nunca também na placa). Os 25% aprovados em 24/12
+- **LMU:** `direct input.json` com força em **75%**, sensibilidade 1,2, torque mínimo 0,02, filtro 0 e inversão **ligada** (só no jogo, nunca também na placa). Os 25% aprovados em 24/12
   foram com 2 Nm na placa; com 5 Nm equivalem a 10%. O jogo já deixou de salvar essa tela uma vez: conferir o valor.
 - **Ao ligar a régua ela gira quase uma volta, arma e volta ao reto.** Volante quase reto antes e mãos fora. Com ~69° ou mais para um dos
   lados, o centro pode sair uma volta inteira errado.
@@ -53,17 +53,166 @@ encoder recalibrado, centro remarcado e tudo conferido desligando e ligando a r�
 
 **Não testado:** o corte da vigia de verdade (só leitura e parada pelo arquivo, por 8 s) e uma batida com a força já corrigida.
 
-**Falta:** ventoinhas com o LM2596 em 10 V **antes de subir a força**; esmalte nas regulagens da fonte e do LM2596; pedais (hoje no controle);
+**Falta:** conferir os parafusos do cubo e do volante antes dos 10 A; esmalte nas regulagens da fonte e do LM2596; pedais (hoje no controle);
 confirmar se o dissipador de alumínio da ODESC foi tirado; DR de 30 mA recomendado.
 
 **Se o ímã, o sensor ou o suporte se mexer:** não ligar a base. Desligar a partida automática com os três fios do motor soltos, rodar
 `ow_recalibra_windows.ps1` (move o motor, não salva), salvar com `ss` (reinicia e gira) e remarcar o centro com o volante reto: `zeroofs` = contagem ×
 360 / 4096, depois `sys.save!`. Tudo que move o motor ou salva na placa espera o "pode" do Davi.
 
-**Scripts Windows** em `ferramentas/bancada/`: `ow_vigia` (grava e corta), `ow_recalibra`, `ow_mola` e `ow_partida` (estes três movem o motor).
+**Scripts Windows** em `ferramentas/bancada/`: `ow_olho` (para corrida, desde 27/12: só lê, grava e avisa no fone com `-Voz`; **não corta**), `ow_vigia` (grava e corta), `ow_recalibra`, `ow_mola` e `ow_partida` (estes três movem o motor).
 O `ow_partida` recusa rodar com a mola e o amortecedor salvos; zerar os dois só na memória antes.
 
 O multímetro foi conferido nos 5 V e 3,3 V da ODESC, então os 20 V da fonte são confiáveis.
+
+### 26/12/2026, 15:27 a 15:41: primeira volta no LMU depois do ímã
+
+Gravação: `registros/2026-12-26-lmu-10.csv` (14 min). Máximos: 0,93 volta/s, 4,84 Nm pedidos, 4,71 A, 18,3 a 18,5 V, placa a 40,4 °C, sem erros da placa.
+
+- **A vigia soltou o motor aos 855 s ("força para fora"), e tudo indica alarme falso.** O volante voltava de -249° para o reto a ~0,9 volta/s e a
+  força freava esse movimento; não estava disparando. É a primeira vez que o corte agiu de verdade, e ele funcionou.
+- A regra "para fora do centro" confunde rodada ou volante voltando rápido com força invertida: corrigida no mesmo dia, passa a ignorar força contra o
+  movimento. Nas três gravações o alarme falso some, mas a força invertida de 24/12 só seria pega pelo corte de 2 volta/s (~1 s depois).
+- **A força no LMU não ficou em 10%:** o arquivo mostrava 24,5% às 15:40 e 40,4% às 15:42, já com o motor solto
+  (horário em que o jogo salvou; a troca pode ter sido antes). O Davi achou 25% fraco e quer testar 40%. De 780 a 849 s, 95% da força
+  ficou até 1,26 Nm e 99% até 1,51; se isso era com 24,5%, em 40% daria ~2,1 e ~2,5, perto do teto de ~2,6 Nm (5 A).
+- Os pedais SimJack aparecem no LMU como outro dispositivo.
+
+### 26/12/2026, 15:46: LMU em 40%
+
+`registros/2026-12-26-lmu-40.csv` (148 s): sem erros nem corte, até 1,75 volta/s, 4,95 A, 18,0 a 18,5 V, placa a 40,2 °C. Com força acima de 0,2 Nm:
+mediana 0,79 Nm, 95% até 1,85; só 0,7% passou do teto de ~2,6 Nm. O Davi achou bom, mas ainda mais fraco que um G29.
+Resistor (AUX) lido na placa: ativado, 2 Ω, armado, sem erro. A saída em si ainda não foi provada.
+
+### 26/12/2026, 15:59: segunda gravação em 40%
+
+`registros/2026-12-26-lmu-40b.csv` (10 min): até 1,59 volta/s, 5,34 A, placa a 41 °C, sem erros da placa. **A vigia soltou o motor aos 632 s, outro provável
+alarme falso:** volante parado a ~30° com 0,5 a 0,8 Nm para fora, depois de várias voltas rápidas. **Decisão do Davi:** só cortar por força
+para fora com o volante girando para fora (já no script; nenhum corte falso nas cinco gravações). Força invertida com o volante parado não é mais
+cortada; seguem os cortes de 2 volta/s e 60 °C. Rearmado em seguida, com o LMU em **50%** (posto pelo Davi): `registros/2026-12-26-lmu-50.csv`.
+
+### 26/12/2026, 16:15: 50% ainda sem teste de verdade
+
+Quase 9 min gravados, com pouca força (até 2,29 Nm), sem corte e a 41 °C. O Davi desligou a base no fim. **Retomar aqui:** ligar com o volante quase reto e mãos
+fora (arma sozinha, sem vigia), conferir a placa, começar outra gravação e dar umas 5 voltas em 50%. Para ficar mais forte que isso, subir o limite de 5 A, só
+depois das ventoinhas e do teste do resistor (AUX).
+
+### 26/12/2026, 16:15 a 16:25: LMU sem o volante
+
+- O LMU perdeu a direção no `direct input.json` (só freio e acelerador em `Input`). Momento e causa desconhecidos. O certo é **Steer Left = id 1 e Steer Right = id 0**;
+  refeita pela tela, ele gravou 15 e 14 e não criou a força (`Failed to create ffb effect`). Corrigido no arquivo com o jogo fechado; cópia em `.bak-20261226-1620`.
+- O Davi tirou e pôs o USB, e o Windows passou a ver "dispositivo desconhecido". Voltou religando só a base na chave. **Não tirar o USB com a base ligada.**
+- Religada com o LMU aberto, ela armou mas **não voltou ao centro** (parada a -245°, sem força), nem ao fechar o jogo. Religar com o LMU **fechado**, sem girar o
+  volante à mão, resolveu: parou a 2,6° do reto. **Ordem certa: base primeiro, LMU depois.**
+
+### 26/12/2026, fim da tarde: 50% aprovado, teste em 7 A
+
+- **50% com 5 A:** o Davi achou "tudo perfeito". `registros/2026-12-26-lmu-50b.csv` (6,6 min): sem corte nem erro, até 1,38 volta/s, placa a 41 °C; com força acima
+  de 0,2 Nm, mediana 1,07 Nm, 95% até 2,46 e 3,8% acima do teto de ~2,6 Nm.
+- **Com o pode dele, `current_lim` foi de 5 para 7 A (~3,6 Nm) só na memória:** ao religar volta a 5. Combinado LMU em **65%**. Gravação:
+  `registros/2026-12-26-lmu-65-7A.csv`. Para salvar ou passar disso: ventoinhas e resistor testado antes. O motor não tem sensor de temperatura: conferir com a mão.
+
+**Resultado em 7 A (3,5 min):** sem corte nem erro, pico de 7,23 A, placa a 41 °C; o Davi achou o motor frio e a força ainda fraca. **Os 65% não
+valeram:** o arquivo do LMU seguia em 50,4%, e a mediana (1,17 Nm) e os 95% (2,56) quase não mudaram. Próximo: 70% em 7 A, conferindo se o jogo salvou.
+O Lotse tem Ø 340 mm: a mesma força no motor chega menor na mão que num volante pequeno. Os ~12 Nm de pico do motor não foram medidos; pela constante
+suposta (0,517 Nm/A) pediriam ~23 A.
+
+**70% em 7 A** (`registros/2026-12-26-lmu-70-7A.csv`, 5 min, valor conferido no arquivo do LMU): mediana 1,55 Nm, 95% até 3,46, 4% acima do teto de ~3,6 Nm;
+pico de 7,67 A, ~3,5 A RMS por minuto, 17,9 a 18,5 V, placa a 41 °C, sem erros. **Aos 309 s a vigia soltou o motor por velocidade (2 volta/s), e desta vez o
+corte foi correto:** o motor levou o volante de 10° a 244° em ~0,45 s, quando o Davi capotou o carro de propósito, para testar. Ele parou a ~366°, uma volta inteira fora do centro,
+**parecendo reto**: voltar essa volta à mão antes de rearmar.
+
+**O Davi gostou dos 70% em 7 A e quer mais, no limite seguro.** Plano sugerido por mim, sem decisão dele: ventoinhas e resistor testados → **10 A (~5 Nm)** com LMU
+em ~90%; depois, no máximo **~15 A (~8 Nm)**, só com a força medida (0,517 Nm/A é suposto), o calor do motor conferido e o corte de velocidade revisto. O resistor
+segue frio, o que é esperado (~4 J por parada), e não prova o AUX.
+
+### 26/12/2026, 18:20: ventoinhas instaladas
+
+LM2596 ligado no + e no − da ODESC e as duas ventoinhas girando (relato do Davi). Falta ele dizer quanto deu a saída do LM2596 (esperado 10 V) e travar a
+regulagem. Placa parada e armada: **36 °C**, contra 39 a 41 °C hoje sem ventoinhas; não se sabe há quanto tempo estava ligada, então falta comparar andando.
+Religada em 5 A, a 0,4° do centro, sem erros, 18,4 V. Próximo: resistor/AUX.
+
+**Resistor/AUX APROVADO em 26/12.** Com o motor solto, a rampa `config.dc_bus_overvoltage_ramp_start/end` em 18/24 V, só na memória, ligou o resistor a ~6,6%
+por 60 s: ~0,6 A e 11 W calculados, sem erros, placa a 36 °C. O Davi mediu **1,2 V** nele (esperado 1,2) e ele ficou **morno**. Rampa desligada e valores
+de volta (59,92). Próximo: parafusos do cubo e do volante com a base desligada, depois 10 A só na memória e 90% no LMU.
+
+**26/12, ~18:40: 10 A (~5 Nm) só na memória,** com o pode do Davi, depois de ele conferir os parafusos (firmes; trava-rosca não confirmada). Combinado LMU em
+**90%**, conferindo se salvou. Gravação: `registros/2026-12-26-lmu-90-10A.csv`. Ao religar a base volta a 5 A.
+
+**Resultado em 10 A e 90%** (90% conferido no arquivo): 12,5 min gravados, uns 4 andando; 95% da força até 3,73 Nm, 1% no teto de 5; pico de 10,2 A; 18,0 a
+18,5 V; **placa a 36,4 °C no máximo** (41 °C em 7 A sem ventoinhas); sem erros. **Aos 753 s a vigia cortou por velocidade (2,12 volta/s, chegou a 2,63):** o volante estava
+a ~-380°, com 5 Nm empurrando para o centro (provável batente virtual do jogo), escapou e girou até +483°. Sentido da força certo. Depois do corte o motor não freia
+mais e o volante segue girando no embalo: avaliar mais amortecimento antes de salvar 10 A.
+
+**10 A e 90% aprovados pelo Davi ("ficou bom").** `registros/2026-12-26-lmu-90-10Ab.csv` (5,4 min, ~4 andando): sem corte nem erro, até 0,99 volta/s; mediana 1,95 Nm,
+95% até 4,36, 1,4% no teto de 5; ~4,3 a 4,8 A RMS por minuto; 18,2 a 18,5 V; placa a 36,7 °C. **Não salvo.** Falta para salvar: motor conferido com a mão;
+trava-rosca no cubo; corte de velocidade da própria placa mais baixo (hoje 3,6 volta/s; sem a vigia, só ele protege); confirmar os 10 V do LM2596 e
+travar as regulagens. Para salvar o limite: `ss` (reinicia e o volante gira).
+
+**SALVO na placa em 26/12, 19h, com o pode do Davi:** `current_lim` **10** (~5 Nm) e corte de velocidade em **2 volta/s** (`vel_limit` 2 x `vel_limit_tolerance` 1; era
+3 x 1,2). Reiniciou, achou o índice, armou e parou a -2,5° do reto, sem erros; os outros 25 valores de configuração conferidos não mudaram. **O corte da placa ainda não foi testado:**
+baixar para ~0,3 volta/s só na memória, girar à mão, ver se solta, limpar com `sc` e voltar para 2. Ao cortar, a placa fica em erro até limpar ou religar.
+
+**Retomar aqui:** 1) testar esse corte; 2) sentir o calor do motor depois de andar; 3) trava-rosca no cubo; 4) medir a saída do LM2596 (10 V) e travar as regulagens.
+Ligar sempre a base primeiro, com o LMU fechado, volante quase reto e mãos fora.
+
+### 26/12/2026, 21:45 a 22:10: refino no LMU, corte testado e 12 A
+
+- **LMU (salvo no `direct input.json`, cópia `.bak-20261226-refino`):** força 90 → **100%**, sensibilidade do torque 1,0 → **1,3**, torque mínimo 0 → **0,02**, filtro 0.
+- **Base, só na memória:** `axis.axisdamper` 100 → **50**. Ao religar volta a 100.
+- `registros/2026-12-26-lmu-refino-10A.csv` (13 min, ~7 com força, 10 A) contra `lmu-90-10Ab`, mediana por ângulo: até 3° 0,10 → 0,91 Nm; 3 a 8° 0,41 → 0,58;
+  15 a 30° 2,70 → 2,76; 30 a 60° 2,58 → 3,60. Teto em 2,8% do tempo, até 1,59 volta/s, placa a 37,7 °C, sem corte nem erro. Voltas não idênticas.
+  O Davi achou que melhorou, com o motor "gelado".
+- **Corte de velocidade da placa APROVADO:** com `vel_limit` 0,3 só na memória e o volante girado à mão, soltou a 0,303 volta/s. Erros 576 / 456340275 / 1, os mesmos
+  de 24/12; sumiram com `sc`. Limite de volta em 2.
+- **12 A e `axis.maxtorque=6` só na memória,** a pedido do Davi; rearmado a 1,1° do centro, sem erros. Ao religar volta a 10 A, 5 Nm e amortecimento 100.
+  Gravação: `registros/2026-12-26-lmu-100-12A.csv`. Para subir a força, mudar sempre os dois: corrente e `maxtorque`.
+
+**Resultado em 12 A (22h04 a 22h11, ~4 min com força): a placa cortou por velocidade aos 434,8 s, corte correto.** No reto, o volante passou a oscilar sozinho, ~3 a 5 vezes
+por segundo, crescendo de ±3° a ±28° em ~1,5 s, com a força no teto de 6 Nm. Outros 8 s com oscilação nesta gravação, nenhum nas duas de 10 A. Provável causa: ganho demais
+perto do centro (12 A + sensibilidade 1,3 + torque mínimo 0,02) com amortecimento 50; não separado qual pesa mais. Teto em 13,7% do tempo, mediana 4,2 Nm, 8 a 9 A RMS por
+minuto (5 a 6 em 10 A), placa a 39 °C. **O volante parou a 360,4°, uma volta inteira fora, parecendo reto:** voltar à mão e conferir a posição antes de rearmar.
+Sugerido: amortecimento 100 e torque mínimo 0 antes de tentar 12 A de novo.
+
+**Lado da posição (26/12, testado à mão com o motor solto):** girar para a **esquerda** diminui a posição; +360° se desfaz com uma volta para a esquerda.
+
+**15 A para experimentar (decisão do Davi; no dia a dia deve ficar 12 A):** `current_lim` 15 e `axis.maxtorque` 7,5, só na memória, amortecimento mantido em **50** por ele.
+Torque mínimo do LMU mantido em **0,02**, a pedido dele; força 100% e sensibilidade 1,3 seguem. Rearmado a 7,2° do centro, sem erros. Gravação: `registros/2026-12-26-lmu-100-15A.csv`.
+Corte em 2 volta/s no teste. **O Davi quer mais margem**, para não perder a força numa batida em corrida: avaliar 3 volta/s (placa e vigia) depois deste teste.
+`enable_torque_mode_vel_limit` está em 0; ligar com o `vel_gain` atual (0,566) limitaria a força a ~1,1 Nm mesmo parado, então não ligar assim.
+
+**Resultado em 15 A (22h20 a 22h29, ~5 min com força):** sem corte nem erro, até 1,18 volta/s, pico de 14,97 A, 7 a 9,4 A RMS por minuto, 18,3 a 18,6 V, **placa a 39,1 °C no máximo**
+(igual aos 39,0 em 12 A). Mediana 4,0 Nm, 95% até 7,3, teto em 4,5% do tempo. 8 s com o volante trocando de lado rápido perto do centro (até ~18 a 23° de ponta a ponta em 3 deles), sem crescer
+até disparar. **Decisão do Davi: ficar em 12 A com amortecimento 50 e gravar na placa.** Baixado para 12 A e 6 Nm na memória; falta gravar (`sys.save!` e `ss`) com o LMU fechado.
+
+**GRAVADO na placa em 26/12, ~22h30, com o pode do Davi:** 12 A, `axis.maxtorque` 6, `axis.axisdamper` 50 e corte em **3 volta/s** (escolha dele, para não perder a força em batida). `sys.save!` (38 escritas,
+0 erros) e `ss`; reiniciou, armou e parou a -0,7° do reto, sem erros, e os valores conferidos não mudaram. A vigia também passou a cortar em 3. O corte foi testado em 0,3 e não em 3.
+**Em aberto:** o volante ainda pode balançar no reto com a mão leve (disparou assim em 12 A às 22h11). Se voltar, subir o amortecimento para ~75; depois, tirar o torque mínimo.
+
+**LMU em 90% e sensibilidade 1,2 (26/12, 22h35), para sair do teto e ganhar detalhe.** Ainda sem andar. Cópia do anterior: `.bak-20261226-3-antes90`. Gravação: `registros/2026-12-26-lmu-90-12A.csv`.
+
+**Compensação de cogging: pedida pelo Davi, não ligada.** Pelo código e pela documentação da v1.1.4, ela soma um mapa de 3600 pontos que precisa ser medido antes, com o **volante desmontado** e o motor girando
+sozinho. Caminhos: captura pelo configurador oficial (`tools/odrive-wheel.html`, Controller → Anticogging, opções avançadas da aba Debug; ~80 s a 7,5 RPM nos dois sentidos, antes o Auto-tune PI) ou a calibração
+nativa (3 a 10 min). Guardar os valores atuais antes, porque o Auto-tune muda `vel_gain` e `vel_integrator_gain`. É experimental.
+
+**15 A com LMU em 75% (26/12, ~22h55), a pedido do Davi:** `current_lim` 15 e `axis.maxtorque` 7,5 **só na memória** (na placa seguem 12 A e 6 Nm); LMU 90 → 75%, sensibilidade 1,2. Ideia: mesma força média
+(7,5 × 75% ≈ 5,6 Nm contra 6 × 90% = 5,4) com mais folga para os picos. Gravação: `registros/2026-12-26-lmu-75-15A.csv`; comparar o teto com `lmu-90-12A`. **Se a base for religada, volta a 12 A e o LMU em 75% fica fraco:**
+usar 90% com 12 A.
+
+**GRAVADO na placa em 26/12, ~23h25, a pedido do Davi, que ia desligar o PC:** 15 A, `axis.maxtorque` 7,5, amortecimento 50, corte em 3 volta/s. `sys.save!` (38 escritas, 0 erros) e `ss`; armou a 5,1° do reto, sem erros,
+valores conferidos iguais. LMU em 75%, sensibilidade 1,2, torque mínimo 0,02, filtro 0. Em `lmu-75-15A.csv` a base ficou parada os 30 min; andou pela primeira vez em 27/12 (abaixo).
+- Referência, `lmu-90-12A.csv` (12 A, 90%, ~4 min andando): teto 3,6% (era 13,7% com 100%), mediana 3,1 Nm, 2 s de balanço, até 2,2 volta/s sem cortar, placa a 37,1 °C.
+- Para voltar: 12 A, `axis.maxtorque` 6 e LMU em 90%.
+
+**ANDADA em 27/12, 00h55 a 01h37: 15 A com LMU em 75%, classificação e corrida inteira de Mustang no Bahrain Outer (~40 min).** Gravações: `registros/2026-12-27-corrida-0055.csv` e `-0125.csv`.
+- **Sem erro, sem corte e sem soltar o motor.** Placa a **37,4 °C no máximo**, 18,1 a 18,6 V, pico de 14,8 A, 5 a 6 A RMS por minuto andando (7 a 9,4 em 15 A com 100%).
+- **Teto quase sumiu:** 97% do limite ou mais em 0,2% do tempo com força, contra 4,2% em `lmu-90-12A` e 5,7% em `lmu-100-15A` (mesma conta nas três). Mediana 1,4 a 1,9 Nm e 95% até 5,1 a 5,2,
+  abaixo dos 3,1 da referência, mas a pista é outra.
+- **Quase cortou numa rodada:** 2,95 volta/s aos 924 s (rodada da curva 1, volta 4), contra o corte de 3; acima de 2 por ~0,2 s. Fora isso, até 1,34. O corte em 3 segue sem disparar de verdade.
+- **27/12, entre 01h37 e 01h48: a placa cortou por velocidade no LMU, primeiro corte real em 3 volta/s.** Foi numa batida ou rodada (relato do Davi), sem gravação do momento. **Decisão dele: manter os ajustes como estão.** Erros 576 / 456340275 / 1, calibração intacta, 18,4 V, placa a 36 °C.
+  Parou a 3,9° do reto, sem volta inteira fora. A pedido do Davi, limpo com `sc` e rearmado com o LMU aberto: 8 s armado, sem erros, com o jogo ainda sem pedir força.
+- **27/12, ~10h12: segundo corte real em 3 volta/s, agora gravado** (`registros/2026-12-27-corrida-0952.csv`, aos 1187,6 s; M4 no Bahrain Outer, volta 5 da corrida, setor 3). Em ~0,4 s o pedido de força do jogo foi de -7,3 a +7,5 Nm (teto) e o volante passou de -2,33 a +3,08 volta/s. Erros 576 / 456340275 / 1, 18,4 V, placa a 37 °C. **Parou a 482° do centro**, com o jogo ainda pedindo 7,5 Nm: não rearmar assim. Causa no jogo (batida ou rodada) a confirmar com o Davi. Ele voltou o volante à mão (uma volta para a esquerda) até 0°; com o pode dele, `sc` e rearmada a -0,3°: 8 s armada, 0 Nm pedidos, sem erros, 15 A.
+- **Retomar aqui:** ouvir do Davi se a força agradou e se o motor esquentou na mão (não tem sensor); analisar o balanço no reto, que não foi medido nestas gravações. Depois: cogging (volante desmontado) e trava-rosca no cubo.
 
 ### 26/12/2026: o que aconteceu com o ímã
 
