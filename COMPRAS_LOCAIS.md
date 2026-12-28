@@ -4,11 +4,23 @@
 > As peças principais já estão compradas (motor, encoder, SK16, ODESC, fonte, Pico, resistor, LM2596, XT60, botões).
 > Preços são estimativa de loja física, sem pesquisa.
 
+## Opção furando a mesa (28/12/2026): 2 parafusos e rampas
+
+Desenho e ordem de trabalho: [`plano-alteracao-furos-rampas.png`](plano-alteracao-furos-rampas.png). Nesta opção, os itens de grampo mais abaixo não são necessários.
+
+| Qtd | Item | Observação |
+| --- | --- | --- |
+| 2 | Parafuso **M8**, comprimento = tampo + 38 a 51 mm | Tampo de 25: M8 × 70. O manípulo M8 × 100 das garras serve, cortado na esmerilhadeira |
+| 2 | Porca-garra M8 (furo Ø10) | Reaproveitar as das garras |
+| 2 | Arruela **larga** M8 (Ø24) | Por baixo da mesa |
+| 4 | Parafuso de madeira 3,5 × 35 | 2 por rampa |
+| 1 | Retalho de tábua de 20 mm, **170 × 80** | 4 triângulos das rampas + 2 calcinhos |
+
 ## Antes de ir: medir
 
 - [ ] **Cubo curto do Vectra / Lotse:** espessura do **fundo** do cubo (os parafusos do motor só saem 10 mm), Ø do oco, e o círculo dos 6 furos do Lotse (esperado 64 mm).
 - [ ] **Rosca dos 6 parafusos do motor:** o motor veio com 6 parafusos saindo **10 mm** do disco do encoder (Ø70), sem porcas. Testar uma porca M5 (ou levar o motor).
-- [ ] **Tampo da mesa:** boca dos grampos ajustada para **65 mm** (aceita tampos de até **5 cm / 50 mm** com sapata de 9 mm); conferir apenas se há saia/travessa sob a borda.
+- [ ] **Tampo da mesa:** medir a **espessura** e ver se há saia/travessa sob a borda. Furando a mesa, ela define o comprimento dos 2 parafusos M8 (furos a 9 cm da borda); com os grampos, a boca de **65 mm** aceita até **50 mm** com sapata de 9 mm.
 - [ ] Ver se você já tem: ferro de solda, multímetro, cola de madeira, broca escalonada, soquete canhão 8 mm (1/4" parede fina).
 
 ## Ferragens (casa de parafusos)

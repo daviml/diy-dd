@@ -63,6 +63,8 @@
     }
     button:hover { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.22); }
 
+    .btn-grid button.ativo { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+
     .slider-row { display: flex; flex-direction: column; gap: 5px; }
     .slider-label { display: flex; justify-content: space-between; font-size: 12px; }
     .slider-label span:last-child { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -118,7 +120,7 @@
       <h1>Base Direct Drive DIY — motor de hoverboard</h1>
       <div class="sub">Tudo em mm, gerado do objeto <code>P</code> no topo do script. No console:
         altere <code>P</code> (ex.: <code>P.base.avanco = 40</code>) e chame <code>montar()</code>.
-        Eixo do volante = Z (+Z para o piloto), Y para cima, tampo em Y = 0, borda da mesa em Z = 0.</div>
+        Medidas das peças no referencial da base (+Z para o piloto, fundo da base em Y = 0); na opção que fura a mesa, a base inteira fica inclinada sobre as rampas. Mesa: tampo em Y = 0, borda em Z = 0.</div>
     </div>
 
     <details class="bloco" open>
@@ -138,6 +140,13 @@
   </div>
 
   <div id="painel-dir" class="painel">
+    <div>
+      <div class="section-title">Fixação na mesa</div>
+      <div class="btn-grid">
+        <button type="button" data-fixacao="grampos" aria-pressed="false" title="Sem furar a mesa: garras de madeira com manípulo">Grampos</button>
+        <button type="button" data-fixacao="parafusos" aria-pressed="false" title="2 furos na mesa, garras cortadas e 2 rampas">Furando a mesa</button>
+      </div>
+    </div>
     <div>
       <div class="section-title titulo-pecas"><span>Peças</span><button id="btn-pecas" type="button" title="Esconder / mostrar a lista">▴ esconder</button></div>
       <div class="toggle-list" id="lista-pecas"></div>
@@ -200,12 +209,13 @@
         espessura: 25,      // A MEDIR
         largura: 900,       // referência (só desenho)
         profundidade: 600,  // referência (só desenho)
+        avancoBase: 0,      // decidido (28/12): frente da rampa rente à borda (era 40 para fora por causa das garras); com os parafusos pode ir de 0 a 40
       },
       base: {
         espessura: 20,      // decidido (chapa de 20 mm)
         largura: 80,        // teste (10/12): fundo encaixado ENTRE as 2 laterais-grampo (vão interno 80 mm); largura total externa = 160 mm
         profundidade: 140,  // pedido (08/12): só a caixa, que passou a 14 cm (ventoinha 12 + filete 2)
-        avanco: 40,         // teste (10/12): base e caixa avançam 40 mm à frente da borda, rente à espinha dos grampos (motor em Z +45)
+        avanco: 40,         // frente da base/caixa em Z = +40 no referencial da base (motor em Z +45); quanto passa da borda da mesa é mesa.avancoBase
         folgaRecorte: 10,   // decidido aqui: folga por lado entre o motor e o recorte em "U" da frente da base (se houver recorte)
       },
       calco: {
@@ -229,7 +239,7 @@
       // a tomada de 220 V em Uberlândia é fase + fase (chave de 1 polo não desenergiza), o terminal da chave ficava a ~3 mm da chapa
       // do resistor, e assim não entra tensão de rede na caixa de madeira
       regua: { x: 270, z: 50, y: 38, afastamento: 30 }, // ficha típica de régua de 4 tomadas com chave (A MEDIR a sua); afastamento = atrás da fonte
-      xt60: { c: 33, l: 16, a: 8 },                     // ficha (par XT60 macho + fêmea encaixados); em linha no + e − do 24 V, na mesa entre o grampo direito e a fonte
+      xt60: { c: 33, l: 16, a: 8 },                     // ficha (par XT60 macho + fêmea encaixados); em linha no + e − do 24 V, na mesa entre a lateral direita e a fonte
       lm2596: { c: 43, l: 21, a: 10, espacador: 5, yBaixo: 62, zTras: -60 }, // ficha do módulo (já comprado); pedido (10/12): trocado com o resistor para o nicho em "U" da lateral direita (Z −64..0)
       chapaRes: { esp: 3, alt: 36, larg: 58, espacador: 8, yBaixo: 54 }, // corrigido (16/12): resistor DEITADO na horizontal no nicho esquerdo (Z −61..−3, Y 54..90 → 10–14 mm livre abaixo da ventoinha do teto, comporta corpo 50 mm + terminais 62 mm)
       cubo: {               // disco do KIT Suporte Fixação Encoder MT6701 Direto no Eixo (A Chave Virou PRD0092, R$ 47,76 Pix) (07/12)
@@ -319,28 +329,49 @@
       // centrada em X, 2 mm atrás do calço, borda dos 5 bornes (A, C, B, +, −) para TRÁS: os fios entram pelo rebaixo do furo Ø76
       odesc: { x: 60, z: 58, y: 30, folgaEnc: 2, passo: 9 },   // medido (19/12): 58 × 60 × 30;   // passo = entre os bornes grandes (A MEDIR)
       resistor: { c: 50, l: 28, a: 15 },          // medido (19/12): corpo 50 × 15, 2 abinhas em diagonal; largura 28 da ficha
-      fix: {               // grampo em "C" de madeira, um de cada lado da caixa (opção B, 07/12)
-        folgaMotor: 10,     // decidido aqui: grampo ↔ motor em X (o motor gira com Ø136)
-        esp: 40,            // decidido aqui: 2 camadas de 20 mm coladas (cortadas no tico-tico com o mesmo molde)
-        bracoAlt: 40,       // decidido aqui: braço de cima sobe 40 mm acima da base (topo do grampo a 60 do tampo)
-        espinha: 40,        // decidido aqui: espinha à frente da borda da mesa (em Z)
-        chanfro: 0,         // pedido (19/12): sem chanfro, quina reta (era 12)
-        garganta: 120,      // pedido (10/12): igual ao comprimento da parte de cima (vai até Z −120, alinhada com o fundo do grampo/ventoinha)
-        abertura: 40,       // corrigido (16/12): boca total 65 mm (25 + 40) → aceita tampo de até 54 mm (cobre tampos de até 5 cm c/ sapata 9 mm)
-        mandibula: 40,      // decidido aqui: altura da mandíbula
-        zFuso: -60,         // decidido aqui: fuso 60 mm atrás da borda
-        fusoDiam: 8,        // decidido (manípulo com fuso M8)
+      rampa: {             // pedido (28/12): 2 filetes embaixo das laterais, 2 cm na frente (volante) e 0 atrás, para a base apontar para cima
+        altFrente: 20,      // pedido: 2 cm perto do volante
+        larg: 40,           // pedido: ~4 cm cada, igual à espessura da lateral (2 camadas de 20 coladas, |X| 40 a 80)
+        camada: 20,         // cada rampa = 2 triângulos cortados na tábua de 20 e colados lado a lado
+      },
+      fix: {
+        modo: 'parafusos',  // 2 opções no mesmo 3D (28/12, pedido): 'parafusos' = garras cortadas, rampas e 2 M8 atravessando a mesa; 'grampos' = versão original, sem furar
+        // --- as duas versões
+        folgaMotor: 10,     // lateral ↔ motor em X, só se a lateral sobrepuser o motor em Z
+        esp: 40,            // espessura de cada lateral (2 camadas de 20 mm coladas)
+        bracoAlt: 40,       // só se a lateral apoiar em cima da base (hoje ela apoia na mesa)
+        fusoDiam: 8,        // M8
         fusoNucleo: 6.47,   // ficha (núcleo M8)
-        sapataDiam: 32,     // decidido aqui: disco de madeira Ø32 × 6 + borracha 3 na ponta do fuso
-        sapataEsp: 9,       // decidido aqui
         manipuloDiam: 40,   // ficha típica (manípulo estrela M8)
         manipuloAlt: 22,    // ficha típica
-        cursoFolga: 10,     // decidido aqui: manípulo para 10 mm abaixo da mandíbula com o tampo de 25
-        aperto: 600,        // decidido: N de aperto à mão em cada manípulo
-        tensaoMadeira: 8,   // decidido: MPa admissível em flexão (pinus, com folga)
-        atrito: 0.3,        // decidido: madeira/borracha contra o tampo
+        aperto: 600,        // decidido: N de aperto à mão em cada parafuso
+        atrito: 0.3,        // decidido: madeira (ou borracha) contra o tampo
+        // --- só 'grampos': garra em "C" que desce na frente da borda e entra sob o tampo
+        espinha: 40,        // à frente da borda da mesa (em Z)
+        garganta: 120,      // quanto a mandíbula entra sob o tampo (até Z −120)
+        abertura: 40,       // boca total 65 mm (25 + 40) → aceita tampo de até 54 mm com a sapata
+        mandibula: 40,      // altura da mandíbula
+        zFuso: -60,         // fuso 60 mm atrás da borda
+        sapataDiam: 32,     // disco de madeira Ø32 × 6 + borracha 3 na ponta do fuso
+        sapataEsp: 9,
+        cursoFolga: 10,     // manípulo para 10 mm abaixo da mandíbula com o tampo de 25
+        tensaoMadeira: 8,   // MPa admissível em flexão (na prática as garras racharam, 28/12: ver a nota da conferência 7)
+        // --- só 'parafusos'
+        zFuro: -90,         // decidido (28/12): furos 90 mm atrás da frente da rampa (= da borda da mesa, com avancoBase 0); caem no fundo do nicho, entre o furo do USB e o pilar de trás
+        xFuro: 48,          // decidido (28/12): 96 mm entre os 2 furos; a aba da porca-garra não pega na camada de fora
+        furoDiam: 10,       // decidido: Ø10 na mesa, na rampa e na base (corpo da porca-garra M8)
+        flangeDiam: 22,     // ficha (porca-garra M8, DIN 1624) — A MEDIR a sua
+        flangeEsp: 1.5,     // ficha
+        flangeCorpo: 10,    // ficha: quanto o corpo da porca-garra desce no furo
+        calcinhoC: 24,      // decidido: fatia da própria rampa sob a porca-garra, deixa o assento paralelo à mesa
+        calcinhoAlt: 2,     // decidido: parte mais fina da fatia (na frente)
+        arruelaDiam: 24,    // ficha (arruela larga M8, por baixo da mesa)
+        arruelaEsp: 2,      // ficha
+        sobraMin: 2,        // decidido: rosca passando da porca-garra
+        yMaxPonta: 40,      // decidido: a ponta do parafuso não sobe além disso dentro do nicho (fios de 24 V em Y ~42, chapa do resistor em 54)
+        esmagaMadeira: 4,   // decidido: MPa admissível apertando madeira macia de través (pinus/MDF)
       },
-            cargaAro: 150,        // decidido: N empurrando o aro para baixo
+      cargaAro: 150,        // decidido: N empurrando o aro para baixo
       torquePico: 10,       // decidido: N·m de pico
       pesoGirante: 4.5,     // A MEDIR: kg de motor + volante + cubo Lowv 0,52 (aplicado no centro do motor; a favor da segurança)
       tensaoEixoAdm: 150,   // decidido: MPa admissível no eixo Ø16 (aço comum)
@@ -355,7 +386,8 @@
 
     // Parâmetros "A MEDIR" listados na tabela do paquímetro
     const A_MEDIR = [
-      ['mesa.espessura', 'Espessura do tampo da mesa'],
+      ['mesa.espessura', 'Espessura do tampo da mesa (define o comprimento dos 2 parafusos M8)'],
+      ['fix.flangeDiam', 'Porca-garra M8: Ø da aba'],
       ['motor.altura', 'Altura do motor (sem eixo) — ficha dá 55-58'],
       ['eixo.comprimento', 'Eixo saindo atrás do motor (ficha: total 110-113)'],
       ['sk16.sapata', 'SK16: altura da sapata (onde ficam os furos)'],
@@ -476,9 +508,9 @@
         // USB: borda direita, perto da frente; ponto = boca do conector (o cabo sai para +X)
         usb: [o.x1, o.yTopoPcb + 1.6, o.z1 - 7.5],
       };
-      // fonte fora da caixa, na mesa à direita da base (alinhada à face de fora do grampo direito)
-      const grampoIntegrado = g.zTrasMotor >= P.fix.espinha && g.xBase <= g.caixa.xi + 0.01;
-      const xExtDir = Math.max(g.xBase, (grampoIntegrado ? g.caixa.xi : g.zTrasMotor >= P.fix.espinha ? g.caixa.xe : g.rMotor + P.fix.folgaMotor) + P.fix.esp);
+      // fonte fora da caixa, na mesa à direita da base (alinhada à face de fora da lateral direita)
+      const grampoIntegrado = g.zTrasMotor >= P.base.avanco && g.xBase <= g.caixa.xi + 0.01;
+      const xExtDir = Math.max(g.xBase, (grampoIntegrado ? g.caixa.xi : g.zTrasMotor >= P.base.avanco ? g.caixa.xe : g.rMotor + P.fix.folgaMotor) + P.fix.esp);
       const fx0 = xExtDir + P.fonte.afastamento, fz1 = P.fonte.zFrente;
       const fo = g.fonte = { x0: fx0, x1: fx0 + P.fonte.x, y0: 0, y1: P.fonte.y, z0: fz1 - P.fonte.z, z1: fz1 };
       // régua de 9 bornes na face da frente (curta), recuada: +V, +V, +V, −V, −V, −V, terra, N, L da esquerda para a direita (foto da fonte real, 23/12);
@@ -497,8 +529,8 @@
       g.passaCabo = { y: P.caixa.passaCaboY, z: P.caixa.passaCaboZ, d: P.caixa.passaCaboDiam };
       g.furoUsb = { y: o.term.usb[1], z: o.term.usb[2], d: P.caixa.furoUsb };
       g.furoAllen = { y: g.yCalco + P.sk16.altura - 7, z: g.zMancal1, d: P.caixa.furoAllen };
-      // par XT60 deitado na mesa entre o grampo direito e a fonte, ao longo de Z
-      const XT = P.xt60, xtc = (xExtDir + fx0) / 2;   // meio do vão entre a face de fora do grampo e a fonte
+      // par XT60 deitado na mesa entre a lateral direita e a fonte, ao longo de Z
+      const XT = P.xt60, xtc = (xExtDir + fx0) / 2;   // meio do vão entre a face de fora da lateral e a fonte
       g.xt60 = { x0: xtc - XT.l / 2, x1: xtc + XT.l / 2, y0: 0, y1: XT.a, z0: fz1 - 20 - XT.c, z1: fz1 - 20 };
       // LM2596 (24 → 12 V das ventoinhas) na lateral direita por dentro (trocado com o resistor em 10/12); no modo integrado fica embutido no nicho em "U" (preso na camada externa em X = +K.xe)
       const LM = P.lm2596, xParDir = grampoIntegrado ? K.xe : K.xi;
@@ -514,44 +546,61 @@
       // deitado na horizontal: comprimento em Z (terminais nas 2 pontas), largura em Y (folga de 14 mm até a ventoinha do teto), aletas para +X
       g.resistor = { x0: xCh1, x1: xCh1 + P.resistor.a, y0: ryc - P.resistor.l / 2, y1: ryc + P.resistor.l / 2, z0: rzc - P.resistor.c / 2, z1: rzc + P.resistor.c / 2 };
 
-      // grampos em "C" (perfil no plano ZY, espessura em X):
-      // modo integrado (10/12): camada interna (|X| 40..60) É a própria lateral da caixa (topo Y 100, Z −100..+40);
+      // laterais (perfil no plano ZY, espessura em X): com as garras em "C" (modo grampos) ou de fundo reto em Y = 0 (modo parafusos, 28/12)
+      // camada interna (|X| 40..60) É a própria lateral da caixa (topo Y 100, Z −100..+40);
       // camada externa (|X| 60..80) vai até o final da ventoinha traseira (Z −120..+40) e sobe até Y 120 (rente ao teto das ventoinhas)
-      const F = P.fix;
+      const F = P.fix, furada = g.furada = F.modo !== 'grampos';
       g.grampoIntegrado = grampoIntegrado;
-      g.grampoNaMesa = grampoIntegrado || (g.zTrasMotor >= F.espinha && g.xBase <= g.caixa.xe + 0.01);
-      g.xC0 = grampoIntegrado ? g.caixa.xi : g.zTrasMotor >= F.espinha ? g.caixa.xe : g.rMotor + F.folgaMotor;
+      g.grampoNaMesa = grampoIntegrado || (g.zTrasMotor >= P.base.avanco && g.xBase <= g.caixa.xe + 0.01);
+      g.xC0 = grampoIntegrado ? g.caixa.xi : g.zTrasMotor >= P.base.avanco ? g.caixa.xe : g.rMotor + F.folgaMotor;
       g.xC1 = g.xC0 + F.esp;                    // face de fora (80 mm no modo integrado → 160 mm total)
-      g.xCm = (g.xC0 + g.xC1) / 2;              // centro do fuso M8 (60 mm no modo integrado)
       g.xTotal = Math.max(g.xBase, g.xC1);      // meia largura externa total
       g.yBaseC = g.grampoNaMesa ? 0 : g.yTopoBase;
       g.yTopoC = grampoIntegrado ? g.caixa.ye1 : g.yTopoBase + F.bracoAlt;
-      g.yJ1 = -P.mesa.espessura - F.abertura;   // face de cima da mandíbula
-      g.yJ0 = g.yJ1 - F.mandibula;              // face de baixo
-      g.zEsp1 = F.espinha;                      // frente da espinha (+40)
-      g.zGarg = -F.garganta;
+      g.zEsp1 = P.base.avanco;                  // frente das laterais (+40)
       g.zTrasC = grampoIntegrado ? g.ventoinha.z0 : g.zTrasBase;   // camada externa vai até o fim da ventoinha traseira (Z −120)
-      const mkPerfil = (zTras, yTopo, chanfro) => [[zTras, g.yBaseC], [0, g.yBaseC], [0, g.yJ1], [g.zGarg, g.yJ1], [g.zGarg, g.yJ0], [g.zEsp1, g.yJ0],
-        [g.zEsp1, yTopo - chanfro], [g.zEsp1 - chanfro, yTopo], [zTras, yTopo]];
-      g.perfilC = mkPerfil(g.zTrasC, g.yTopoC, F.chanfro);
-      // camada interna (|X| 40..60): recorte em "U" (Z −64..0, Y 20..100, rente ao chão da ODESC) para liberar +20 mm internos por lado;
-      // mantém espinha (Z 0..+40), faixa inferior de 20 mm (Y 0..20, rente à base) e pilar traseiro (Z −100..−64, parafuso da ventoinha em Z −72,5)
+      g.xCm = (g.xC0 + g.xC1) / 2;              // centro do fuso do grampo (60 mm no modo integrado)
+      const yJ1 = -P.mesa.espessura - F.abertura, yJ0 = yJ1 - F.mandibula, ySap1 = -P.mesa.espessura, ySap0 = ySap1 - F.sapataEsp;
+      g.garra = { yJ1, yJ0, zGarg: -F.garganta, zFuso: F.zFuso, ySap1, ySap0, yManip1: yJ0 - F.cursoFolga, yManip0: yJ0 - F.cursoFolga - F.manipuloAlt, yFuso1: ySap0 + 4 };   // fuso entra 4 mm na sapata
+      const fundo = furada ? [[g.zEsp1, g.yBaseC]] : [[0, g.yBaseC], [0, yJ1], [-F.garganta, yJ1], [-F.garganta, yJ0], [g.zEsp1, yJ0]];   // contorno de baixo, de trás para a frente
+      g.perfilC = [[g.zTrasC, g.yBaseC], ...fundo, [g.zEsp1, g.yTopoC], [g.zTrasC, g.yTopoC]];
+      // camada interna: recorte em "U" (Z −64..0, Y 20..100, rente ao chão da ODESC) para liberar +20 mm internos por lado;
+      // sobram o pilar da frente (Z 0..+40), a faixa inferior de 20 mm (Y 0..20, rente à base) e o pilar de trás (Z −100..−64)
       g.nichoU = { z0: -64, z1: 0, y0: g.yTopoBase, y1: g.caixa.yi1 };
-      g.perfilCInt = [[g.caixa.ze0, g.yBaseC], [0, g.yBaseC], [0, g.yJ1], [g.zGarg, g.yJ1], [g.zGarg, g.yJ0], [g.zEsp1, g.yJ0],
+      g.perfilCInt = [[g.caixa.ze0, g.yBaseC], ...fundo,
         [g.zEsp1, g.caixa.yi1], [g.nichoU.z1, g.caixa.yi1], [g.nichoU.z1, g.nichoU.y0], [g.nichoU.z0, g.nichoU.y0], [g.nichoU.z0, g.caixa.yi1], [g.caixa.ze0, g.caixa.yi1]];
       const calcArea = pts => Math.abs(pts.reduce((a, [z, y], i, P2) => { const [z2, y2] = P2[(i + 1) % P2.length]; return a + z * y2 - z2 * y; }, 0)) / 2;
       g.areaC = calcArea(g.perfilC);
       g.areaCInt = calcArea(g.perfilCInt);
-      g.bracoC = { y0: g.yBaseC, y1: g.yTopoC, z0: g.zTrasC, z1: 0 };
-      g.espinhaC = { y0: g.yJ0, y1: g.yTopoC, z0: 0, z1: g.zEsp1 };
-      g.mandC = { y0: g.yJ0, y1: g.yJ1, z0: g.zGarg, z1: 0 };
-      g.zFuso = F.zFuso;
-      g.ySapata1 = -P.mesa.espessura;            // sapata encostada por baixo do tampo
-      g.ySapata0 = g.ySapata1 - F.sapataEsp;
-      g.yManip1 = g.yJ0 - F.cursoFolga;          // topo do manípulo
-      g.yManip0 = g.yManip1 - F.manipuloAlt;
-      g.yFuso1 = g.ySapata0 + 4;                 // fuso entra 4 mm na sapata
-      g.fusoComp = g.yFuso1 - g.yManip1;        // fuso livre a partir da face do manípulo
+      g.bracoC = { y0: g.yBaseC, y1: g.yTopoC, z0: g.zTrasC, z1: g.zEsp1 };
+
+      // rampas (28/12): triângulo sob cada lateral, 0 em Z = zTrasC e altFrente em Z = +40, lado de cima colado no fundo da base
+      // com os grampos não há rampa: ângulo 0 e os dois referenciais coincidem (borda da mesa em Z = 0)
+      const altR = furada ? P.rampa.altFrente : 0, rcomp = g.zEsp1 - g.zTrasC, th = Math.atan2(altR, rcomp), c = Math.cos(th), s = Math.sin(th);
+      g.rampa = { comp: rcomp, ang: th, graus: th * 180 / Math.PI, perfil: [[g.zTrasC, 0], [g.zEsp1, 0], [g.zEsp1, -altR]] };
+      // base (peças) ↔ mundo (mesa: tampo em Y = 0, borda em Z = 0). A quina de baixo da frente da rampa fica em Z = mesa.avancoBase
+      const av = furada ? P.mesa.avancoBase : g.zEsp1, yq = -altR, zq = g.zEsp1;
+      g.paraMundo = ([x, y, z]) => [x, (y - yq) * c + (z - zq) * s, (z - zq) * c - (y - yq) * s + av];
+      g.paraBase = ([x, y, z]) => [x, y * c - (z - av) * s + yq, y * s + (z - av) * c + zq];
+      g.volMundo = g.paraMundo([0, g.yEixo, g.zPlanoAro]);                                  // centro do volante
+      g.aroBaixoMundo = g.paraMundo([0, g.yAroBaixo, g.zPlanoAro]);                          // ponto mais baixo do aro
+      g.motorMesa = Math.min(...[g.zTrasMotor, g.zFaceMotor].map(z => g.paraMundo([0, g.yMotorBaixo, z])[1]));   // motor ↔ face de cima do tampo
+
+      // 2 parafusos M8 na vertical da mesa (reto na mesa, torto 7° em relação à base): entram por baixo e rosqueiam na porca-garra,
+      // que fica no fundo do nicho em cima de um calcinho em cunha (fatia da rampa) paralelo à mesa
+      const zW = av + F.zFuro, zNoPlano = y => g.paraBase([0, ((y - yq) + F.zFuro * s) / c, zW])[2];   // Z (base) onde o eixo do furo cruza a altura y
+      const pf = g.paraf = { x: F.xFuro, zMundo: zW, zBase0: zNoPlano(0), zTopo: zNoPlano(g.nichoU.y0) };
+      pf.rampaAlt = g.paraMundo([0, 0, pf.zBase0])[1];                                       // espessura da rampa no furo (na vertical)
+      pf.calc = { z0: pf.zTopo - F.calcinhoC / 2, z1: pf.zTopo + F.calcinhoC / 2, a1: F.calcinhoAlt, a0: F.calcinhoAlt + F.calcinhoC * Math.tan(th) };   // a1 = frente (fina), a0 = trás (grossa)
+      pf.yAssento = g.paraMundo([0, g.nichoU.y0 + F.calcinhoAlt, pf.calc.z1])[1];            // topo do calcinho (paralelo à mesa)
+      pf.yCabeca = -P.mesa.espessura - F.arruelaEsp;                                        // onde o manípulo/cabeça encosta, por baixo da mesa
+      pf.min = pf.yAssento + F.flangeEsp + F.sobraMin - pf.yCabeca;
+      // máximo: ponta em Y = yMaxPonta no referencial da base
+      pf.max = ((F.yMaxPonta - yq) + F.zFuro * s) / c - pf.yCabeca;
+      pf.L = [40, 50, 60, 70, 80, 90, 100, 110, 120].find(l => l >= pf.min && l <= pf.max) ?? null;
+      pf.Ldes = pf.L ?? Math.ceil(pf.min);
+      pf.yPonta = pf.yCabeca + pf.Ldes;
+      pf.pontaBase = g.paraBase([0, pf.yPonta, zW]);
       return g;
     }
 
@@ -1021,11 +1070,15 @@
     // =====================================================================
     function criaMesa(g) {
       const grp = new THREE.Group();
-      // tampo em madeira escura (nogueira), meio transparente para ver os grampos por baixo
+      // tampo em madeira escura (nogueira), meio transparente para ver os parafusos atravessando
       const tex = rep(texMadeira('tampo', '#6e4a2c', '#3b2412', '#8d6642', 17), 1 / 520, 1 / 520, 'madMesa');
       const m = mat('#ffffff', { opacity: 0.5, rough: 0.55, map: tex });
-      const tampo = caixa(grp, { x0: -P.mesa.largura / 2, x1: P.mesa.largura / 2, y0: -P.mesa.espessura, y1: -0.4, z0: -P.mesa.profundidade, z1: 0 }, m);
-      uvMadeira(tampo.geometry, 0);
+      const xm = P.mesa.largura / 2, sh = new THREE.Shape([[-xm, -P.mesa.profundidade], [xm, -P.mesa.profundidade], [xm, 0], [-xm, 0]].map(([a, b]) => new THREE.Vector2(a, b)));
+      if (g.furada) for (const lado of [-1, 1]) sh.holes.push(new THREE.Path().absarc(lado * g.paraf.x, g.paraf.zMundo, P.fix.furoDiam / 2, 0, Math.PI * 2, true));
+      const geoT = new THREE.ExtrudeGeometry(sh, { depth: P.mesa.espessura - 0.4, bevelEnabled: false, curveSegments: 24 });
+      geoT.rotateX(Math.PI / 2); geoT.translate(0, -0.4, 0);
+      uvMadeira(geoT, 0);
+      grp.add(new THREE.Mesh(geoT, m));
       // linha da borda da frente (Z = 0)
       const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-P.mesa.largura / 2, 0, 0), new THREE.Vector3(P.mesa.largura / 2, 0, 0)]);
       grp.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x9fb4cc })));
@@ -1062,7 +1115,7 @@
       const mr = mat('#3a2a16');
       // 2 parafusos de madeira por baixo em cada ponta (se o grampo apoiar sobre a base; quando apoia direto na mesa, parafusa pelas laterais)
       if (!g.grampoNaMesa) {
-        for (const s of [-1, 1]) for (const zc of [g.zTrasBase + 25, -25]) cilY(grp, 4.5, -0.6, -0.2, s * g.xCm, zc, mr, 16);
+        for (const s of [-1, 1]) for (const zc of [g.zTrasBase + 25, -25]) cilY(grp, 4.5, -0.6, -0.2, s * (g.xC0 + g.xC1) / 2, zc, mr, 16);
       }
       for (const zc of [g.zMancal1, g.zMancal2]) for (const s of [-1, 1]) {
         cilY(grp, P.m5.rebaixoDiam / 2, -0.6, -0.2, s * P.sk16.furoEntre / 2, zc, mr);
@@ -1823,7 +1876,7 @@
       return grp;
     }
 
-    function criaGrampos(g) {
+    function criaLaterais(g) {
       const grp = new THREE.Group();
       const texA = rep(texMadeira(...MAD_PRETA2), 1 / 380, 1 / 380, 'madSarrafo');
       const texB = rep(texMadeira(...MAD_PRETA), 1 / 420, 1 / 420, 'madBase');
@@ -1838,7 +1891,7 @@
         // camada k ocupa |X| de xC0 + k·cam a xC0 + (k+1)·cam
         const xa = g.xC0 + k * cam, xb = xa + cam;
         geo.translate(s > 0 ? xb : -xa, 0, 0);
-        uvMadeira(geo, 1, s * 40 + k * 70);       // veio na vertical na espinha
+        uvMadeira(geo, 1, s * 40 + k * 70);       // veio na vertical
         const m = mat('#ffffff', { rough: 0.82, map: k ? texB : texA, side: THREE.DoubleSide });
         grp.add(new THREE.Mesh(geo, m));
         grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), matLinha()));
@@ -1846,27 +1899,74 @@
       return grp;
     }
 
+    // rampas (28/12): 2 triângulos de 20 mm colados por lado, em madeira clara no desenho para destacar o que é novo + calcinhos da porca-garra
+    function criaRampas(g) {
+      const grp = new THREE.Group();
+      const tex = rep(texMadeira('rampaNova', '#c99a5e', '#8f6435', '#e3bd86', 23), 1 / 300, 1 / 300, 'madRampa');
+      const m = () => mat('#ffffff', { rough: 0.8, map: tex, side: THREE.DoubleSide });
+      const extruda = (pts, xa, xb, desloc) => {     // perfil [z, y] extrudado de X = xa a xb
+        const sh = new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
+        const geo = new THREE.ExtrudeGeometry(sh, { depth: xb - xa, bevelEnabled: false });
+        geo.rotateY(-Math.PI / 2); geo.translate(xb, 0, 0);
+        uvMadeira(geo, 2, desloc);
+        grp.add(new THREE.Mesh(geo, m()));
+        grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 5), matLinha()));
+      };
+      const RP = P.rampa, pf = g.paraf, c = pf.calc, y0 = g.nichoU.y0;
+      for (const s of [-1, 1]) {
+        for (let k = 0; k < RP.larg / RP.camada; k++) {
+          const a = g.xC0 + k * RP.camada, b = a + RP.camada;
+          extruda(g.rampa.perfil, s > 0 ? a : -b, s > 0 ? b : -a, s * 30 + k * 55);
+        }
+        extruda([[c.z0, y0], [c.z1, y0], [c.z1, y0 + c.a1], [c.z0, y0 + c.a0]], s > 0 ? g.caixa.xi : -g.caixa.xe, s > 0 ? g.caixa.xe : -g.caixa.xi, 90 + s * 12);
+      }
+      return grp;
+    }
+
+    // 2 parafusos M8 atravessando a mesa (referencial da mesa: verticais): manípulo e arruela larga por baixo, porca-garra em cima do calcinho
     function criaFusos(g) {
       const grp = new THREE.Group();
-      const F = P.fix;
+      const F = P.fix, pf = g.paraf;
       const mz = mat('#b4bbc3', { metal: 0.85, rough: 0.32 });   // zincado
-      const mf = mat('#adb4bc', { metal: 0.85, rough: 0.38, bump: rep(texRosca(), 1, (g.yFuso1 - g.yManip0) / 1.25, 'roscaFuso'), bumpScale: 1.5 });
+      const mf = mat('#adb4bc', { metal: 0.85, rough: 0.38, bump: rep(texRosca(), 1, pf.Ldes / 1.25, 'roscaFuso'), bumpScale: 1.5 });
+      const mPl = mat('#1d1f23', { rough: 0.55 });                // manípulo de plástico
+      for (const s of [-1, 1]) {
+        const x = s * pf.x, z = pf.zMundo;
+        cilY(grp, F.fusoDiam / 2, pf.yCabeca - 6, pf.yPonta, x, z, mf, 20);
+        anelY(grp, 4.2, F.arruelaDiam / 2, pf.yCabeca, pf.yCabeca + F.arruelaEsp, x, z, mz);
+        // porca-garra M8: aba no topo do calcinho e corpo descendo no furo Ø10
+        anelY(grp, 4.05, F.flangeDiam / 2, pf.yAssento, pf.yAssento + F.flangeEsp, x, z, mz);
+        anelY(grp, 4.05, F.furoDiam / 2 - 0.1, pf.yAssento - F.flangeCorpo, pf.yAssento, x, z, mz);
+        // manípulo estrela (5 lóbulos)
+        const y1 = pf.yCabeca, y0 = y1 - F.manipuloAlt;
+        cilY(grp, F.manipuloDiam * 0.3, y0, y1, x, z, mPl, 24);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2, r = F.manipuloDiam / 2 - 7;
+          cilY(grp, 7, y0, y1 - 3, x + r * Math.cos(a), z + r * Math.sin(a), mPl, 16);
+        }
+      }
+      return grp;
+    }
+
+    // manípulos dos grampos (versão que não fura a mesa): fuso na mandíbula, sapata com borracha contra o tampo
+    function criaManipulos(g) {
+      const grp = new THREE.Group();
+      const F = P.fix, G2 = g.garra;
+      const mz = mat('#b4bbc3', { metal: 0.85, rough: 0.32 });   // zincado
+      const mf = mat('#adb4bc', { metal: 0.85, rough: 0.38, bump: rep(texRosca(), 1, (G2.yFuso1 - G2.yManip0) / 1.25, 'roscaManipulo'), bumpScale: 1.5 });
       const mPl = mat('#1d1f23', { rough: 0.55 });                // manípulo de plástico
       const mBor = mat('#24262a', { rough: 0.95 });               // borracha
       const mSap = mat('#ffffff', { rough: 0.82, map: rep(texMadeira(...MAD_PRETA), 1 / 420, 1 / 420, 'madBase') });
       for (const s of [-1, 1]) {
-        const x = s * g.xCm, z = g.zFuso;
-        cilY(grp, F.fusoDiam / 2, g.yManip0 + 4, g.yFuso1, x, z, mf, 20);
-        // porca-garra M8 cravada na face de cima da mandíbula
-        anelY(grp, 4.2, 9, g.yJ1, g.yJ1 + 1.2, x, z, mz);
-        // sapata: disco de madeira + borracha encostando no tampo
-        cilY(grp, F.sapataDiam / 2, g.ySapata0, g.ySapata1 - 3, x, z, mSap, 32);
-        cilY(grp, F.sapataDiam / 2, g.ySapata1 - 3, g.ySapata1 - 0.3, x, z, mBor, 32);
-        // manípulo estrela (5 lóbulos)
-        cilY(grp, F.manipuloDiam * 0.3, g.yManip0, g.yManip1, x, z, mPl, 24);
+        const x = s * g.xCm, z = G2.zFuso;
+        cilY(grp, F.fusoDiam / 2, G2.yManip0 + 4, G2.yFuso1, x, z, mf, 20);
+        anelY(grp, 4.2, 9, G2.yJ1, G2.yJ1 + 1.2, x, z, mz);       // porca-garra M8 cravada na face de cima da mandíbula
+        cilY(grp, F.sapataDiam / 2, G2.ySap0, G2.ySap1 - 3, x, z, mSap, 32);
+        cilY(grp, F.sapataDiam / 2, G2.ySap1 - 3, G2.ySap1 - 0.3, x, z, mBor, 32);
+        cilY(grp, F.manipuloDiam * 0.3, G2.yManip0, G2.yManip1, x, z, mPl, 24);
         for (let i = 0; i < 5; i++) {
           const a = (i / 5) * Math.PI * 2, r = F.manipuloDiam / 2 - 7;
-          cilY(grp, 7, g.yManip0, g.yManip1 - 3, x + r * Math.cos(a), z + r * Math.sin(a), mPl, 16);
+          cilY(grp, 7, G2.yManip0, G2.yManip1 - 3, x + r * Math.cos(a), z + r * Math.sin(a), mPl, 16);
         }
       }
       return grp;
@@ -1876,7 +1976,10 @@
       // fiação conforme o diagrama oficial do FFBeast para a ODESC V4.2 (08/12); terminais em g.odesc.term
       const grp = new THREE.Group();
       const o = g.odesc, T = o.term, fo = g.fonte, rs = g.resistor, K = g.caixa, pc = g.passaCabo, xt = g.xt60, lm = g.lm2596, rg = g.regua;
-      const yFio = T.A[1];
+      const yFio = T.A[1], M = g.paraBase;           // M(ponto da mesa) → referencial da base (o grupo dos cabos inclina junto com a base)
+      const naMesa = new THREE.Group();              // o que está deitado na mesa (não inclina)
+      naMesa.rotation.x = g.rampa.ang; naMesa.position.set(...M([0, 0, 0])); grp.add(naMesa);
+      const zAtras = g.paraMundo([0, 0, g.zTrasC])[2];   // traseira da base na mesa
       const zFuro = K.zi0 - 6;                       // dentro do furo Ø76 da parede de trás (rebaixo por onde os fios de potência fazem a curva)
       const entraPorTras = (x, yAlto, r = 0) => [   // desce dentro do furo e entra no borne pela face de trás
         [x, yAlto, zFuro - r], [x, yFio + 6, zFuro + 1 - r], [x, yFio, o.z0 - 6], [x, yFio, o.z0 + 2]];
@@ -1924,11 +2027,11 @@
       const xSaiExt = g.xC0 <= K.xe + 0.01 ? g.xC1 : K.xe;
       for (const [bi, dx, dzFu, zRun, cor, n] of [[2, -3.5, -2.3, fo.z1 + 9, '#ef4444', 'pos'], [3, 3.5, 2.3, fo.z1 + 4, '#1f1f1f', 'neg']]) {
         const bb = borne(bi), x = xtc + dx;   // sai do vão por baixo da tampa laranja e, na frente da fonte, passa por cima dos fios de rede (Y 12)
-        cabo(grp, [bb, [bb[0], bb[1], zB + 5], [bb[0] - 2, 12, zRun], [bb[0] - 30, 12, zRun], [fo.x0 - 4, 10, zRun], [x, 4, fo.z1 + 2], [x, 4, xt.z1 + 2], [x, 4, xt.z1 - 2]], 2, cor);
+        cabo(naMesa, [bb, [bb[0], bb[1], zB + 5], [bb[0] - 2, 12, zRun], [bb[0] - 30, 12, zRun], [fo.x0 - 4, 10, zRun], [x, 4, fo.z1 + 2], [x, 4, xt.z1 + 2], [x, 4, xt.z1 - 2]], 2, cor);
         const zu = fu.z + dzFu, yu = fu.y + 4.0, xCor = xSaiExt + 6 + (n === 'pos' ? 0 : 3);
         cabo(grp, [
-          [x, 4, xt.z0 + 2], [x, 4, xt.z0 - 5],
-          [xCor + 3, 6, xt.z0 - 3], [xCor, 14, (xt.z0 + zu) / 2],
+          M([x, 4, xt.z0 + 2]), M([x, 4, xt.z0 - 5]),
+          M([xCor + 3, 6, xt.z0 - 3]), M([xCor, 14, (xt.z0 + g.paraMundo([0, yu, zu])[2]) / 2]),
           [xSaiExt + 8, yu - 3, zu - 6], [xSaiExt + 4, yu, zu],
           [xSaiExt, yu, zu], [K.xe - 4, yu, zu],
           [K.xi + 8, yu + 8, zu - 10], [K.xi + 2, 46, o.z0 + 10],
@@ -1937,21 +2040,21 @@
       }
       // par XT60 (amarelo) em linha, deitado na mesa
       const mXt = mat('#f2c230', { rough: 0.45 });
-      caixa(grp, { ...xt, z1: (xt.z0 + xt.z1) / 2 - 0.3 }, mXt, true);
-      caixa(grp, { ...xt, z0: (xt.z0 + xt.z1) / 2 + 0.3 }, mXt, true);
+      caixa(naMesa, { ...xt, z1: (xt.z0 + xt.z1) / 2 - 0.3 }, mXt, true);
+      caixa(naMesa, { ...xt, z0: (xt.z0 + xt.z1) / 2 + 0.3 }, mXt, true);
 
       // rede: régua com chave -> cabo de força cinza -> fonte; fase (marrom), neutro (azul) e terra (verde) direto nos bornes L, N e terra
       const [bL, bN, bT] = [borne(8), borne(7), borne(6)];
       const rzc = (rg.z0 + rg.z1) / 2, xPlug = rg.x0 + 70 + 3 * 55;
-      cilY(grp, 14, rg.y1, rg.y1 + 24, xPlug, rzc, mat('#1d1f23', { rough: 0.55 }), 32);   // plugue da fonte na 4ª tomada
+      cilY(naMesa, 14, rg.y1, rg.y1 + 24, xPlug, rzc, mat('#1d1f23', { rough: 0.55 }), 32);   // plugue da fonte na 4ª tomada
       const ponta = [bT[0] + 14, 4, zB + 30];                       // fim da capa do cabo de força
-      cabo(grp, [[xPlug, rg.y1 + 24, rzc], [xPlug, rg.y1 + 34, rzc + 10], [fo.x1 + 19, 40, fo.z0 - 10], [fo.x1 + 15, 8, fo.z0 + 5],
+      cabo(naMesa, [[xPlug, rg.y1 + 24, rzc], [xPlug, rg.y1 + 34, rzc + 10], [fo.x1 + 19, 40, fo.z0 - 10], [fo.x1 + 15, 8, fo.z0 + 5],
         [fo.x1 + 15, 5, fo.z1 - 40], [fo.x1 + 12, 4, zB + 10], [fo.x1 - 3, 4, zB + 26], ponta], 3.2, '#8b9097');
-      cabo(grp, [ponta, [bN[0] + 2, 5, zB + 20], [bN[0], 6, zB + 8], bN], 1.3, '#2563eb');            // neutro
-      cabo(grp, [ponta, [bT[0] + 2, 6, zB + 18], [bT[0], 7, zB + 8], bT], 1.3, '#9acd32');            // terra
-      cabo(grp, [ponta, [bL[0] + 1, 6, zB + 18], [bL[0], 6, zB + 8], bL], 1.4, '#7c4a1e');   // fase
+      cabo(naMesa, [ponta, [bN[0] + 2, 5, zB + 20], [bN[0], 6, zB + 8], bN], 1.3, '#2563eb');            // neutro
+      cabo(naMesa, [ponta, [bT[0] + 2, 6, zB + 18], [bT[0], 7, zB + 8], bT], 1.3, '#9acd32');            // terra
+      cabo(naMesa, [ponta, [bL[0] + 1, 6, zB + 18], [bL[0], 6, zB + 8], bL], 1.4, '#7c4a1e');   // fase
       // cabo da própria régua até a tomada da parede (sai pela direita da mesa)
-      cabo(grp, [[rg.x1 - 2, 14, rzc], [rg.x1 + 6, 6, rzc - 2], [P.mesa.largura / 2 - 3, 3, rzc - 25], [P.mesa.largura / 2 + 25, -35, rzc - 45]], 2.8, '#2a2c30');
+      cabo(naMesa, [[rg.x1 - 2, 14, rzc], [rg.x1 + 6, 6, rzc - 2], [P.mesa.largura / 2 - 3, 3, rzc - 25], [P.mesa.largura / 2 + 25, -35, rzc - 45]], 2.8, '#2a2c30');
 
       // resistor de frenagem deitado (lateral esquerda, terminais nas 2 pontas Z) -> AUX (canto esquerdo de trás, sem polaridade)
       const rxT = rs.x0 + 8, ryT = (rs.y0 + rs.y1) / 2;
@@ -1981,7 +2084,7 @@
       const xCorDir = colado ? g.xC1 + 9 : (K.xe + g.xC0) / 2;
       caixa(grp, { x0: ux + 0.5, x1: ux + 20.5, y0: uy - 3.2, y1: uy + 3.2, z0: uz - 5.8, z1: uz + 5.8 }, mat('#16171a', { rough: 0.6 }));
       cabo(grp, colado
-        ? [[ux + 20, uy, uz], [g.xC1 + 4, uy, uz], [xCorDir, uy, uz - 10], [xCorDir, uy - 2, K.ze0 + 10], [xCorDir, 3, K.ze0 - 15], [xCorDir, 2.5, K.ze0 - 90], [xCorDir - 8, 2.5, K.ze0 - 190]]
+        ? [[ux + 20, uy, uz], [g.xC1 + 4, uy, uz], [xCorDir, uy, uz - 10], [xCorDir, uy - 2, K.ze0 + 10], M([xCorDir, 3, zAtras - 15]), M([xCorDir, 2.5, zAtras - 90]), M([xCorDir - 8, 2.5, zAtras - 190])]
         : [[ux + 20, uy, uz], [K.xe + 4, uy, uz - 1], [xCorDir, uy + 1, uz - 14], [xCorDir, uy + 1, K.ze0 + 10], [xCorDir, uy - 2, K.ze0 - 2], [xCorDir + 1, 3, K.ze0 - 20], [xCorDir + 3, 2.5, K.ze0 - 90], [xCorDir - 8, 2.5, K.ze0 - 190]], 2, '#111827');
       return grp;
     }
@@ -1990,20 +2093,20 @@
     // REGISTRO DE PEÇAS (id, nome, cor da lista, criador, vetor da vista explodida, medidas)
     // =====================================================================
     const PARTES = [
-      { id: 'mesa', nome: 'Mesa (referência)', cor: '#7d8ea3', criar: criaMesa, explode: [0, -140, 0],
-        medidas: g => [`Tampo ${P.mesa.largura} × ${P.mesa.profundidade} × ${P.mesa.espessura} mm (espessura A MEDIR)`, 'Face de cima em Y = 0, borda da frente em Z = 0'] },
+      { id: 'mesa', nome: 'Mesa (referência)', cor: '#7d8ea3', criar: criaMesa, explode: [0, -170, 0], mundo: true,
+        medidas: g => [`Tampo ${P.mesa.largura} × ${P.mesa.profundidade} × ${P.mesa.espessura} mm (espessura A MEDIR)`, 'Face de cima em Y = 0, borda da frente em Z = 0', g.furada ? `2 furos Ø${P.fix.furoDiam} a ${f(-g.paraf.zMundo, 0)} mm da borda, ${f(2 * g.paraf.x, 0)} mm entre os centros` : 'Sem furos'] },
       { id: 'base', nome: 'Base de madeira', cor: '#222326', criar: criaBase, explode: [0, 0, 0],
-        medidas: g => [`Chapa ${P.base.largura} × ${P.base.profundidade} × ${P.base.espessura} mm`, `Termina na borda da mesa (Z de ${f(g.zTrasBase, 0)} a 0); grampos nas pontas (|X| ${f(g.xC0, 0)} a ${f(g.xC1, 0)}), presos por 2 parafusos de madeira cada`, `4 rebaixos Ø${P.m5.rebaixoDiam} × ${P.m5.rebaixoProf} por baixo para as porcas M5`, 'É também o fundo da caixa'] },
+        medidas: g => [`Chapa ${P.base.largura} × ${P.base.profundidade} × ${P.base.espessura} mm`, `Entre as 2 laterais (|X| ${f(g.xC0, 0)} a ${f(g.xC1, 0)}), presa nelas por parafusos de madeira; ${g.furada ? 'fica no ar entre as 2 rampas' : 'deita na mesa'}`, `4 rebaixos Ø${P.m5.rebaixoDiam} × ${P.m5.rebaixoProf} por baixo para as porcas M5`, 'É também o fundo da caixa'] },
       { id: 'calco', nome: `Calço ${P.calco.espessura} mm sob os mancais`, cor: '#222326', criar: criaCalco, explode: [0, 70, 0],
-        medidas: g => [`${P.calco.largura} × ${f(g.calco.z1 - g.calco.z0, 0)} × ${P.calco.espessura} mm, Z de ${f(g.calco.z0)} a ${f(g.calco.z1)}`, `Leva o eixo de ${f(g.yTopoBase + P.sk16.alturaCentro, 0)} para ${f(g.yEixo, 0)} mm do tampo = centro do vão interno da caixa (${f((g.caixa.yi0 + g.caixa.yi1) / 2, 0)})`] },
+        medidas: g => [`${P.calco.largura} × ${f(g.calco.z1 - g.calco.z0, 0)} × ${P.calco.espessura} mm, Z de ${f(g.calco.z0)} a ${f(g.calco.z1)}`, `Leva o eixo de ${f(g.yTopoBase + P.sk16.alturaCentro, 0)} para ${f(g.yEixo, 0)} mm do fundo da base = centro do vão interno da caixa (${f((g.caixa.yi0 + g.caixa.yi1) / 2, 0)})`] },
       { id: 'mancais', nome: '2 mancais SK16 + M5', cor: '#b9c0c8', criar: criaMancais, explode: [0, 120, 0],
         medidas: g => { const m = m5Mancal(); return [`SK16 ${P.sk16.largura} × ${P.sk16.altura} × ${P.sk16.espessura} sobre o calço, centro do eixo a Y = ${f(g.yEixo, 0)}`, `Mancal 1: Z de ${f(g.zMancal1 - P.sk16.espessura / 2)} a ${f(g.zMancal1 + P.sk16.espessura / 2)} (${f(g.folgaMancal1)} mm atrás do motor); mancal 2: Z de ${f(g.zMancal2 - P.sk16.espessura / 2)} a ${f(g.zMancal2 + P.sk16.espessura / 2)} (vão ${f(g.vaoMancais)} mm)`, `Parafusos M5 × ${m.L ?? '?'} passantes (sapata + calço + base), porca no rebaixo da base`]; } },
       { id: 'motor', nome: 'Motor de hoverboard (gira)', cor: '#6b7280', criar: criaMotor, explode: [0, 160, 80],
-        medidas: g => [`Ø${P.motor.diametro} × ${P.motor.altura}, pendurado à frente da mesa: Z de +${f(g.zTrasMotor, 0)} a +${f(g.zFaceMotor, 0)}, eixo a Y = ${f(g.yEixo, 0)}`, `Desce até Y = ${f(g.yMotorBaixo, 0)} (abaixo da face de cima do tampo)`, `Tampa: só os 6 furos de fábrica no Ø${P.motor.circulo70} (laranja), usados pelo cubo; central Ø${P.motor.furoCentral}`, `Traseira do motor ${f(g.zTrasMotor, 0)} mm à frente da caixa; Ø${P.motor.diametro} cobre a frente aberta de ${f(2 * g.caixa.xe, 0)} mm`] },
+        medidas: g => [`Ø${P.motor.diametro} × ${P.motor.altura}, à frente da caixa: Z de +${f(g.zTrasMotor, 0)} a +${f(g.zFaceMotor, 0)}, eixo a Y = ${f(g.yEixo, 0)}`, g.motorMesa >= 0 ? `Com a rampa, a parte de baixo fica ${f(g.motorMesa)} mm acima do tampo` : `Pendurado à frente da borda da mesa: desce ${f(-g.motorMesa)} mm abaixo da face de cima do tampo`, `Tampa: só os 6 furos de fábrica no Ø${P.motor.circulo70} (laranja), usados pelo cubo; central Ø${P.motor.furoCentral}`, `Traseira do motor ${f(g.zTrasMotor, 0)} mm à frente da caixa; Ø${P.motor.diametro} cobre a frente aberta de ${f(2 * g.caixa.xe, 0)} mm`] },
       { id: 'cubo', nome: 'Kit encoder: disco no motor (gira)', cor: '#9aa3ad', criar: criaCubo, explode: [0, 160, 140],
         medidas: g => [`PRD0092, PETG/ABS, disco Ø${P.cubo.diametro} × ${P.cubo.espessura}, furo do meio Ø${P.cubo.furoCentro} (A MEDIR)`, `6 M5 no Ø${P.motor.circulo70} para a tampa do motor, porca autotravante por dentro`, `os 6 parafusos saem ${P.cubo.sobraParafuso} mm do disco: o cubo do Vectra prende neles com porcas M5`] },
       { id: 'caixa', nome: 'Filete 2 × 2 do teto (trava ventoinha)', cor: '#222326', criar: criaCaixa, explode: [0, 260, -40],
-        medidas: g => [`Filete único de ${f(2 * g.caixa.xe, 0)} × ${P.caixa.filete} × ${P.caixa.parede} mm (entre as 2 ventoinhas, Y ${f(g.caixa.yi1, 0)}–${f(g.caixa.ye1, 0)}, Z ${f(g.caixa.ze0, 0)}–${f(g.caixa.zi0, 0)})`, 'Recebe os 2 parafusos de cima da ventoinha traseira (os 2 de baixo pegam nas laterais-grampo internas)', 'Sem parede de trás: abre 24 mm livres atrás dos bornes da ODESC e elimina o furo Ø76'] },
+        medidas: g => [`Filete único de ${f(2 * g.caixa.xe, 0)} × ${P.caixa.filete} × ${P.caixa.parede} mm (entre as 2 ventoinhas, Y ${f(g.caixa.yi1, 0)}–${f(g.caixa.ye1, 0)}, Z ${f(g.caixa.ze0, 0)}–${f(g.caixa.zi0, 0)})`, 'Recebe os 2 parafusos de cima da ventoinha traseira (os 2 de baixo pegam nas laterais internas)', 'Sem parede de trás: abre 24 mm livres atrás dos bornes da ODESC e elimina o furo Ø76'] },
       { id: 'ventoinha', nome: 'Ventoinha 12 cm (por fora)', cor: '#2a2d33', criar: criaVentoinha, explode: [0, 0, -160],
         medidas: g => [`${P.ventoinha.lado} × ${P.ventoinha.lado} × ${P.ventoinha.esp}, presa por fora da parede de trás (Z ${f(g.ventoinha.z0, 0)} a ${f(g.ventoinha.z1, 0)})`, 'Puxa o ar de dentro para fora (exaustão)', 'Ventoinha 12 V: alimentada pelo LM2596 (24 → 12 V, na lateral direita por dentro); o par passa pela borda do furo Ø76'] },
       { id: 'ventTeto', nome: 'Ventoinha 12 cm (teto)', cor: '#2a2d33', criar: criaVentTeto, explode: [0, 200, 0],
@@ -2023,8 +2126,8 @@
       { id: 'fiosVol', nome: 'Fios dos botões → Pico (giram)', cor: '#facc15', criar: criaFiosVolante, explode: [0, 0, 0], cabo: true,
         medidas: g => ['Cada botão tem 2 terminais: um vai a um GPIO da Pico e o outro ao GND (pull-up interno, sem resistor)', 'Botão das 3h (direita): amarelo → GP0 (pino 1); botão das 9h (esquerda): verde → GP1 (pino 2)', 'Os 2 pretos (GND) na mesma ilha: GND (pino 3). São as 3 primeiras ilhas do lado do micro-USB; conferir pela serigrafia da Pico', 'Fio fino 24–26 AWG (cabo de rede serve); correm por trás dos raios laterais, contornam o cubo e descem por trás do raio das 6h', 'Prender com fita ou abraçadeira a cada ~5 cm e deixar folga no botão; nada pode passar para a frente da chapa'] },
       { id: 'usb', nome: 'Cabo USB espiral', cor: '#111827', criar: criaUSB, explode: [0, 0, 0], cabo: true,
-        medidas: g => ['Do Pico (gira) até um grampo na base; acompanha o giro'] },
-      { id: 'fonte', nome: 'Fonte 24 V 20 A', cor: '#aeb4bb', criar: criaFonte, explode: [120, 0, 0],
+        medidas: g => ['Do Pico (gira) até uma presilha na lateral esquerda; acompanha o giro'] },
+      { id: 'fonte', nome: 'Fonte 24 V 20 A', cor: '#aeb4bb', criar: criaFonte, explode: [120, 0, 0], mundo: true,
         medidas: g => { const b = g.fonte; return [`${P.fonte.z} × ${P.fonte.x} × ${P.fonte.y} (anúncio, 08/12; conferir ao chegar), chapa lisa prateada; fora da caixa, na mesa à direita da base`,
           `X ${f(b.x0, 0)} a ${f(b.x1, 0)}, Z ${f(b.z0, 0)} a ${f(b.z1, 0)}: comprimento em Z, face curta dos bornes virada para o piloto`,
           `9 bornes (de frente, LED à esquerda): +V, +V, +V, −V, −V, −V, terra, N, L; recuados ${P.fonte.recuo} mm sob a tampa, com tampa basculante laranja`,
@@ -2047,13 +2150,23 @@
           'Ligar pelo NOME impresso na placa, nunca pela cor do fio',
           'Versão 24 V: trabalha de 8 a 24 V → regular o trimpot da fonte para no máximo 24,0 V',
           'Diagrama oficial: ffbeast.github.io/assets/images/wiring/ODESC42.jpg']; } },
-      { id: 'grampos', nome: 'Grampos em "C" de madeira', cor: '#2b2b2f', criar: criaGrampos, explode: [0, -60, 120],
-        medidas: g => [`2 grampos, cada um com 2 camadas de 20 mm coladas (${P.fix.esp} mm), em |X| de ${f(g.xC0, 0)} a ${f(g.xC1, 0)} (${P.fix.folgaMotor} mm do motor)`,
-          `Perfil ${f(g.zEsp1 - g.zTrasBase, 0)} × ${f(g.yTopoC - g.yJ0, 0)} mm: braço sobre a base (topo a ${f(g.yTopoC, 0)} do tampo), espinha ${P.fix.espinha} à frente da borda, mandíbula entra ${P.fix.garganta} sob o tampo`,
-          `Vão entre o tampo e a mandíbula: ${P.fix.abertura} mm; presos na base por 2 parafusos de madeira por baixo + cola`] },
-      { id: 'fusos', nome: 'Manípulos M8 + sapatas', cor: '#9aa3ad', criar: criaFusos, explode: [0, -160, 120],
-        medidas: g => [`2 manípulos estrela com fuso M8 × 100 mm (cobre tampos de 15 a 50 mm na boca de 65 mm), em Z = ${g.zFuso}`, `Porca-garra M8 (furo Ø10 mm) na mandíbula + 2 parafusos transversais travando as 2 camadas; sapata Ø${P.fix.sapataDiam} de madeira + borracha`] },
-      { id: 'regua', nome: 'Régua com chave (filtro de linha)', cor: '#e9eaec', criar: criaRegua, explode: [160, 0, -80],
+      { id: 'laterais', nome: 'Laterais de madeira', cor: '#2b2b2f', criar: criaLaterais, explode: [0, 0, 0], explodeGrampos: [0, -60, 120],
+        medidas: g => [`2 laterais, cada uma com 2 camadas de 20 mm coladas (${P.fix.esp} mm), em |X| de ${f(g.xC0, 0)} a ${f(g.xC1, 0)}`,
+          ...(g.furada ? [`Garras cortadas rentes ao fundo da base (Y = 0). Sobra ${f(g.zEsp1 - g.zTrasC, 0)} × ${f(g.yTopoC, 0)} mm por fora`]
+            : [`Com garra em "C": desce ${P.fix.espinha} mm à frente da borda e a mandíbula entra ${P.fix.garganta} mm sob o tampo; perfil ${f(g.zEsp1 - g.zTrasC, 0)} × ${f(g.yTopoC - g.garra.yJ0, 0)} mm`,
+              `Vão entre o tampo e a mandíbula: ${P.fix.abertura} mm`, 'Na base montada, as garras racharam (28/12)'])] },
+      { id: 'rampas', modo: 'parafusos', nome: '2 rampas + calcinhos', cor: '#c99a5e', criar: criaRampas, explode: [0, -80, 0],
+        medidas: g => [`Cada rampa: ${f(g.rampa.comp, 0)} de comprimento × ${P.rampa.larg} de largura, ${P.rampa.altFrente} mm na frente e 0 atrás = ${f(g.rampa.graus)}°`,
+          `Cada uma são 2 triângulos ${f(g.rampa.comp, 0)} × ${P.rampa.altFrente} cortados na tábua de ${P.rampa.camada} e colados lado a lado`,
+          'Lado de 160 colado no fundo da lateral, cortada rente; 2 parafusos 3,5 × 35 por baixo, com a cabeça escareada',
+          `Calcinho: fatia de ${P.fix.calcinhoC} mm da mesma rampa (${f(g.paraf.calc.a1)} a ${f(g.paraf.calc.a0)} de altura) sob a porca-garra, lado grosso para trás`] },
+      { id: 'fusos', modo: 'parafusos', nome: '2 parafusos M8 na mesa', cor: '#9aa3ad', criar: criaFusos, explode: [0, -300, 0], mundo: true,
+        medidas: g => [`M8 × ${g.paraf.L ?? '?'} para tampo de ${P.mesa.espessura}: entra por baixo da mesa e rosqueia na porca-garra no fundo do nicho`,
+          `Comprimento que serve: tampo + ${f(g.paraf.min - P.mesa.espessura, 0)} a tampo + ${f(g.paraf.max - P.mesa.espessura, 0)} mm; o fuso do manípulo antigo serve, cortado`,
+          `Furos Ø${P.fix.furoDiam}: ${f(-g.paraf.zMundo, 0)} mm da borda da mesa, ${f(2 * g.paraf.x, 0)} mm entre centros; arruela larga Ø${P.fix.arruelaDiam} por baixo`] },
+      { id: 'manipulos', modo: 'grampos', nome: 'Manípulos M8 + sapatas', cor: '#9aa3ad', criar: criaManipulos, explode: [0, -160, 120], mundo: true,
+        medidas: g => [`2 manípulos estrela com fuso M8 × 100 mm (cobre tampos de 15 a 50 mm na boca de 65 mm), em Z = ${P.fix.zFuso}`, `Porca-garra M8 (furo Ø10 mm) na mandíbula + 2 parafusos transversais travando as 2 camadas; sapata Ø${P.fix.sapataDiam} de madeira + borracha`] },
+      { id: 'regua', nome: 'Régua com chave (filtro de linha)', cor: '#e9eaec', criar: criaRegua, explode: [160, 0, -80], mundo: true,
         medidas: g => [`${P.regua.x} × ${P.regua.z} × ${P.regua.y} (ficha típica, A MEDIR a sua), na mesa atrás da fonte (X ${f(g.regua.x0, 0)} a ${f(g.regua.x1, 0)}, Z ${f(g.regua.z0, 0)} a ${f(g.regua.z1, 0)})`,
           'Liga e desliga tudo (fonte → ODESC, LM2596 e ventoinhas); a chave gangorra da caixa saiu do projeto (08/12)',
           'Por quê: a tomada de 220 V em Uberlândia é fase + fase (chave de 1 polo não desenergiza); o terminal da chave ficava a ~3 mm da chapa do resistor; e assim não entra tensão de rede na caixa de madeira',
@@ -2072,6 +2185,7 @@
           'USB (preto) da ODESC → mesmo furo Ø16 da lateral direita (junto com os 24 V) → corredor até o PC', 'Ligar pelo nome impresso na placa, nunca pela cor do fio'] },
     ];
     const parte = id => PARTES.find(p => p.id === id);
+    const naVersao = p => !p.modo || p.modo === P.fix.modo;   // peça que só existe numa das 2 fixações
     const GIRAM = ['motor', 'cubo', 'lowv', 'encGira', 'volante', 'pico', 'fiosVol'];
 
     // =====================================================================
@@ -2079,7 +2193,7 @@
     // =====================================================================
     function caixasColisao(g) {
       const L = [];
-      const add = (nome, b, sobreBase = false) => L.push({ nome, b, sobreBase });
+      const add = (nome, b, sobreBase = false, mundo = false) => L.push({ nome, b, sobreBase, mundo });   // mundo = referencial da mesa
       add('Motor', { x0: -g.rMotor, x1: g.rMotor, y0: g.yEixo - g.rMotor, y1: g.yEixo + g.rMotor, z0: g.zTrasMotor, z1: g.zFaceMotor });
       for (const [n, zc] of [['Mancal 1', g.zMancal1], ['Mancal 2', g.zMancal2]]) {
         add(n, { x0: -P.sk16.largura / 2, x1: P.sk16.largura / 2, y0: g.yCalco, y1: g.yCalco + P.sk16.altura, z0: zc - P.sk16.espessura / 2, z1: zc + P.sk16.espessura / 2 }, true);
@@ -2096,26 +2210,35 @@
       add('Chapa do resistor', g.chapaRes);
       if (!g.grampoIntegrado) add('Caixa: parede de trás', g.paredes.tras, true);
       add('Ventoinha', g.ventoinha);
-      add('Fonte', g.fonte);
+      add('Fonte', g.fonte, false, true);
       add('Resistor', g.resistor);
       add('ODESC', g.odesc, true);
       add('LM2596', g.lm2596);
-      add('XT60', g.xt60);
-      add('Régua com chave', g.regua);
+      add('XT60', g.xt60, false, true);
+      add('Régua com chave', g.regua, false, true);
       for (const s of [-1, 1]) {
         const lado = s < 0 ? 'esq.' : 'dir.';
         if (g.grampoIntegrado) {
           const xInt = s < 0 ? { x0: -g.caixa.xe, x1: -g.caixa.xi } : { x0: g.caixa.xi, x1: g.caixa.xe };
           const xExt = s < 0 ? { x0: -g.xC1, x1: -g.caixa.xe } : { x0: g.caixa.xe, x1: g.xC1 };
-          add(`Lateral-grampo ${lado} (int. base)`, { ...xInt, y0: 0, y1: g.nichoU.y0, z0: g.caixa.ze0, z1: g.zEsp1 });
-          add(`Lateral-grampo ${lado} (int. frente)`, { ...xInt, y0: g.nichoU.y0, y1: g.caixa.yi1, z0: g.nichoU.z1, z1: g.zEsp1 });
-          add(`Lateral-grampo ${lado} (int. trás)`, { ...xInt, y0: g.nichoU.y0, y1: g.caixa.yi1, z0: g.caixa.ze0, z1: g.nichoU.z0 });
-          add(`Lateral-grampo ${lado} (ext.)`, { ...xExt, y0: 0, y1: g.yTopoC, z0: g.zTrasC, z1: g.zEsp1 });
+          add(`Lateral ${lado} (int. base)`, { ...xInt, y0: 0, y1: g.nichoU.y0, z0: g.caixa.ze0, z1: g.zEsp1 });
+          add(`Lateral ${lado} (int. frente)`, { ...xInt, y0: g.nichoU.y0, y1: g.caixa.yi1, z0: g.nichoU.z1, z1: g.zEsp1 });
+          add(`Lateral ${lado} (int. trás)`, { ...xInt, y0: g.nichoU.y0, y1: g.caixa.yi1, z0: g.caixa.ze0, z1: g.nichoU.z0 });
+          add(`Lateral ${lado} (ext.)`, { ...xExt, y0: 0, y1: g.yTopoC, z0: g.zTrasC, z1: g.zEsp1 });
         } else {
           const xs = s < 0 ? { x0: -g.xC1, x1: -g.xC0 } : { x0: g.xC0, x1: g.xC1 };
-          add(`Grampo ${lado} (braço)`, { ...xs, ...g.bracoC }, !g.grampoNaMesa);
-          add(`Grampo ${lado} (espinha)`, { ...xs, ...g.espinhaC });
+          add(`Lateral ${lado} (ext.)`, { ...xs, ...g.bracoC }, !g.grampoNaMesa);
         }
+        if (!g.furada) {                                   // garra: só passa pela frente e por baixo do tampo
+          const xs = s < 0 ? { x0: -g.xC1, x1: -g.xC0 } : { x0: g.xC0, x1: g.xC1 };
+          add(`Garra ${lado} (espinha)`, { ...xs, y0: g.garra.yJ0, y1: 0, z0: 0, z1: g.zEsp1 });
+          add(`Garra ${lado} (mandíbula)`, { ...xs, y0: g.garra.yJ0, y1: g.garra.yJ1, z0: g.garra.zGarg, z1: 0 });
+          continue;
+        }
+        // rampa (abaixo do fundo) e porca-garra com a ponta do parafuso, dentro do nicho
+        const pf = g.paraf, rF = P.fix.flangeDiam / 2, xf = s * pf.x;
+        add(`Rampa ${lado}`, { x0: s < 0 ? -g.xC1 : g.xC0, x1: s < 0 ? -g.xC0 : g.xC1, y0: -P.rampa.altFrente, y1: 0, z0: g.zTrasC, z1: g.zEsp1 });
+        add(`Porca-garra ${lado}`, { x0: xf - rF, x1: xf + rF, y0: g.nichoU.y0, y1: pf.pontaBase[1], z0: Math.min(pf.calc.z0, pf.pontaBase[2] - 4), z1: Math.max(pf.calc.z1, pf.pontaBase[2] + 4) });
       }
       return L;
     }
@@ -2124,20 +2247,18 @@
       const C = [];
       const lim = P.lim;
 
-      // (1) motor ↔ frente da base / grampos
+      // (1) motor ↔ frente da base / tampo da mesa
       const motorAFrente = g.zTrasMotor >= g.zEsp1;
       const folgaZ1 = g.zTrasMotor - Math.max(g.zRecorte, g.zEsp1);
       const folgaLat1 = motorAFrente ? folgaZ1 : g.xC0 - g.rMotor;
-      const desceCima1 = -g.yMotorBaixo;                       // abaixo da face de cima do tampo
-      const desceBaixo1 = -(g.yMotorBaixo + P.mesa.espessura); // abaixo da face de baixo do tampo
-      C.push({ n: 1, tit: 'Motor ↔ frente da caixa / grampos', val: motorAFrente ? `${f(folgaZ1)} mm (à frente)` : `${f(folgaZ1)} / ${f(folgaLat1)} mm`,
-        ok: folgaZ1 >= lim.folgaMotorBase && (motorAFrente || (folgaLat1 >= lim.folgaMotorBase && g.xC1 <= g.xBase + 0.01)),
-        det: `centro do eixo = base ${P.base.espessura} + calço ${P.calco.espessura} + SK16 ${P.sk16.alturaCentro} = ${f(g.yEixo, 0)} mm acima do tampo (centro do vão interno da caixa: ${f((g.caixa.yi0 + g.caixa.yi1) / 2, 0)})\n` +
+      C.push({ n: 1, tit: 'Motor ↔ frente da caixa e tampo da mesa', val: motorAFrente ? (g.furada ? `${f(folgaZ1)} / ${f(g.motorMesa)} mm` : `${f(folgaZ1)} mm (à frente)`) : `${f(folgaZ1)} / ${f(folgaLat1)} mm`,
+        ok: folgaZ1 >= lim.folgaMotorBase && (motorAFrente || (folgaLat1 >= lim.folgaMotorBase && g.xC1 <= g.xBase + 0.01)) && (g.motorMesa >= lim.folgaMotorBase || (!g.furada && g.zTrasMotor >= lim.folgaMotorBase)),
+        det: `centro do eixo = base ${P.base.espessura} + calço ${P.calco.espessura} + SK16 ${P.sk16.alturaCentro} = ${f(g.yEixo, 0)} mm acima do fundo da base (centro do vão interno da caixa: ${f((g.caixa.yi0 + g.caixa.yi1) / 2, 0)})\n` +
              `motor pendurado à frente: traseira em Z = +${f(g.zTrasMotor)}, face em Z = +${f(g.zFaceMotor)}\n` +
-             `folga em Z até a frente da caixa/espinha (Z +${f(Math.max(g.zRecorte, g.zEsp1), 0)}) = ${f(folgaZ1)} mm (mín. ${lim.folgaMotorBase})\n` +
-             `grampos de |X| ${f(g.xC0, 0)} a ${f(g.xC1, 0)} (largura total ${f(2 * g.xTotal, 0)} mm; vão caixa↔grampo = ${f(g.xC0 - g.caixa.xe, 0)} mm)\n` +
-             `o motor desce até Y = ${f(g.yMotorBaixo)}: ${f(desceCima1)} mm abaixo da face de cima do tampo, ` +
-             (desceBaixo1 > 0 ? `${f(desceBaixo1)} mm abaixo da face de baixo (tampo ${P.mesa.espessura})` : `fica ${f(-desceBaixo1)} mm acima da face de baixo (tampo ${P.mesa.espessura})`) });
+             `folga em Z até a frente da caixa (Z +${f(Math.max(g.zRecorte, g.zEsp1), 0)}) = ${f(folgaZ1)} mm (mín. ${lim.folgaMotorBase})\n` +
+             `laterais de |X| ${f(g.xC0, 0)} a ${f(g.xC1, 0)} (largura total ${f(2 * g.xTotal, 0)} mm; sem vão entre as camadas)\n` +
+             (g.furada ? `com a rampa, a parte de baixo do motor fica ${f(g.motorMesa)} mm acima do tampo: a base pode recuar para cima da mesa`
+               : `o motor desce ${f(-g.motorMesa)} mm abaixo da face de cima do tampo, ${f(g.zTrasMotor)} mm à frente da borda`) });
 
       // (2) eixo disponível
       const nec = g.folgaMancal1 + 2 * P.sk16.espessura + lim.folgaMinMancais;
@@ -2164,37 +2285,38 @@
              `até as cabeças dos M5 na frente da chapa (Ø${P.cubo.furacaoVol}, perto do eixo): ${f(dedosCab)} mm` });
 
       // (5) altura do volante
-      const desceTampo = -g.yAroBaixo, desceBaixo = -(g.yAroBaixo + P.mesa.espessura);
-      C.push({ n: 5, tit: 'Altura do centro do volante', val: `${f(g.yEixo, 0)} mm`, ok: desceBaixo <= 0,
-        det: `centro do volante ${f(g.yEixo, 0)} mm acima do tampo; raio externo ${f(P.volante.diametro / 2, 0)}\n` +
+      const yV5 = g.volMundo[1], zV5 = g.volMundo[2], yA5 = g.aroBaixoMundo[1], desceTampo = -yA5, desceBaixo = -(yA5 + P.mesa.espessura);
+      C.push({ n: 5, tit: 'Altura do centro do volante', val: `${f(yV5, 0)} mm`, ok: desceBaixo <= 0,
+        det: `centro do volante ${f(yV5, 0)} mm acima do tampo${g.furada ? ` (sem a rampa seriam ${f(g.yEixo, 0)}), inclinado ${f(g.rampa.graus)}°` : ''}; raio externo ${f(P.volante.diametro / 2, 0)}\n` +
              `o aro desce ${f(desceTampo, 0)} mm abaixo da face de cima do tampo\n` +
              `e ${f(desceBaixo, 0)} mm abaixo da face de baixo do tampo (espessura ${P.mesa.espessura})\n` +
-             (desceBaixo > 0 ? `ATENÇÃO: a parte de baixo do aro fica ${f(desceBaixo, 0)} mm abaixo do tampo — conferir coxas/joelhos sentado (plano do aro ${f(g.zPlanoAro, 0)} mm à frente da borda da mesa).` : '') });
+             (desceBaixo > 0 ? `ATENÇÃO: a parte de baixo do aro fica ${f(desceBaixo, 0)} mm abaixo do tampo — conferir coxas/joelhos sentado (centro do aro ${f(zV5, 0)} mm à frente da borda da mesa).` : '') });
 
-      // (6) aro e raios (girando) livram mesa, base, grampos, manípulos e o que está em cima da base — conta em 3D
+      // (6) aro e raios (girando) livram mesa, base, laterais, manípulos e o que está em cima da base — conta em 3D
       const fixos = [
-        ['mesa (tampo)', { x0: -P.mesa.largura / 2, x1: P.mesa.largura / 2, y0: -P.mesa.espessura, y1: 0, z0: -P.mesa.profundidade, z1: 0 }],
+        ['mesa (tampo)', { x0: -P.mesa.largura / 2, x1: P.mesa.largura / 2, y0: -P.mesa.espessura, y1: 0, z0: -P.mesa.profundidade, z1: 0 }, true],
         ['base (atrás da borda)', { x0: -g.xBase, x1: g.xBase, y0: 0, y1: g.yTopoBase, z0: g.zTrasBase, z1: g.zRecorte }],
       ];
       const rM = P.fix.manipuloDiam / 2;
       for (const s of [-1, 1]) {
-        const lado = s < 0 ? 'esq.' : 'dir.', xs = s < 0 ? { x0: -g.xC1, x1: -g.xC0 } : { x0: g.xC0, x1: g.xC1 };
-        fixos.push([`grampo ${lado}: mandíbula`, { ...xs, ...g.mandC }]);
-        fixos.push([`manípulo ${lado}`, { x0: s * g.xCm - rM, x1: s * g.xCm + rM, y0: g.yManip0, y1: g.yJ0, z0: g.zFuso - rM, z1: g.zFuso + rM }]);
+        const lado = s < 0 ? 'esq.' : 'dir.', xf = s * g.paraf.x, xg = s * g.xCm;
+        if (!g.furada) { fixos.push([`manípulo ${lado}`, { x0: xg - rM, x1: xg + rM, y0: g.garra.yManip0, y1: g.garra.yJ0, z0: g.garra.zFuso - rM, z1: g.garra.zFuso + rM }, true]); continue; }
+        fixos.push([`manípulo ${lado}`, { x0: xf - rM, x1: xf + rM, y0: g.paraf.yCabeca - P.fix.manipuloAlt, y1: g.paraf.yCabeca, z0: g.paraf.zMundo - rM, z1: g.paraf.zMundo + rM }, true]);
       }
-      for (const c of caixasColisao(g)) if (!['Motor', 'Cubo', 'Cubo Lowv'].includes(c.nome)) fixos.push([c.nome.toLowerCase(), c.b]);   // os que giram junto com o volante ficam de fora
+      for (const c of caixasColisao(g)) if (!['Motor', 'Cubo', 'Cubo Lowv'].includes(c.nome)) fixos.push([c.nome.toLowerCase(), c.b, c.mundo]);   // os que giram junto com o volante ficam de fora
       const distCaixa = (x, y, z, b) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1), Math.max(b.z0 - z, 0, z - b.z1));
       // aro = toro: linha de centro = círculo de raio rAro no plano do aro; folga = distância da linha de centro − seção/2 (exata)
       const NA = 3600;
       const rp6 = raioParams(g);
-      const folga6 = fixos.map(([nome, b]) => {
+      const folga6 = fixos.map(([nome, b, mundo]) => {
         let aro = Infinity, raio = Infinity;
+        const dist = (x, y, z) => mundo ? distCaixa(...g.paraMundo([x, y, z]), b) : distCaixa(x, y, z, b);   // mesa, fonte e manípulos não inclinam
         for (let i = 0; i < NA; i++) {
           const a = (i / NA) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-          aro = Math.min(aro, distCaixa(g.rAro * ca, g.yEixo + g.rAro * sa, g.zPlanoAro, b) - P.volante.secaoAro / 2);
+          aro = Math.min(aro, dist(g.rAro * ca, g.yEixo + g.rAro * sa, g.zPlanoAro) - P.volante.secaoAro / 2);
           if (i % 5 === 0) for (let k = 0; k <= 40; k++) {     // raios varridos no giro (meia largura como raio, a favor da segurança)
             const t = k / 40, r = rp6.r0 + t * (rp6.r1 - rp6.r0), z = rp6.z0 + t * (rp6.z1 - rp6.z0);
-            raio = Math.min(raio, distCaixa(r * ca, g.yEixo + r * sa, z, b) - P.volante.raioLarg / 2);
+            raio = Math.min(raio, dist(r * ca, g.yEixo + r * sa, z) - P.volante.raioLarg / 2);
           }
         }
         return { nome, aro, raio };
@@ -2202,31 +2324,52 @@
       folga6.sort((a, b) => Math.min(a.aro, a.raio) - Math.min(b.aro, b.raio));
       const min6 = Math.min(...folga6.map(x => Math.min(x.aro, x.raio)));
       const frenteFixa = g.zEsp1;
-      C.push({ n: 6, tit: 'Aro e raios livram mesa, base, grampos e manípulos (3D)', val: `${f(min6)} mm`, ok: min6 >= lim.folgaAro,
+      C.push({ n: 6, tit: 'Aro e raios livram mesa, base e manípulos (3D)', val: `${f(min6)} mm`, ok: min6 >= lim.folgaAro,
         det: `aro = toro de raio ${f(g.rAro)} (= ${f(P.volante.diametro / 2, 0)} − ${P.volante.secaoAro}/2) e seção Ø${P.volante.secaoAro}, plano em Z = +${f(g.zPlanoAro)} (traseira do aro Z = +${f(g.zAroTras)})\n` +
-             `a peça fixa mais à frente é a espinha dos grampos (Z = +${f(frenteFixa)}): ${f(g.zAroTras - frenteFixa)} mm até a traseira do aro\n` +
+             `a peça fixa mais à frente é a frente das laterais (Z = +${f(frenteFixa)}): ${f(g.zAroTras - frenteFixa)} mm até a traseira do aro\n` +
              `menor folga 3D (aro / raios girando, mín. ${lim.folgaAro}):\n` +
              folga6.slice(0, 8).map(x => `  ${x.nome}: aro ${f(x.aro)} · raios ${f(x.raio)} mm`).join('\n') +
              (min6 < lim.folgaAro ? `\nATENÇÃO: folga abaixo de ${lim.folgaAro} mm` : '') });
 
-      // (7) esforço na fixação (grampos) e no eixo
-      const F = P.cargaAro, zF = g.zPlanoAro, Fx = P.fix;
+      // (7) esforço nos 2 parafusos da mesa e no eixo (referencial da mesa)
+      const F = P.cargaAro, Fx = P.fix, pf7 = g.paraf;
       const pesoN = P.pesoGirante * 9.81;
-      const zCM = (g.zTrasMotor + g.zFaceMotor) / 2;
-      const M = F * zF + pesoN * zCM;                    // N·mm em torno da quina do tampo (Z=0, Y=0)
-      const braco = -g.zFuso;                            // da quina até as sapatas
-      const R = M / braco, Ri = R / 2;
-      const dT = P.torquePico * 1000 / (2 * g.xCm);
-      const Rmax = Ri + dT;                              // carga extra na sapata mais carregada
-      const Ttot = Fx.aperto + Rmax;
+      const zCM = (g.zTrasMotor + g.zFaceMotor) / 2, zCMm = g.paraMundo([0, g.yEixo, zCM])[2], zF = g.volMundo[2];
+      const zFr = g.furada ? Math.min(0, P.mesa.avancoBase) : 0, zTr = g.paraMundo([0, 0, g.zTrasC])[2];   // apoio da frente (rampa ou borda da mesa) e quina de trás
+      const Mb = F * (zF - zFr) + pesoN * (zCMm - zFr), bB = zFr - pf7.zMundo;               // empurrando o aro para baixo: gira na quina da frente
+      const Mc = F * (zF - zTr) - pesoN * (zCMm - zTr), bC = pf7.zMundo - zTr;               // puxando o aro para cima: gira na quina de trás
+      const dT = P.torquePico * 1000 / (2 * pf7.x);
+      const Rb = Mb / bB / 2 + dT, Rc = Mc / bC / 2 + dT, Rmax = Math.max(Rb, Rc);           // por parafuso, com o torque somado
+      let Ttot = Fx.aperto + Rmax;                                                            // a favor da segurança (soma o aperto inteiro)
       const A = Math.PI * Fx.fusoNucleo ** 2 / 4;
-      const sig = Ttot / A;
-      // flexão da madeira: espinha (seção esp × espinha) com braço até o meio da espinha; raiz da mandíbula (esp × mandíbula)
-      const bEsp = Fx.espinha / 2 - g.zFuso, Wesp = Fx.esp * Fx.espinha ** 2 / 6;
-      const bMan = -g.zFuso, Wman = Fx.esp * Fx.mandibula ** 2 / 6;
-      const sEsp = Ttot * bEsp / Wesp, sMan = Ttot * bMan / Wman;
-      const sMad = Math.max(sEsp, sMan);
-      const atritoN = Fx.atrito * 2 * Fx.aperto * 2;     // 2 grampos, atrito em cima e embaixo
+      let sig = Ttot / A;
+      const aFl = Math.PI * (Fx.flangeDiam ** 2 - Fx.furoDiam ** 2) / 4, aAr = Math.PI * (Fx.arruelaDiam ** 2 - Fx.furoDiam ** 2) / 4;
+      let sMad = Ttot / Math.min(aFl, aAr);                                                 // esmagamento sob a porca-garra e sob a arruela larga
+      const atritoN = Fx.atrito * 2 * Fx.aperto * (g.furada ? 1 : 2);                         // base ↔ mesa, só com o aperto (grampo: 2 faces)
+      let ok7 = sMad <= Fx.esmagaMadeira && sig <= 160 && Rmax <= Fx.aperto, detFix;
+      if (g.furada) {
+        detFix = `${F} N no aro + ${f(pesoN, 0)} N de peso + torque de pico de ${P.torquePico} N·m (± ${f(dT, 0)} N por parafuso, X = ±${f(pf7.x, 0)}):\n` +
+             `empurrando o aro para baixo, gira na quina da frente: ${f(Mb / 1000, 1)} N·m em ${f(bB, 0)} mm → até ${f(Rb, 0)} N num parafuso\n` +
+             `puxando o aro para cima, gira na quina de trás: ${f(Mc / 1000, 1)} N·m em ${f(bC, 0)} mm → até ${f(Rc, 0)} N num parafuso\n` +
+             `aperto à mão de ${Fx.aperto} N em cada um ${Rmax <= Fx.aperto ? 'é maior: a base não chega a descolar da mesa' : 'é MENOR: a base descola antes'}\n` +
+             `somando o aperto: ${f(Ttot, 0)} N → σ = ${f(sig, 0)} MPa no M8 (comum aguenta 160)\n` +
+             `madeira apertada sob a porca-garra Ø${Fx.flangeDiam} e a arruela larga Ø${Fx.arruelaDiam}: ${f(sMad, 1)} MPa (admissível ${Fx.esmagaMadeira}); tampo fino ou oco pede uma ripa por baixo juntando os 2 parafusos\n` +
+             `contra escorregar: atrito ≈ ${f(Fx.atrito)} × 2 × ${Fx.aperto} N = ${f(atritoN, 0)} N, mais os 2 parafusos nos furos\n`;
+      } else {
+        // grampo: pivô na quina da frente do tampo; quem segura são as 2 sapatas por baixo, e a garra trabalha em flexão
+        const bracoG = -g.garra.zFuso, dTg = P.torquePico * 1000 / (2 * g.xCm), Ri = Mb / bracoG / 2, Rg = Ri + dTg;
+        Ttot = Fx.aperto + Rg; sig = Ttot / A;
+        const bEsp = Fx.espinha / 2 + bracoG, sEsp = Ttot * bEsp / (Fx.esp * Fx.espinha ** 2 / 6), sMan = Ttot * bracoG / (Fx.esp * Fx.mandibula ** 2 / 6);
+        sMad = Math.max(sEsp, sMan);
+        ok7 = sMad <= Fx.tensaoMadeira && sig <= 160;
+        detFix = `Pivô = quina da frente do tampo (Z = 0). ${F} N no aro (Z = ${f(zF)}) + ${f(pesoN, 0)} N de peso (Z = ${f(zCMm)}) → M = ${f(Mb / 1000, 2)} N·m\n` +
+             `Quem segura: as 2 sapatas por baixo do tampo, ${f(bracoG, 0)} mm atrás da quina → ${f(Ri, 0)} N por grampo\n` +
+             `Torque de pico ${P.torquePico} N·m dividido entre os grampos (X = ±${f(g.xCm, 0)}): ± ${f(dTg, 0)} N → até ${f(Rg, 0)} N num grampo\n` +
+             `Com o aperto à mão (${Fx.aperto} N por manípulo): ${f(Ttot, 0)} N no fuso → σ = ${f(sig, 0)} MPa (M8 comum aguenta 160)\n` +
+             `Madeira: espinha ${Fx.esp} × ${Fx.espinha}, braço ${f(bEsp, 0)} → ${f(sEsp, 1)} MPa; raiz da mandíbula ${Fx.esp} × ${Fx.mandibula}, braço ${f(bracoG, 0)} → ${f(sMan, 1)} MPa (admissível ${Fx.tensaoMadeira})\n` +
+             `NA PRÁTICA as garras racharam (28/12). Causa provável: a conta trata as 2 camadas como inteiras, mas no plano de corte o veio delas é cruzado; em cada ponto da garra só uma camada trabalha no sentido do veio, e a tensão real chega perto do dobro\n` +
+             `Contra puxão para a frente: atrito ≈ ${f(Fx.atrito)} × 2 faces × 2 × ${Fx.aperto} N = ${f(atritoN, 0)} N antes de escorregar\n`;
+      }
       // momento fletor no eixo Ø16 na saída do 1º mancal (meio do mancal)
       const bAro = g.zPlanoAro - g.zMancal1;
       const bPeso = zCM - g.zMancal1;
@@ -2236,14 +2379,8 @@
       const Wf = Math.PI * (D ** 4 - d ** 4) / (32 * D);   // com o furo do encoder
       const sigE = Me / W, sigEf = Me / Wf;
       const okEixo = sigEf <= P.tensaoEixoAdm;
-      C.push({ n: 7, tit: 'Esforço nos grampos e no eixo', val: `madeira ${f(sMad, 1)} MPa · eixo ${f(sigEf, 0)} MPa`, ok: sMad <= Fx.tensaoMadeira && sig <= 160 && okEixo,
-        det: `Pivô = quina da frente do tampo (Z = 0). ${F} N no aro (Z = ${f(zF)}) + ${f(pesoN, 0)} N de peso (Z = ${f(zCM)}):\n` +
-             `M = ${F} × ${f(zF)} + ${f(pesoN, 0)} × ${f(zCM)} = ${f(M / 1000, 2)} N·m\n` +
-             `Quem segura: as 2 sapatas por baixo do tampo, ${f(braco, 0)} mm atrás da quina → R = ${f(R, 0)} N, ${f(Ri, 0)} N por grampo\n` +
-             `Torque de pico ${P.torquePico} N·m dividido entre os grampos (X = ±${f(g.xCm, 0)}): ± ${f(dT, 0)} N → até ${f(Rmax, 0)} N num grampo\n` +
-             `Com o aperto à mão (${Fx.aperto} N por manípulo): ${f(Ttot, 0)} N no fuso → σ = ${f(Ttot, 0)} / ${f(A, 1)} mm² = ${f(sig, 0)} MPa (M8 comum aguenta 160)\n` +
-             `Madeira (${Fx.esp} mm de espessura): espinha ${Fx.esp} × ${Fx.espinha}, braço ${f(bEsp, 0)} → ${f(sEsp, 1)} MPa; raiz da mandíbula ${Fx.esp} × ${Fx.mandibula}, braço ${f(bMan, 0)} → ${f(sMan, 1)} MPa (admissível ${Fx.tensaoMadeira})\n` +
-             `Contra puxão para a frente: atrito ≈ ${f(Fx.atrito)} × 2 faces × 2 × ${Fx.aperto} N = ${f(atritoN, 0)} N antes de escorregar\n` +
+      C.push({ n: 7, tit: g.furada ? 'Esforço nos 2 parafusos e no eixo' : 'Esforço nos grampos e no eixo', val: `parafuso ${f(sig, 0)} MPa · madeira ${f(sMad, 1)} · eixo ${f(sigEf, 0)}`, ok: ok7 && okEixo,
+        det: detFix +
              `Eixo Ø${D} na saída do 1º mancal (meio do mancal, Z = ${f(g.zMancal1)}):
 ` +
              `M = ${F} × ${f(bAro)} (plano do aro) + ${f(pesoN, 0)} N (${P.pesoGirante} kg, A MEDIR) × ${f(bPeso)} (centro do motor) = ${f(Me / 1000, 2)} N·m
@@ -2256,11 +2393,17 @@
       const recW = Math.round(2 * g.xRecorte), recP = Math.round(g.zFrenteBase - g.zRecorte);
       const fundoExt = Math.round(-g.caixa.ze0), vi = P.caixa.vaoInterno, larExt = Math.round(2 * g.caixa.xe);
       const pecas = [
-        ['Base (fundo da caixa)', 1, P.base.largura, P.base.profundidade, recP > 0 ? recW * recP : 0, recP > 0 ? ` com recorte ${recW} × ${recP} no meio da frente` : ' (retângulo, termina na borda da mesa)'],
-        ['Caixa: lateral', 2, fundoExt, vi],
+        ['Base (fundo da caixa)', 1, P.base.largura, P.base.profundidade, recP > 0 ? recW * recP : 0, recP > 0 ? ` com recorte ${recW} × ${recP} no meio da frente` : ' (retângulo)'],
         ['Caixa: filete do teto', 1, larExt, P.caixa.filete],
-        ['Caixa: parede de trás', 1, vi, vi, 0, ` com furo Ø${P.ventoinha.furo} para a ventoinha`],
-        ['Grampo em "C" (camada, tico-tico)', 4, Math.round(g.zEsp1 - g.zTrasBase), Math.round(g.yTopoC - g.yJ0), Math.round((g.zEsp1 - g.zTrasBase) * (g.yTopoC - g.yJ0) - g.areaC), ` (retângulo de onde sai o "C"; ${f(g.areaC / 100, 0)} cm² de madeira cada)`],
+        ...(g.furada ? [
+          ['Lateral, camada de fora', 2, Math.round(g.zEsp1 - g.zTrasC), Math.round(g.yTopoC), 0, ' (na base já feita: peça A com a garra cortada rente)'],
+          ['Lateral, camada de dentro', 2, Math.round(g.zEsp1 - g.caixa.ze0), Math.round(g.caixa.yi1), Math.round((g.zEsp1 - g.caixa.ze0) * g.caixa.yi1 - g.areaCInt), ' com nicho 64 × 80 (na base já feita: peça B com a garra cortada rente)'],
+          ['Rampa, triângulo', 2 * P.rampa.larg / P.rampa.camada, Math.round(g.rampa.comp), P.rampa.altFrente, g.rampa.comp * P.rampa.altFrente / 2, ' cortado na diagonal; cole de 2 em 2'],
+          ['Calcinho em cunha', 2, P.fix.calcinhoC, P.rampa.camada, 0, `: fatia da rampa, ${f(g.paraf.calc.a1)} a ${f(g.paraf.calc.a0)} de altura`],
+        ] : [
+          ['Peça A: lateral-grampo, camada de fora', 2, Math.round(g.zEsp1 - g.zTrasC), Math.round(g.yTopoC - g.garra.yJ0), Math.round((g.zEsp1 - g.zTrasC) * (g.yTopoC - g.garra.yJ0) - g.areaC), ' com a boca de 120 × 65'],
+          ['Peça B: lateral-grampo, camada de dentro', 2, Math.round(g.zEsp1 - g.garra.zGarg), Math.round(g.caixa.yi1 - g.garra.yJ0), Math.round((g.zEsp1 - g.garra.zGarg) * (g.caixa.yi1 - g.garra.yJ0) - g.areaCInt), ' com a boca e o nicho de 64 × 80'],
+        ]),
       ];
       let area = 0;
       const linhas = pecas.map(([n, q, a, b, menos = 0, obs = '']) => { area += q * (a * b - menos); return `${q} × ${n}: ${a} × ${b} × 20${obs}`; });
@@ -2277,6 +2420,7 @@
         const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
         const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
         const oz = Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0);
+        if (ox > eps && L[i].mundo !== L[j].mundo) { prob.push(`${L[i].nome} × ${L[j].nome} (mesma faixa em X, referenciais diferentes: conferir)`); continue; }
         if (ox > eps && oy > eps && oz > eps) prob.push(`${L[i].nome} × ${L[j].nome}`);
       }
       for (const c of L) if (c.sobreBase) {
@@ -2287,7 +2431,6 @@
       const gapX = (a, b) => Math.max(a.x0 - b.x1, b.x0 - a.x1);
       const gapZ = (a, b) => Math.max(a.z0 - b.z1, b.z0 - a.z1);
       const man = L.find(c => c.nome === 'Mancal 1').b, man2 = L.find(c => c.nome === 'Mancal 2').b;
-      const gDir = L.find(c => c.nome === 'Grampo dir. (braço)' || c.nome === 'Lateral-grampo dir. (ext.)').b;
       const K = g.caixa;
       const det9 = [
         `dentro da caixa (${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} × ${P.caixa.fundoInterno}):`,
@@ -2296,7 +2439,7 @@
         `  ODESC ↔ laterais (X): ${f(K.xi - P.odesc.x / 2)} mm por lado; ODESC ↔ parede de trás (Z): ${f(g.odesc.z0 - K.zi0)} mm (fios entram pelo furo Ø${P.ventoinha.furo}, ver 13); espaço acima da ODESC: ${f(K.yi1 - g.odesc.y1)} mm`,
         `  chapa do resistor ↔ topo da ODESC (Y): ${f(g.chapaRes.y0 - g.odesc.y1)} mm; resistor ↔ ventoinha do teto (Y): ${f(g.ventTeto.y0 - g.resistor.y1)} mm (encostam no plano; A MEDIR o resistor)`,
         `  LM2596 ↔ topo da ODESC (Y): ${f(g.lm2596.y0 - g.odesc.y1)} mm (fases passam por baixo dele); LM2596 ↔ mancal 2 (Z): ${f(gapZ(g.lm2596, man2))} mm`,
-        `fora: lateral da caixa ↔ grampo (X): ${f(gapX(g.paredes.dir, gDir))} mm (passagem do cabo USB); fonte ${f(g.fonte.x1 - g.fonte.x0, 0)} × ${f(g.fonte.z1 - g.fonte.z0, 0)} em X ${f(g.fonte.x0, 0)} a ${f(g.fonte.x1, 0)}, Z ${f(g.fonte.z0, 0)} a ${f(g.fonte.z1, 0)}; fonte ↔ base (X): ${f(g.fonte.x0 - g.xBase)} mm; XT60 ↔ grampo / fonte (X): ${f(g.xt60.x0 - g.xC1)} / ${f(g.fonte.x0 - g.xt60.x1)} mm; fonte ↔ régua de tomadas (Z): ${f(g.fonte.z0 - g.regua.z1)} mm`,
+        `fora: fonte ${f(g.fonte.x1 - g.fonte.x0, 0)} × ${f(g.fonte.z1 - g.fonte.z0, 0)} em X ${f(g.fonte.x0, 0)} a ${f(g.fonte.x1, 0)}, Z ${f(g.fonte.z0, 0)} a ${f(g.fonte.z1, 0)}; fonte ↔ base (X): ${f(g.fonte.x0 - g.xBase)} mm; XT60 ↔ lateral / fonte (X): ${f(g.xt60.x0 - g.xC1)} / ${f(g.fonte.x0 - g.xt60.x1)} mm; fonte ↔ régua de tomadas (Z): ${f(g.fonte.z0 - g.regua.z1)} mm`,
       ].join('\n');
       C.push({ n: 9, tit: 'Sobreposição das peças (caixas)', val: prob.length ? `${prob.length} conflito(s)` : 'nenhuma', ok: prob.length === 0,
         det: (prob.length ? prob.join('\n') + '\n' : 'Nenhuma caixa se cruza e tudo cabe na base.\n') + det9 });
@@ -2317,7 +2460,7 @@
       C.push({ n: 11, tit: 'Parafusos M5 dos mancais', val: m5.L ? `M5 × ${m5.L}` : 'sem medida comercial', ok: m5.L !== null,
         det: `atravessam sapata ${P.sk16.sapata} + calço ${P.calco.espessura} + base ${P.base.espessura} = ${m5.material} mm; porca no rebaixo Ø${P.m5.rebaixoDiam} × ${P.m5.rebaixoProf} por baixo\n` +
              `até o fundo do rebaixo: ${m5.material} − ${P.m5.rebaixoProf} = ${m5.aperto} mm; + porca ${P.m5.porcaAlt} + 1 de sobra = mín. ${f(m5.min)} mm\n` +
-             `máx. ${f(m5.max)} mm (a ponta não pode passar da face de baixo da base, que deita na mesa)\n` +
+             `máx. ${f(m5.max)} mm (a ponta não pode passar da face de baixo da base)\n` +
              (m5.L ? `M5 × ${m5.L}: a ponta fica ${f(m5.material - m5.L)} mm acima da face de baixo da base` :
                `ATENÇÃO: nenhum comprimento comercial cabe entre ${f(m5.min)} e ${f(m5.max)} — mude a profundidade do rebaixo ou corte o parafuso`) });
 
@@ -2347,6 +2490,20 @@
              `corda do furo na altura de entrada: ±${f(corda)} mm; borne mais de fora + fio (r ${f(rFio)}): ${f(xMax)} mm → sobra ${f(corda - xMax)} mm (A MEDIR o passo dos bornes na placa)\n` +
              `a curva sobe por dentro do furo e não pode passar da face da ventoinha (Z ${f(g.caixa.ze0, 0)}); os fios da ventoinha de trás passam pela borda de cima do furo\n` +
              `furo Ø${g.furoUsb.d} do USB (lateral direita): centro em Y ${f(g.furoUsb.y)}, sobram ${f(sobraUsb)} mm de madeira até a base` });
+
+      // (14) rampas e furos novos (28/12)
+      if (!g.furada) return C;
+      const p14 = g.paraf, K14 = g.caixa, rFl = P.fix.flangeDiam / 2;
+      const fUsb = (g.furoUsb.z - g.furoUsb.d / 2) - p14.calc.z1, fPilar = p14.calc.z0 - g.nichoU.z0, fLado = K14.xe - (p14.x + rFl), fJunta = p14.x - P.fix.furoDiam / 2 - K14.xi;
+      const fChapa = Math.min(g.chapaRes.y0, g.lm2596.y0) - p14.pontaBase[1];
+      C.push({ n: 14, tit: 'Rampas e furos dos parafusos', val: `${f(g.rampa.graus)}° · ${p14.L ? `M8 × ${p14.L}` : 'sem medida comercial'}`,
+        ok: p14.L !== null && fUsb >= 3 && fPilar >= 2 && fLado >= 0 && fJunta >= 2 && fChapa >= 5,
+        det: `rampa ${f(g.rampa.comp, 0)} × ${P.rampa.larg}, ${P.rampa.altFrente} mm na frente e 0 atrás → ${f(g.rampa.graus)}°; o centro do volante sobe ${f(g.volMundo[1] - g.yEixo, 0)} mm\n` +
+             `furos na mesa: Ø${P.fix.furoDiam}, ${f(-p14.zMundo, 0)} mm da borda, ${f(2 * p14.x, 0)} mm entre centros, retos em relação à mesa\n` +
+             `furos na base, por baixo e medidos na face da rampa: ${f(P.mesa.avancoBase - p14.zMundo, 0)} mm da frente e ${f(g.xC1 - p14.x, 0)} mm da face de fora; a rampa ali tem ${f(p14.rampaAlt)} mm\n` +
+             `porca-garra no fundo do nicho: ${f(fUsb)} mm até o furo do USB, ${f(fPilar)} mm até o pilar de trás, ${f(fLado)} mm até a camada de fora; ${f(fJunta)} mm de madeira entre o furo e a emenda com a base\n` +
+             `parafuso com tampo de ${P.mesa.espessura}: de ${f(p14.min)} a ${f(p14.max)} mm → ${p14.L ? `M8 × ${p14.L}` : 'ajustar'}; ponta em Y ${f(p14.pontaBase[1])}, ${f(fChapa)} mm abaixo da chapa do resistor e do LM2596\n` +
+             `ANTES DE FURAR: ver se nenhum parafuso de madeira que prende a base na lateral passa ali` });
       return C;
     }
 
@@ -2362,14 +2519,12 @@
     }
 
     function renderComoPrende(g) {
-      const C = window.CONFERENCIAS || [];
-      const c7 = C.find(c => c.n === 7);
       document.getElementById('como-prende').innerHTML = `
-        <p><b>Sem furar a mesa.</b> Os 2 mancais SK16 vão sobre um <b>calço de ${P.calco.espessura} mm</b> na base (centro do eixo a ${f(g.yEixo, 0)} mm do tampo, no meio da caixa).
+        <p>${g.furada ? '<b>2 parafusos M8 atravessando a mesa</b> (as garras de madeira racharam em 28/12 e saem).' : '<b>Sem furar a mesa:</b> 2 grampos em "C" de madeira, um de cada lado do motor.'} Os 2 mancais SK16 vão sobre um <b>calço de ${P.calco.espessura} mm</b> na base (centro do eixo a ${f(g.yEixo, 0)} mm do fundo dela, no meio da caixa).
         Mancais, encoder e ODESC ficam numa <b>caixa de madeira ${f(2 * g.caixa.xe, 0)} × ${f(g.caixa.ye1, 0)}</b> (${P.caixa.vaoInterno} × ${P.caixa.vaoInterno} por dentro, ${f(-g.caixa.ze0, 0)} de fundo),
         com a <b>ventoinha de 12 cm por fora</b> da parede de trás; ventoinha no teto soprando para dentro (as 2 pelo <b>LM2596</b> 24 → 12 V na lateral direita); resistor dentro da caixa numa chapa de alumínio (lateral esquerda); fonte (${P.fonte.z} × ${P.fonte.x} × ${P.fonte.y}, 9 bornes virados para o piloto) fora, na mesa, ligada numa <b>régua com chave</b> atrás dela (nada de rede dentro da caixa).
-        O motor fica <b>pendurado à frente da borda da mesa</b>: traseira a ${f(g.zTrasMotor, 0)} mm da borda, desce ${f(-g.yMotorBaixo, 0)} mm abaixo da face de cima do tampo.
-        A base (${P.base.largura} × ${P.base.profundidade}) termina na borda da mesa; nas pontas dela vão os <b>2 grampos em "C" de madeira</b>, um de cada lado do motor.</p>
+        O motor fica à frente da caixa, ${g.furada ? `${f(g.motorMesa, 0)} mm acima do tampo` : 'pendurado à frente da borda da mesa'}.
+        ${g.furada ? `A frente das rampas fica ${P.mesa.avancoBase ? `${P.mesa.avancoBase} mm à frente da` : 'rente à'} borda da mesa.` : `A caixa passa ${f(g.zEsp1, 0)} mm da borda da mesa, a espessura da garra.`}</p>
         <p style="margin-top:6px"><b>Volante e encoder:</b> o <b>kit do MT6701 direto no eixo</b> da A Chave Virou: o disco Ø${P.cubo.diametro} × ${P.cubo.espessura} vai preso nos 6 furos de fábrica da tampa (Ø${P.motor.circulo70}, laranja),
         o MT6701 fica parado numa bucha encaixada na ponta da frente do eixo e o ímã gira junto, num suporte Ø${P.enc.suporteDiam} parafusado no disco. Os fios do encoder voltam por dentro do eixo, saem pela ponta de trás e descem ao JST da ODESC.
         Na frente do disco vai o <b>cubo curto do Vectra</b> (Ø${P.lowv.diametro} × ${P.lowv.comprimento}), preso com porcas nos 6 parafusos M5 que já saem ${P.cubo.sobraParafuso} mm do disco (Ø${P.cubo.furacaoVol}; furar só o fundo do cubo), com o miolo furado em Ø${P.lowv.miolo} para o suporte do ímã. O Lotse (6 × ${P.volante.furacao}) parafusa na frente do cubo, nos furos que ele já tem, como no carro.
@@ -2378,13 +2533,14 @@
         os fios entram por trás, fazendo a curva no rebaixo do furo Ø${P.ventoinha.furo}. Fases rente à lateral esquerda por cima da placa; 24 V da fonte (via <b>XT60</b> na mesa) e USB passam juntos pelo mesmo furo Ø${P.caixa.furoUsb} da lateral direita;
         resistor no AUX (canto esquerdo de trás); encoder no JST da borda da frente (GND, A, B, 5V; Z solto). Os 5 fios Hall do motor ficam isolados, sem ligar.
         <b>Ligar pelo nome impresso na placa, nunca pela cor do fio.</b></p>
-        <p style="margin-top:6px"><b>Grampo em "C" (como Fanatec/Moza):</b> cada grampo são 2 camadas de 20 mm coladas (${P.fix.esp} mm), cortadas no tico-tico com o mesmo molde.
-        O braço de cima fica sobre a base (parafusado por baixo + cola), a espinha desce ${P.fix.espinha} mm à frente da borda e a mandíbula entra ${P.fix.garganta} mm sob o tampo,
-        com ${P.fix.abertura} mm de vão. Na mandíbula vai uma <b>porca-garra M8</b>; por baixo, um <b>manípulo estrela com fuso M8</b> sobe e aperta uma sapata de madeira com borracha contra o tampo.</p>
-        <p style="margin-top:6px"><b>Como a carga anda:</b> empurrando o aro para baixo, o conjunto quer girar em torno da quina do tampo.
-        A base segura na quina e as sapatas seguram por baixo, ${f(-g.zFuso, 0)} mm atrás. ${c7 ? `Tensão na madeira ≈ ${c7.val.split(' · ')[0].replace('madeira ', '')}.` : ''}</p>
-        <p style="margin-top:6px"><b>Cuidados:</b> o vão de ${P.fix.abertura} mm serve para tampo de até ${P.mesa.espessura + P.fix.abertura - P.fix.sapataEsp} mm (medir o tampo); veio da madeira na vertical na espinha;
-        cola + 2 parafusos entre as camadas; reapertar os manípulos depois das primeiras sessões.</p>`;
+        ${g.furada ? `<p style="margin-top:6px"><b>Rampas:</b> 2 filetes de ${f(g.rampa.comp, 0)} × ${P.rampa.larg} mm colados embaixo das laterais, com ${P.rampa.altFrente} mm perto do volante e 0 atrás.
+        A base inteira inclina ${f(g.rampa.graus)}° e o centro do volante sobe ${f(g.volMundo[1] - g.yEixo, 0)} mm.</p>
+        <p style="margin-top:6px"><b>Parafusos:</b> 2 furos Ø${P.fix.furoDiam} na mesa, a ${f(-g.paraf.zMundo, 0)} mm da borda e ${f(2 * g.paraf.x, 0)} mm entre eles. O parafuso (o manípulo antigo cortado ou um M8 sextavado) entra por baixo com
+        arruela larga, passa pela mesa, pela rampa e pela base e rosqueia numa <b>porca-garra M8</b> no fundo do nicho de cada lateral, sobre um calcinho em cunha.</p>
+        <p style="margin-top:6px"><b>Cuidados:</b> comprimento do parafuso = tampo + ${f(g.paraf.min - P.mesa.espessura, 0)} a ${f(g.paraf.max - P.mesa.espessura, 0)} mm (medir o tampo); mais comprido encosta nos fios e na chapa do resistor.
+        Reapertar depois das primeiras sessões.</p>` : `<p style="margin-top:6px"><b>Grampo em "C" (como Fanatec/Moza):</b> cada lateral são 2 camadas de 20 mm coladas (${P.fix.esp} mm). A espinha desce ${P.fix.espinha} mm à frente da borda
+        e a mandíbula entra ${P.fix.garganta} mm sob o tampo, com ${P.fix.abertura} mm de vão. Na mandíbula vai uma <b>porca-garra M8</b>; por baixo, um <b>manípulo estrela com fuso M8</b> aperta uma sapata de madeira com borracha contra o tampo.</p>
+        <p style="margin-top:6px"><b>Cuidados:</b> serve para tampo de até ${P.mesa.espessura + P.fix.abertura - P.fix.sapataEsp} mm. Na base montada, as garras <b>racharam</b> (28/12): para refazer, garra mais grossa ou chapa de compensado.</p>`}`;
     }
 
     function renderMedidas() {
@@ -2417,14 +2573,20 @@
       raiz = new THREE.Group();
       scene.add(raiz);
       geo = G();
+      // tudo que é da base inclina junto sobre as rampas; mesa, fonte, régua e parafusos (mundo: true) ficam retos
+      const inclinado = new THREE.Group();
+      inclinado.rotation.x = -geo.rampa.ang;
+      inclinado.position.set(...geo.paraMundo([0, 0, 0]));
+      raiz.add(inclinado);
       for (const p of PARTES) {
+        if (!naVersao(p)) { p.grupo = null; continue; }
         const grp = p.criar(geo);
         grp.name = p.nome;
         grp.userData.parteId = p.id;
         grp.traverse(o => {
           if (o.isMesh) { o.castShadow = p.id !== 'mesa' && !o.userData.semSombra; o.receiveShadow = true; o.userData.parteId = p.id; }
         });
-        raiz.add(grp);
+        (p.mundo ? raiz : inclinado).add(grp);
         p.grupo = grp;
       }
       aplicaExplode();
@@ -2433,12 +2595,16 @@
       renderConferencias(geo);
       renderComoPrende(geo);
       renderMedidas();
-      if (selecionado) seleciona(selecionado);
+      if (selecionado) seleciona(naVersao(parte(selecionado)) ? selecionado : null);
     }
 
     function aplicaExplode() {
       const k = estado.explode;
-      for (const p of PARTES) p.grupo.position.set(p.explode[0] * k, p.explode[1] * k, p.explode[2] * k);
+      for (const p of PARTES) {
+        if (!p.grupo) continue;
+        const e = (!geo.furada && p.explodeGrampos) || p.explode;
+        p.grupo.position.set(e[0] * k, e[1] * k, e[2] * k);
+      }
       atualizaVisibilidade();
       atualizaUSB();
     }
@@ -2462,13 +2628,27 @@
       const el = document.getElementById('lista-pecas');
       el.innerHTML = '';
       for (const p of PARTES) {
+        if (!naVersao(p)) continue;
         const lab = document.createElement('label');
         lab.className = 'toggle-item';
-        lab.innerHTML = `<input type="checkbox" checked /><span class="cor" style="background:${p.cor}"></span><span class="nome">${p.nome}</span>`;
+        lab.innerHTML = `<input type="checkbox" ${estado.visivel[p.id] === false ? '' : 'checked'} /><span class="cor" style="background:${p.cor}"></span><span class="nome">${p.nome}</span>`;
         lab.querySelector('input').addEventListener('change', e => { estado.visivel[p.id] = e.target.checked; atualizaVisibilidade(); });
         el.appendChild(lab);
       }
     }
+
+    // troca entre as 2 fixações; lembra a escolha e aceita ?fixacao=grampos ou ?fixacao=parafusos no endereço
+    function escolheFixacao(modo, guarda = true) {
+      P.fix.modo = modo === 'grampos' ? 'grampos' : 'parafusos';
+      if (guarda) localStorage.setItem('fixacao', P.fix.modo);
+      document.querySelectorAll('[data-fixacao]').forEach(b => {
+        const liga = b.dataset.fixacao === P.fix.modo;
+        b.classList.toggle('ativo', liga); b.setAttribute('aria-pressed', liga);
+      });
+      montaLista();
+      montar();
+    }
+    document.querySelectorAll('[data-fixacao]').forEach(b => b.addEventListener('click', () => escolheFixacao(b.dataset.fixacao)));
 
     document.getElementById('sl-explode').addEventListener('input', e => {
       estado.explode = e.target.value / 100;
@@ -2540,8 +2720,8 @@
     window.montar = montar;
     window.G = G;
     window.camera = camera; window.controls = controls;   // para posicionar a câmera pelo console
-    montaLista();
-    montar();
+    window.escolheFixacao = escolheFixacao;
+    escolheFixacao(new URLSearchParams(location.search).get('fixacao') || localStorage.getItem('fixacao') || P.fix.modo, false);
 
     (function animar() {
       requestAnimationFrame(animar);

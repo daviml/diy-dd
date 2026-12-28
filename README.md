@@ -3,6 +3,19 @@
 Base Direct Drive caseira, **a mais barata possível, só para jogar**. Começa com o volante **Lotse R-GT** (provisório);
 o volante AMR do repo [diy-wheel](https://github.com/daviml/diy-wheel) entra depois, na mesma base.
 
+## Duas opções de fixação na mesa
+
+O 3D tem as duas, num botão no alto do painel da direita (ou `?fixacao=grampos` / `?fixacao=parafusos` no endereço):
+
+| | Grampos (original) | Furando a mesa (28/12/2026) |
+| --- | --- | --- |
+| Mesa | Sem furos | 2 furos Ø10, a 90 mm da borda e 96 mm entre centros |
+| Como prende | Garras de madeira em "C" com manípulo M8 e sapata | 2 parafusos M8 por baixo, com porca-garra dentro da caixa |
+| Inclinação | Reta, eixo a 60 mm do tampo | 7,1° com 2 rampas; o centro do volante sobe ~42 mm |
+| Posição | Caixa passa 40 mm da borda | Frente rente à borda; volante ~5 cm mais longe do piloto |
+| Desenho | [`plano-corte-madeira.png`](plano-corte-madeira.png) | [`plano-alteracao-furos-rampas.png`](plano-alteracao-furos-rampas.png) (a partir da base com grampos) |
+| Situação | Montada e usada; **as garras racharam** em 28/12 | Escolhida para a base do Davi; ainda não cortada |
+
 Status (19/12/2026): **todas as peças chegaram** e foram medidas; o 3D (monobloco de 160 mm, 10–16/12) está com as medidas reais. Falta a miudeza local ([COMPRAS_LOCAIS.md](COMPRAS_LOCAIS.md)), a madeira e medir o cubo do Vectra, o Lotse e o tampo. As seções abaixo ainda descrevem a caixa de 08/12 em alguns pontos: o 3D é a referência.
 
 - Custo: [ORCAMENTO.md](ORCAMENTO.md) (≈ R$ 960 com o motor, sem ferragens e madeira)
@@ -19,7 +32,7 @@ Status (19/12/2026): **todas as peças chegaram** e foram medidas; o 3D (monoblo
 | Fonte | 24 V 20 A, chapa lisa, **200 × 110 × 50** (anúncio; conferir ao chegar), **fora da caixa**, na mesa à direita, 9 bornes virados para o piloto | FFBeast: 240–250 W já dá força média |
 | Estrutura | Madeira de **20 mm** + 2 mancais **SK16** sobre calço de 15 mm, dentro de uma **caixa 12 × 12** | Furadeira e tico-tico bastam; **toda a madeira pintada de preto** (08/12) |
 | Ventilação | 2 ventoinhas de PC **12 cm**: uma no teto soprando para dentro, outra por fora da parede de trás puxando o ar | 12 V pelo **LM2596** (já comprado) ligado nos bornes + e − da ODESC, na lateral esquerda por dentro |
-| Fixação na mesa | **2 grampos em "C" de madeira** (2 camadas de 20 mm coladas), um de cada lado do motor, com manípulo estrela M8 + porca-garra + sapata com borracha | Sem furar a mesa; substitui barras M8, sarrafos e tocos (07/12) |
+| Fixação na mesa | Duas opções: **grampos em "C" de madeira** ou **2 parafusos M8 atravessando o tampo + 2 rampas** | Os grampos não furam a mesa, mas racharam; ver a tabela acima |
 | Engate do volante | Disco do kit do encoder nos 6 furos de fábrica (Ø70) da tampa + **cubo curto do Vectra** (formato do Lowv curto, Ø82 × 45, já furado **6 × 64**) preso com porcas nos **6 parafusos M5 que já saem 10 mm do disco** (Ø70, vieram montados no motor); Lotse direto na frente do cubo, como no carro | Furar o miolo estriado do cubo em Ø48 (suporte do ímã Ø44) e 6 furos Ø5,5 no Ø70 do fundo. Fundo até 5 mm: porca autotravante; ~6 mm: porca comum + trava-rosca; mais que isso: rebaixo Ø10 |
 | Botões do Lotse | Raspberry Pi Pico + cabo USB espiral | A mesma Pico vai para o AMR |
 
@@ -27,8 +40,8 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
 
 ## Montagem (como está no 3D, 08/12/2026)
 
-1. Base de madeira 236 × 140, retângulo que termina na borda da mesa. A base é o fundo da caixa e leva os 2 grampos nas pontas.
-2. **Calço de 15 mm** sob os 2 SK16 (mancal medido: centro do furo a 25 mm, pé de 45 × 6, furos a 36 mm): o eixo fica a 60 mm do tampo, no centro da caixa, e o motor fica pendurado à frente da borda.
+1. Base de madeira 80 × 140 (fundo da caixa), presa entre as 2 laterais de 40 mm (160 mm no total).
+2. **Calço de 15 mm** sob os 2 SK16 (mancal medido: centro do furo a 25 mm, pé de 45 × 6, furos a 36 mm): o eixo fica a 60 mm do fundo da base, no centro da caixa, e o motor fica pendurado à frente da borda.
 3. **Caixa 120 × 120 × 140** (80 × 80 × 120 por dentro; laterais de 14 cm, 08/12): 2 laterais, parede de trás com furo Ø76 e
    teto = ventoinha de 12 cm rente à frente (lado do motor) + 1 filete de 2 × 2 cm atrás, entre as 2 ventoinhas (sem tampa
    inteira; a ventoinha apoia no topo das laterais e sopra para dentro). Ventoinhas de 12 cm × 20 mm. A frente fica aberta e o próprio motor (Ø136) a cobre. Ventoinha de 12 cm por fora da parede de trás, puxando.
@@ -43,15 +56,17 @@ Alternativas de controladora descartadas (05/12/2026): placa do próprio hoverbo
    frente, saindo por um **furo Ø14** na lateral direita. Resistor de frenagem **dentro da caixa** (08/12), de lado numa chapa de
    alumínio 50 × 36 × 3 na lateral direita, com espaçadores de 8 mm, logo acima da ODESC (Y 50 a 100: encosta no plano da
    ventoinha do teto, sem folga). **LM2596** na lateral esquerda por dentro, acima das fases, alimentando as 2 ventoinhas.
-   Fonte (200 × 110 × 50, comprimento para trás) fora, na mesa à direita, com os 9 bornes na face curta da frente; + e − passam por um **par XT60** na mesa, por cima do grampo direito e pelo passa-cabo da lateral
+   Fonte (200 × 110 × 50, comprimento para trás) fora, na mesa à direita, com os 9 bornes na face curta da frente; + e − passam por um **par XT60** na mesa, por fora da lateral direita e pelo furo da lateral
    direita (Y 60, Z −108). Liga/desliga numa **régua (filtro de linha) com chave** atrás da fonte: a chave gangorra saiu do projeto
    (08/12) porque a tomada de 220 V daqui é fase + fase (chave de 1 polo não desenergiza), o terminal dela ficava a ~3 mm da chapa
    do resistor, e assim nenhum fio de rede entra na caixa de madeira. Sem botão de emergência (removido do projeto em 08/12).
-7. Fixação: 2 grampos em "C" (|X| de 78 a 118, 10 mm do motor), perfil 175 × 150: braço sobre a base (topo a 60 mm do tampo),
-   espinha de 40 mm à frente da borda, mandíbula entrando 90 mm sob o tampo com 25 mm de vão. Porca-garra M8 na mandíbula, manípulo
-   estrela com fuso M8 (≥ 70 mm) 60 mm atrás da borda, sapata Ø32 de madeira + borracha. Cada grampo: 2 camadas cortadas no
-   tico-tico, coladas, presas na base por 2 parafusos de madeira por baixo. Madeira a ~6 MPa com 600 N de aperto (conferência 7).
-   O vão serve para tampo de até 41 mm. Parafusos dos mancais M5 × 40.
+7. Fixação, opção **furando a mesa** (28/12): laterais com o fundo reto, sem garras, sobre 2 rampas de 160 × 40 (20 mm na frente e 0 atrás), coladas e
+   parafusadas. **2 furos Ø10 na mesa a 90 mm da borda e 96 mm entre centros**, retos; na base, 90 mm da frente (na face da rampa) e 32 mm da face de
+   fora, saindo no fundo do nicho. A frente da rampa fica rente à borda da mesa (`mesa.avancoBase` = 0; aceita até 40). Porca-garra M8 sobre um
+   calcinho em cunha, para assentar paralela à mesa. **Comprimento do parafuso = tampo + 38 a 51 mm** (tampo de 25: M8 × 70).
+8. Fixação, opção **grampos**: as laterais descem 40 mm à frente da borda e entram 120 mm sob o tampo, com boca de 65 mm. Porca-garra M8 na mandíbula,
+   manípulo estrela com fuso M8 × 100 a 60 mm da borda, sapata Ø32 de madeira + borracha. Cada lateral são 2 camadas de 20 mm coladas.
+   Nas duas opções, parafusos dos mancais M5 × 40.
 
 ## Fiação
 
@@ -89,7 +104,8 @@ folga, esforço e encaixe aparecem na tela e em `window.CONFERENCIAS`.
 
 ## Pontos em aberto
 
-- **Altura do volante:** o aro fica ~85 mm abaixo da face de baixo do tampo (supondo tampo de 25 mm). Medir tampo e coxa.
+- **Altura do volante:** o aro fica ~42 mm abaixo da face de baixo do tampo com as rampas e ~85 com os grampos, supondo tampo de 25 mm. Medir o tampo.
+- **Fundo da caixa no ar (só com as rampas):** ele não encosta mais na mesa; o motor pendura na cola e nos parafusos que o prendem às laterais.
 - **Fundo do cubo do Vectra:** medir a espessura (os parafusos do motor só saem 10 mm) e o oco.
 - **ODESC:** a ficha diz 63 × 58 × 30 (com dissipador e bornes); medir, e conferir o passo dos 5 bornes (no 3D, 9 mm) e o
   conector USB (o diagrama desenha USB-C). Com 30 de altura, o resistor fica sem folga embaixo da ventoinha do teto.
