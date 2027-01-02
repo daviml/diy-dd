@@ -191,7 +191,10 @@ até disparar. **Decisão do Davi: ficar em 12 A com amortecimento 50 e gravar n
 
 **LMU em 90% e sensibilidade 1,2 (26/12, 22h35), para sair do teto e ganhar detalhe.** Ainda sem andar. Cópia do anterior: `.bak-20261226-3-antes90`. Gravação: `registros/2026-12-26-lmu-90-12A.csv`.
 
-**Compensação de cogging: pedida pelo Davi, não ligada (em 02/01/2027 ele confirmou que sente os degraus; fazer outro dia).** Pelo código e pela documentação da v1.1.4, ela soma um mapa de 3600 pontos que precisa ser medido antes, com o **volante desmontado** e o motor girando
+**Compensação de cogging LIGADA e gravada na placa (02/01/2027, sem volante).** Mapa de 3600 pontos (`cogging/mapa-2.txt`, ±0,15 Nm; atrito ~0,22 Nm), medido por `ow_cogging_windows.ps1` e calculado por `cog_mapa.py`. No giro lento com controle frouxo, a tremida caiu de ~0,91° para ~0,21° (~0,27° depois de religar) e a variação de velocidade de ~50% para ~22–25%. A corrente tem sinal contrário ao da posição (`direction` -1). Configuração de antes: `cogging/antes-2027-01-02.txt`. Desligar: `w axis0.controller.config.anticogging.pre_calibrated 0` com o motor solto, e `ss`. Mexeu no encoder, no ímã ou no motor: medir de novo.
+**Atenção ao ligar:** no `ss` sem volante a placa cortou por velocidade (576 / 456340275 / 1) aos 3,3 s, logo ao armar. Causa provável: a mola puxando o motor leve, com amortecimento 35 (era 50). **Partida com o volante montado: passou uma vez** (02/01/2027, amortecimento 35): armou sem erro e parou a -1,8° do centro. Se um dia cortar ao ligar, voltar a 50.
+
+Histórico, antes de ligar: Pelo código e pela documentação da v1.1.4, ela soma um mapa de 3600 pontos que precisa ser medido antes, com o **volante desmontado** e o motor girando
 sozinho. Caminhos: captura pelo configurador oficial (`tools/odrive-wheel.html`, Controller → Anticogging, opções avançadas da aba Debug; ~80 s a 7,5 RPM nos dois sentidos, antes o Auto-tune PI) ou a calibração
 nativa (3 a 10 min). Guardar os valores atuais antes, porque o Auto-tune muda `vel_gain` e `vel_integrator_gain`. É experimental.
 
