@@ -31,7 +31,7 @@ encoder recalibrado, centro remarcado e tudo conferido desligando e ligando a r�
 | `encoder.config.phase_offset` | **2133** + 0,975809, sentido -1 (era 782) |
 | `axis.zeroofs` (centro) | **290.654**, contagem 3307 (era 269.473, contagem 3066) |
 | Partida | `startup_encoder_index_search=1` e `startup_closed_loop_control=1` |
-| Mola / amortecedor | `axis.idlespring=180`, `axis.axisdamper=50` (era 100, desde 26/12, 22h30) |
+| Mola / amortecedor | `axis.idlespring=180`, `axis.axisdamper=35` (era 50; gravado em 02/01/2027, ainda sem andar) |
 | Força | `axis.maxtorque=7.5`; corrente em **15 A** (~7,5 Nm) desde 26/12, 23h25 |
 | Outros | `axis.range=900`, `axis.invert=0`, `axis.ffbinvert=0`; corte acima de **3 volta/s** desde 26/12, 22h30 (era 2) |
 
@@ -191,7 +191,7 @@ até disparar. **Decisão do Davi: ficar em 12 A com amortecimento 50 e gravar n
 
 **LMU em 90% e sensibilidade 1,2 (26/12, 22h35), para sair do teto e ganhar detalhe.** Ainda sem andar. Cópia do anterior: `.bak-20261226-3-antes90`. Gravação: `registros/2026-12-26-lmu-90-12A.csv`.
 
-**Compensação de cogging: pedida pelo Davi, não ligada.** Pelo código e pela documentação da v1.1.4, ela soma um mapa de 3600 pontos que precisa ser medido antes, com o **volante desmontado** e o motor girando
+**Compensação de cogging: pedida pelo Davi, não ligada (em 02/01/2027 ele confirmou que sente os degraus; fazer outro dia).** Pelo código e pela documentação da v1.1.4, ela soma um mapa de 3600 pontos que precisa ser medido antes, com o **volante desmontado** e o motor girando
 sozinho. Caminhos: captura pelo configurador oficial (`tools/odrive-wheel.html`, Controller → Anticogging, opções avançadas da aba Debug; ~80 s a 7,5 RPM nos dois sentidos, antes o Auto-tune PI) ou a calibração
 nativa (3 a 10 min). Guardar os valores atuais antes, porque o Auto-tune muda `vel_gain` e `vel_integrator_gain`. É experimental.
 
